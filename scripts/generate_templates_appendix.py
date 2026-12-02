@@ -40,7 +40,7 @@ TEMPLATE_ORDER: list[list[str]] = [
     # Sample (study type)
     ["clinical-metadata", "oncology-metadata"],
     # Experiment (MS)
-    ["dia-acquisition", "single-cell", "immunopeptidomics", "crosslinking", "cell-lines"],
+    ["dia-acquisition", "single-cell", "immunopeptidomics", "crosslinking", "top-down", "cell-lines"],
     # Experiment (affinity)
     ["olink", "somascan"],
     # Metaproteomics branch

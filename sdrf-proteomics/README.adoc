@@ -2057,44 +2057,45 @@ SDRF template for top-down and middle-down proteomics experiments, where intact 
 | `comment[top-down approach]`
 | required
 | Top-down family of the experiment: top-down (MS:1003351), native top-down (MS:1003352), non-native top-down (MS:1003353), middle-down (MS:1003354) or targeted top-down. PSI-MS has no term for targeted top-down yet, so it is accepted as free text.
-| ontology: ms (children of MS:1003350)
-| top-down proteomics, middle-down proteomics, targeted top-down proteomics
+| values: top-down proteomics, native top-down proteomics, non-native top-down proteomics, middle-down proteomics, ...
+| NT=top-down proteomics;AC=MS:1003351, NT=middle-down proteomics;AC=MS:1003354, targeted top-down proteomics
 
 | `comment[cleavage agent details]`
 | required
-| _(override)_ `not applicable` for intact-protein experiments; a restricted enzyme (Glu-C, Asp-N, Lys-C, Arg-C) for middle-down.
+| Enzyme or chemical used for protein cleavage. Use `not applicable` for intact-protein (top-down) experiments; middle-down experiments use a restricted enzyme such as Glu-C, Asp-N, Lys-C or Arg-C.
 | ontology: ms
-| not applicable, NT=Glu-C;AC=MS:1001917
+| not applicable, NT=Glu-C;AC=MS:1001917, NT=Asp-N;AC=MS:1001304
 
 | `comment[dissociation method]`
 | required
-| _(override: requirement set to required)_ Fragmentation method. ETD/ECD, EThcD, HCD, CID and UVPD are used, often mixed within one project (one value per raw file).
-| ontology: ms, pride (children of MS:1000044)
-| NT=electron transfer dissociation;AC=MS:1000598, NT=beam-type collision-induced dissociation;AC=MS:1000422
+| Fragmentation method used in MS2. Use one value per raw file when a project mixes methods (ETD, EThcD, HCD, CID, UVPD).
+| ontology: ms, pride
+| NT=electron transfer dissociation;AC=MS:1000598, NT=beam-type collision-induced dissociation;AC=MS:1000422, NT=collision-induced dissociation;AC=MS:1000133, NT=ultraviolet photodissociation;AC=MS:1003246, ...
 
 | `comment[fractionation method]`
 | optional
-| _(override)_ Fractionation of intact proteins before MS analysis (GELFrEE, ion exchange, RPLC, SEC, CZE).
+| Fractionation of intact proteins before MS analysis (GELFrEE, ion exchange, RPLC, SEC, CZE)
 | ontology: pride, ms
-| Ion-exchange chromatography, Size-exclusion chromatography (SEC)
+| Ion-exchange chromatography, Size-exclusion chromatography (SEC), GELFrEE
 
 | `comment[ms1 resolution]`
 | recommended
-| Mass resolving power of the MS1 scans, optionally with the m/z it is specified at. Isotopically unresolved MS1 ("med/high" data) changes how data must be searched.
-| pattern: integer, optional ` at <m/z>m/z`
-| 120000, 120000 at 200m/z
+| Mass resolving power of the MS1 scans, optionally with the m/z it is specified at. Isotopically unresolved MS1 ("medium/high" data) changes how the data must be searched.
+| pattern: Resolving power, optionally followed by ' at <m/z>m/z'
+| 120000, 120000 at 200m/z, 60000 at 400m/z
 
 | `comment[ms2 resolution]`
 | recommended
-| Mass resolving power of the MS2 (fragment) scans, optionally with the m/z it is specified at.
-| pattern: integer, optional ` at <m/z>m/z`
-| 60000, 30000 at 400m/z
+| Mass resolving power of the MS2 (fragment) scans, optionally with the m/z it is specified at
+| pattern: Resolving power, optionally followed by ' at <m/z>m/z'
+| 60000, 60000 at 200m/z, 30000 at 400m/z
 
 | `comment[modification parameters]`
 | recommended
-| _(override)_ Modifications known or expected to be present in the sample, at least the common ones (N-terminal and lysine acetylation, methylation, phosphorylation), one column per modification. Intact proteins carry their modifications, so this is not limited to search settings.
-| ontology: unimod, mod
-| NT=Acetyl;AC=UNIMOD:1;PP=Protein N-term;MT=Variable, NT=Acetyl;AC=UNIMOD:1;TA=K;MT=Variable
+| Modifications known or expected to be present in the sample, at least the common ones (N-terminal and lysine acetylation, methylation, phosphorylation), one column per modification, for example `NT=Acetyl;AC=UNIMOD:1;PP=Protein N-term;MT=Variable`. Unlike in ms-proteomics, where the column lists the modifications set in the search, here it describes the sample, because intact proteins carry their modifications.
+|
+|
+
 |===
 
 === cell-lines
