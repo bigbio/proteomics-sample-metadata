@@ -5,7 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - Unreleased
+
+Version 2.0.0 replaces the unreleased 1.1.0 draft (https://github.com/bigbio/proteomics-sample-metadata/issues/853). Files declaring `v1.1.0` are read as pre-releases of 2.0.0. See "Migrating from 1.x to 2.0.0" in the specification.
+
+### Changed (breaking)
+
+- **Layered template system**: templates inherit from `base` → `sample-metadata` → technology, sample and experiment templates, with version-pinned `extends`, `exclude` and combination rules.
+- **File-level declaration** of the specification version (`comment[sdrf version]`) and templates (`comment[sdrf template]`).
+- **Core templates at 2.0.0**: `base`, `sample-metadata` and `ms-proteomics`. All other templates keep their own versions and require the 2.0.0 core templates.
+- **Metabolomics templates released**: `ms-metabolomics`, `lc-ms-metabolomics` and `gc-ms-metabolomics` move from `1.0.0-dev` to `1.0.0`.
 
 ### Added
 
@@ -48,12 +57,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Replicate columns are RECOMMENDED, no longer REQUIRED**: `characteristics[biological replicate]` and `comment[technical replicate]`. Leave a column out when the replicate structure is unknown instead of filling `1`; validators report a warning, and tools must not infer technical replicates when the column is absent. Resolves https://github.com/bigbio/proteomics-sample-metadata/issues/775.
 - **Proteomics data acquisition method policy** (`comment[proteomics data acquisition method]`): values MUST be descendants of [`PRIDE:0000659`](https://www.ebi.ac.uk/ols4/ontologies/pride/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FPRIDE_0000659); recommend `NT=<OLS label>;AC=<accession>` using the OLS label as written; plain free-text OLS labels remain allowed. DIA variants (diaPASEF, SWATH MS) are recorded in this same column as PRIDE:0000659 descendants (`comment[dia method]` is no longer a template column). Recommended SRM accession is `PRIDE:0000630` (not `MS:1000206`). See [#843](https://github.com/bigbio/proteomics-sample-metadata/issues/843) and [sdrf-annotated-datasets#31](https://github.com/bigbio/sdrf-annotated-datasets/issues/31).
 
 - **Organism part / sampling site guidance**: clarified that `characteristics[organism part]` is the main normalized anatomy field for cross-study integration, while `characteristics[sampling site]` captures provenance or finer local context and may be equal to `characteristics[organism part]`.
 
 - **Template architecture refactoring**: Introduced `sample-metadata` intermediate template between `base` and technology/organism templates. Columns `organism`, `organism part`, `cell type`, `biological replicate`, and `pooled sample` moved from `base` to `sample-metadata`. Columns `disease` and `biosample accession number` consolidated from organism templates into `sample-metadata` (RECOMMENDED and OPTIONAL respectively; organism templates override disease to REQUIRED). All technology templates (`ms-proteomics`, `affinity-proteomics`) and organism templates (`human`, `vertebrates`, `invertebrates`, `plants`) now extend `sample-metadata` instead of `base`. No change to effective validation for any template combination.
-- **Version bump to v1.1.0**.
+- **Version bump to v2.0.0** (the 1.1.0 draft was never released).
 - **BREAKING: `comment[technical replicate]`** changed from RECOMMENDED to REQUIRED in base template. All inheriting templates now require a technical replicate column. Existing SDRF files without this column will fail validation -- add the column with value `1` for single-run samples.
 - **BREAKING: Immunopeptidomics field renames**: `characteristics[MHC class]` → `characteristics[MHC protein complex]` (GO:0042611), `characteristics[MHC allele]`/`characteristics[HLA typing]` → `characteristics[MHC typing]` (PRIDE:0000893), `characteristics[HLA typing method]` → `characteristics[MHC typing method]` (PRIDE:0000894). Values updated to use MRO/GO ontology terms. Existing datasets must update column names and values.
 - **Organism templates**: `developmental stage` and `strain/breed` changed to REQUIRED in invertebrates, vertebrates, and plants. `sex` changed to RECOMMENDED in vertebrates. `growth conditions` and `treatment` changed to RECOMMENDED in plants.

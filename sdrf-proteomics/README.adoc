@@ -24,7 +24,7 @@ endif::[]
 
 This document provides information to the proteomics community about a proposed standard for sample metadata annotations in public repositories called Sample and Data Relationship Format (SDRF)-Proteomics. Distribution is unlimited.
 
-**Version v1.1.0** - 2026-01
+**Version v2.0.0**
 
 [[abstract]]
 == Abstract
@@ -102,9 +102,21 @@ The file is organized into three column sections:
 [[versioning]]
 === Versioning
 
-The SDRF-Proteomics specification uses https://semver.org/[Semantic Versioning] (MAJOR.MINOR.PATCH). Version numbers are prefixed with "v" (e.g., v1.1.0). Changes are proposed via GitHub pull requests to the dev branch.
+The SDRF-Proteomics specification uses https://semver.org/[Semantic Versioning] (MAJOR.MINOR.PATCH). Version numbers are prefixed with "v" (e.g., v2.0.0). Changes are proposed via GitHub pull requests to the dev branch.
+
+Version 2.0.0 is a major release because the template system changed: layered templates with inheritance, version-pinned `extends`, and file-level declaration of the specification version and templates. Files written for 1.x should follow <<migrating-from-1x>>.
 
 For the complete versioning strategy — including template versioning, ontology updates, the deprecation policy, transition timelines, and migration tooling — see link:VERSIONING.adoc[Versioning and Deprecation Policy].
+
+[[migrating-from-1x]]
+=== Migrating from 1.x to 2.0.0
+
+Version 2.0.0 replaces the unreleased 1.1.0 draft. Files written for 1.x remain readable; to bring them to 2.0.0:
+
+- Declare `v2.0.0` in `comment[sdrf version]`. Files declaring `v1.1.0` or `v1.2.0` (pre-releases of 2.0.0) and `v1.0.x` files are validated against the 2.0.0 templates, and validators report a warning asking for the new version.
+- The core templates `base`, `sample-metadata` and `ms-proteomics` are now version 2.0.0; declare `ms-proteomics v2.0.0` in `comment[sdrf template]`. All other templates keep their own version numbers (for example `human v1.1.0`) and now build on the 2.0.0 core templates. The metabolomics templates are released as 1.0.0.
+- `characteristics[biological replicate]` and `comment[technical replicate]` are no longer required (see <<sample-technical-biological-replicates>>). Keep them when the values are real; remove them when they only contain placeholder `1` or `not available` values that do not describe the design.
+- Templates are layered: a file combines one technology template with sample and experiment templates. See <<templates>> and link:TEMPLATES.adoc[Templates].
 
 [[sdrf-file-rules]]
 === Format rules
@@ -152,7 +164,7 @@ There are general scenarios where cell values cannot be provided with actual dat
 [[file-level-metadata]]
 === SDRF file-level metadata
 
-Since version 1.1.0, SDRF-Proteomics supports file-level metadata using dedicated columns. These columns provide information about the SDRF file itself, such as the specification version, template(s) used, annotation tool, and validation status. This column-based approach maintains compatibility with spreadsheet applications (Excel, Google Sheets) and existing data processing tools.
+Since version 2.0.0, SDRF-Proteomics supports file-level metadata using dedicated columns. These columns provide information about the SDRF file itself, such as the specification version, template(s) used, annotation tool, and validation status. This column-based approach maintains compatibility with spreadsheet applications (Excel, Google Sheets) and existing data processing tools.
 
 The following metadata columns are supported:
 
@@ -160,7 +172,7 @@ The following metadata columns are supported:
 |===
 |Column |Description |Example Value |Requirement |Ontology Term
 
-|`comment[sdrf version]` |SDRF-Proteomics specification version used. Should follow semantic versioning format (vMAJOR.MINOR.PATCH) |v1.1.0 |RECOMMENDED |PRIDE:0000839
+|`comment[sdrf version]` |SDRF-Proteomics specification version used. Should follow semantic versioning format (vMAJOR.MINOR.PATCH) |v2.0.0 |RECOMMENDED |PRIDE:0000839
 |`comment[sdrf template]` |Template name and version used for annotation. Two formats are supported: simple format (`name vX.Y.Z`) or key=value format (`NT=name;VV=vX.Y.Z`). Multiple templates can be specified using multiple columns. |human v1.1.0 or NT=human;VV=v1.1.0 |OPTIONAL |PRIDE:0000832
 |`comment[sdrf annotation tool]` |Software tool, script, or method used to generate or annotate the SDRF file. Two formats are supported: simple format (`name vX.Y.Z`) or key=value format (`NT=name;VV=vX.Y.Z`). |lesSDRF v0.1.0 or NT=lesSDRF;VV=v0.1.0 |OPTIONAL |PRIDE:0000840
 |`comment[sdrf validation hash]` |Cryptographic hash (e.g., SHA-256) generated after successful validation |sha256:abc123... |OPTIONAL |PRIDE:0000834
@@ -194,9 +206,9 @@ ifndef::env-github[]
 <td class="sample-col">normal</td>
 <td class="data-col">run_1</td>
 <td class="data-col">sample_1.raw</td>
-<td class="data-col">v1.1.0</td>
+<td class="data-col">v2.0.0</td>
 <td class="data-col">human v1.1.0</td>
-<td class="data-col">ms-proteomics v1.1.0</td>
+<td class="data-col">ms-proteomics v2.0.0</td>
 <td class="data-col">lesSDRF v0.1.0</td>
 </tr>
 <tr>
@@ -205,9 +217,9 @@ ifndef::env-github[]
 <td class="sample-col">breast cancer</td>
 <td class="data-col">run_2</td>
 <td class="data-col">sample_2.raw</td>
-<td class="data-col">v1.1.0</td>
+<td class="data-col">v2.0.0</td>
 <td class="data-col">human v1.1.0</td>
-<td class="data-col">ms-proteomics v1.1.0</td>
+<td class="data-col">ms-proteomics v2.0.0</td>
 <td class="data-col">lesSDRF v0.1.0</td>
 </tr>
 </tbody>
@@ -224,8 +236,8 @@ ifdef::env-github[]
 |===
 |source name |characteristics[organism] |characteristics[disease] |assay name |comment[data file] |comment[sdrf version] |comment[sdrf template] |comment[sdrf template] |comment[sdrf annotation tool]
 
-|sample_1 |homo sapiens |normal |run_1 |sample_1.raw |v1.1.0 |human v1.1.0 |ms-proteomics v1.1.0 |lesSDRF v0.1.0
-|sample_2 |homo sapiens |breast cancer |run_2 |sample_2.raw |v1.1.0 |human v1.1.0 |ms-proteomics v1.1.0 |lesSDRF v0.1.0
+|sample_1 |homo sapiens |normal |run_1 |sample_1.raw |v2.0.0 |human v1.1.0 |ms-proteomics v2.0.0 |lesSDRF v0.1.0
+|sample_2 |homo sapiens |breast cancer |run_2 |sample_2.raw |v2.0.0 |human v1.1.0 |ms-proteomics v2.0.0 |lesSDRF v0.1.0
 |===
 endif::[]
 
@@ -325,12 +337,19 @@ Use the OPTIONAL `characteristics[biosample accession number]` column to link sa
 [[sample-technical-biological-replicates]]
 === Encoding sample technical and biological replicates
 
-SDRF-Proteomics uses two REQUIRED columns to track replicates <<ref4>>:
+SDRF-Proteomics uses two RECOMMENDED columns to track replicates <<ref4>>:
 
 - **characteristics[biological replicate]**: Independent biological samples. Numbering restarts per experimental condition (factor value group).
 - **comment[technical replicate]**: Repeated measurements of the same sample (e.g., multiple injections)
 
-When no replicates are performed, set both columns to `1`. For pooled samples, use `pooled` for biological replicate.
+Annotators SHOULD fill both columns whenever the replicate structure is known: without them, statistical comparison and reuse of the dataset are harder or less meaningful. When the structure is not known, the column SHOULD be left out rather than filled with `1`, because a placeholder `1` cannot be told apart from a genuine single replicate. For pooled samples, use `pooled` for biological replicate.
+
+When a replicate column is absent, tools reading the file MUST apply these rules:
+
+- `characteristics[biological replicate]` absent: each distinct `source name` is a distinct biological sample; rows sharing a `source name` belong to the same biological sample.
+- `comment[technical replicate]` absent: tools MUST NOT infer technical replicates from file names, fraction identifiers or row order, and SHOULD report the technical replicate structure as unknown.
+
+Validators report a warning for each absent replicate column. Before version 2.0.0 both columns were REQUIRED.
 
 [%header,cols="1,1,1,1,1"]
 |===
@@ -398,7 +417,7 @@ The following properties MUST be provided for each data file in **mass spectrome
 |`comment[instrument]` |REQUIRED |Mass spectrometer model |PSI-MS - Instruments
 |`comment[cleavage agent details]` |REQUIRED |Enzyme information (use "not applicable" for top-down/undigested samples) |PSI-MS - Cleavage agents
 |`comment[fraction identifier]` |REQUIRED |Fraction number (1 if not fractionated) |Integer
-|`comment[technical replicate]` |REQUIRED |Technical replicate number (1 if none) |Integer
+|`comment[technical replicate]` |RECOMMENDED |Technical replicate number (omit the column if unknown; see <<sample-technical-biological-replicates>>) |Integer
 |`comment[data file]` |REQUIRED |Name of the raw file (primary/canonical file when the vendor format ships multiple files - see <<multi-file-formats>>) |Free text
 |===
 
@@ -621,7 +640,7 @@ sample_1	...	human v1.1.0	crosslinking v1.0.0
 |Mouse MS proteomics |`comment[sdrf template]` = `vertebrates v1.1.0`
 |Human crosslinking |Two columns: `human v1.1.0` + `crosslinking v1.0.0`
 |Human affinity proteomics |Two columns: `human v1.1.0` + `affinity-proteomics v1.0.0`
-|Human LC-MS metabolomics |Two columns: `human v1.1.0` + `lc-ms-metabolomics v1.0.0-dev`
+|Human LC-MS metabolomics |Two columns: `human v1.1.0` + `lc-ms-metabolomics v1.0.0`
 |===
 
 === Available Templates

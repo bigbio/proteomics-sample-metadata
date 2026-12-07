@@ -16,7 +16,7 @@ endif::[]
 
 This document defines the versioning strategy and deprecation policy for the SDRF-Proteomics ecosystem. It covers the specification itself, YAML templates, ontology validators, and how changes propagate to previously validated SDRF files. The goal is to provide a clear, predictable schedule for all breaking changes so that data submitters, repository curators, tool developers, and analysis pipeline maintainers can plan upgrades accordingly.
 
-This policy applies starting with SDRF-Proteomics v1.1.0.
+This policy applies starting with SDRF-Proteomics v2.0.0. Version 1.1.0 was never released; files that declare it are read as pre-releases of v2.0.0.
 
 == Version Tracks
 
@@ -29,7 +29,7 @@ The SDRF-Proteomics ecosystem has three independently versioned components. Each
 | **Specification**
 | https://github.com/bigbio/proteomics-metadata-standard[proteomics-metadata-standard]
 | Format rules, column semantics, ontology requirements, and the normative text
-| v1.1.0
+| v2.0.0
 
 | **Templates**
 | https://github.com/bigbio/sdrf-templates[sdrf-templates] (submodule)
@@ -75,9 +75,9 @@ Each specification version declares which template versions and validator versio
 | 1.0.x
 | sdrf-pipelines 0.0.x
 
-| v1.1.0
-| 1.0.x, 1.1.x
-| sdrf-pipelines 0.1.x
+| v2.0.0
+| core templates (`base`, `sample-metadata`, `ms-proteomics`) 2.0.x; all other templates at their own versions, extending the 2.0.0 core
+| first sdrf-pipelines release with v2.0.0 support
 |===
 
 NOTE: A template version `X.Y.Z` is compatible with any specification version that shares the same MAJOR version and has a MINOR version >= the template's MINOR version.
@@ -95,7 +95,7 @@ SDRF files SHOULD declare the versions they were validated against using the fil
 [source,tsv]
 ----
 comment[sdrf version]	comment[sdrf template]	comment[sdrf template]
-v1.1.0	human v1.1.0	ms-proteomics v1.1.0
+v2.0.0	human v1.1.0	ms-proteomics v2.0.0
 ----
 
 This enables parsers and validators to apply the correct rules for the declared version, even if newer versions exist.
@@ -379,7 +379,7 @@ The validator (sdrf-pipelines) MUST support version-aware validation:
 [source,bash]
 ----
 # Validate against a specific specification version
-parse_sdrf validate-sdrf --sdrf_file data.sdrf.tsv --spec-version v1.1.0
+parse_sdrf validate-sdrf --sdrf_file data.sdrf.tsv --spec-version v2.0.0
 
 # Validate using the version declared in the file (comment[sdrf version])
 parse_sdrf validate-sdrf --sdrf_file data.sdrf.tsv --use-declared-version
@@ -401,11 +401,11 @@ The validator uses four severity levels for version-related messages:
 
 | **INFO**
 | Feature announced for future deprecation.
-| `INFO: characteristics[biological replicate] will become optional in v1.3.0`
+| `INFO: comment[example column] will become optional in v2.1.0`
 
 | **DEPRECATION**
 | Feature is deprecated but still valid.
-| `DEPRECATION: characteristics[biological replicate] is deprecated since v1.1.0. It will become optional in v1.3.0.`
+| `DEPRECATION: comment[example column] is deprecated since v2.0.0. It will become optional in v2.1.0.`
 
 | **WARNING**
 | Deprecated feature in enforcement phase, or ontology term deprecated.
@@ -423,7 +423,7 @@ When validation succeeds, the validator can write a `comment[sdrf validation has
 [source,tsv]
 ----
 comment[sdrf validation hash]
-sha256:a1b2c3...;validator=sdrf-pipelines:0.1.0;spec=v1.1.0
+sha256:a1b2c3...;validator=sdrf-pipelines:0.1.0;spec=v2.0.0
 ----
 
 == Release Process
