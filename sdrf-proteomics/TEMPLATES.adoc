@@ -77,15 +77,15 @@ The `extends` field supports an optional version constraint using the `@` separa
 | Always inherits from the latest available version. Backwards compatible with existing templates.
 
 | Lower bound
-| `extends: ms-proteomics@>=1.1.0`
-| Inherits from the latest version >= 1.1.0. Follows Python/PEP 440 version specifier syntax.
+| `extends: ms-proteomics@>=2.0.0`
+| Inherits from the latest version >= 2.0.0. Follows Python/PEP 440 version specifier syntax.
 
 | Explicit range
-| `extends: ms-proteomics@>=1.1.0,<2.0.0`
-| Inherits from the latest version within [1.1.0, 2.0.0). Use when an upper bound is needed.
+| `extends: ms-proteomics@>=2.0.0,<3.0.0`
+| Inherits from the latest version within [2.0.0, 3.0.0). Use when an upper bound is needed.
 
 | Exact version
-| `extends: ms-proteomics@1.1.0`
+| `extends: ms-proteomics@2.0.0`
 | Inherits from exactly that version. Use sparingly — prevents receiving patch fixes.
 |===
 
@@ -94,16 +94,16 @@ The `extends` field supports an optional version constraint using the `@` separa
 * **Patch and minor updates propagate automatically** — bug fixes, new optional columns, and documentation changes in the parent are inherited without child template changes.
 * **Upper bounds are added when needed** — once a parent releases a breaking major version, children can add `<next_major.0.0` to stay on the compatible range.
 
-**Example:** When `ms-proteomics` is at version `1.1.0`:
+**Example:** When `ms-proteomics` is at version `2.0.0`:
 
 [source,yaml]
 ----
-# single-cell inherits from ms-proteomics >=1.1.0
-extends: ms-proteomics@>=1.1.0
+# single-cell inherits from ms-proteomics >=2.0.0
+extends: ms-proteomics@>=2.0.0
 
-# If ms-proteomics is bumped to 1.2.0: single-cell automatically inherits 1.2.0 ✓
-# If ms-proteomics is bumped to 2.0.0: single-cell inherits 2.0.0 (review needed)
-#   → If incompatible, add upper bound: extends: ms-proteomics@>=1.1.0,<2.0.0
+# If ms-proteomics is bumped to 2.1.0: single-cell automatically inherits 2.1.0 ✓
+# If ms-proteomics is bumped to 3.0.0: single-cell inherits 3.0.0 (review needed)
+#   → If incompatible, add upper bound: extends: ms-proteomics@>=2.0.0,<3.0.0
 ----
 
 **Resolution order:** When loading templates, the registry resolves version constraints by:
@@ -356,7 +356,7 @@ The following table lists all supported value types. The **Type Name** correspon
 | `semver`
 | Semantic version string with optional prefix and prerelease suffix.
 | `^v?\d+\.\d+\.\d+(-[a-zA-Z0-9.]+)?$`
-| `v1.1.0`, `v2.0.0-dev`, `1.0.0`
+| `v2.0.0`, `v2.1.0-dev`, `1.0.0`
 
 | `single_cardinality_validator`
 | Ensures a cell contains a single value (no semicolon-separated lists). Used in combination with other validators.
@@ -473,12 +473,12 @@ columns:
 | `version`
 | Yes
 | string
-| Semantic version (e.g., `1.1.0`). Should match the specification version.
+| Semantic version of the template (e.g., `1.1.0`). Template versions are independent of the specification version; templates that extend `base`, `sample-metadata` or `ms-proteomics` require version 2.0.0 or later of that parent.
 
 | `extends`
 | No
 | string
-| Parent template name with optional version constraint. Supports: `name` (latest version), `name@1.1.0` (exact version), `name@>=1.1.0` (lower bound), or `name@>=1.1.0,<2.0.0` (range). See <<Version Pinning in extends>>.
+| Parent template name with optional version constraint. Supports: `name` (latest version), `name@2.0.0` (exact version), `name@>=2.0.0` (lower bound), or `name@>=2.0.0,<3.0.0` (range). See <<Version Pinning in extends>>.
 
 | `usable_alone`
 | No
@@ -619,7 +619,7 @@ excludes:
 
 ==== Version Independence
 
-Exclusion operates on **template names only**, independent of version. When `excludes.templates` lists `sample-metadata`, it matches all columns originating from `sample-metadata` regardless of which version (`1.0.0`, `1.1.0`, etc.) was resolved during inheritance. This ensures that exclusion rules remain stable across version upgrades — a template does not need to update its `excludes` list when a dependency bumps versions.
+Exclusion operates on **template names only**, independent of version. When `excludes.templates` lists `sample-metadata`, it matches all columns originating from `sample-metadata` regardless of which version (`1.0.0`, `2.0.0`, etc.) was resolved during inheritance. This ensures that exclusion rules remain stable across version upgrades — a template does not need to update its `excludes` list when a dependency bumps versions.
 
 ==== Precedence Rules
 
@@ -987,7 +987,7 @@ Validates semantic version strings.
     error_level: error
     description: SDRF specification version
     examples:
-      - v1.1.0
+      - v2.0.0
       - v1.0.0
 ----
 
@@ -1130,7 +1130,7 @@ description: >
   are analyzed without prior enzymatic digestion. Extends ms-proteomics
   with top-down-specific columns for intact mass analysis.
 version: 1.0.0-dev
-extends: ms-proteomics@>=1.1.0
+extends: ms-proteomics@>=2.0.0
 usable_alone: false
 layer: experiment
 
@@ -1266,7 +1266,7 @@ Once reviewed and merged, the template appears in the `templates.yaml` manifest 
 | Use `X.Y.Z-dev` for new templates. Remove `-dev` after community review.
 
 | `extends`
-| Must be an existing template name with a version constraint (e.g., `ms-proteomics@>=1.1.0`). Use `>=major.minor.patch` format to pin to a minimum version. See <<Version Pinning in extends>>.
+| Must be an existing template name with a version constraint (e.g., `ms-proteomics@>=2.0.0`). Use `>=major.minor.patch` format to pin to a minimum version. See <<Version Pinning in extends>>.
 
 | `layer`
 | One of: `technology`, `sample`, `experiment`.
@@ -1330,7 +1330,7 @@ Use `comment[sdrf template]` to record which templates were used:
 
 [source]
 ----
-NT=ms-proteomics;VV=v1.1.0    NT=human;VV=v1.1.0
+NT=ms-proteomics;VV=v2.0.0    NT=human;VV=v1.1.0
 ----
 
 Multiple template columns supported for combined templates.

@@ -919,7 +919,7 @@ This section provides the column definitions for each SDRF-Proteomics template. 
 
 === base
 
-**Version:** 1.1.0 | **Layer:** internal | **Extends:** none | **Usable alone:** No
+**Version:** 2.0.0 | **Layer:** internal | **Extends:** none | **Usable alone:** No
 
 Base SDRF template with infrastructure columns (identifiers, data files, versioning) inherited by all proteomics templates. This is a construction artifact and cannot be used directly.
 
@@ -932,6 +932,12 @@ Base SDRF template with infrastructure columns (identifiers, data files, version
 | Unique identifier for the biological sample
 |
 |
+
+| `characteristics[sample type]`
+| recommended
+| Role of the sample in the assay. Distinguishes study samples from controls and reference materials for assay interpretation and quality control.
+| ontology: pride
+| study sample, negative control sample, positive control sample, calibration sample, ...
 
 | `assay name`
 | required
@@ -946,8 +952,8 @@ Base SDRF template with infrastructure columns (identifiers, data files, version
 |
 
 | `comment[technical replicate]`
-| required
-| Identifier for the technical replicate (integer starting from 1)
+| recommended
+| Identifier for the technical replicate (integer starting from 1). RECOMMENDED: annotate whenever the same sample was acquired more than once. Leave the column out when unknown; do not fill 1 as a placeholder. When absent, tools must not infer technical replicates.
 |
 |
 
@@ -961,13 +967,13 @@ Base SDRF template with infrastructure columns (identifiers, data files, version
 | recommended
 | Version of the SDRF-Proteomics specification used to annotate this file
 | semver
-| v1.1.0, v2.0.0-dev
+| v2.0.0
 
 | `comment[sdrf template]`
 | optional
 | Template name and version used for annotation. Two formats are supported - key=value format (NT=template_name;VV=vX.Y.Z) or simple format (template_name vX.Y.Z). Multiple templates can be specified using multiple columns.
 | pattern: Template can be specified as 'NT=name;VV=vX.Y.Z' or 'name vX.Y.Z'
-| NT=human;VV=v1.1.0, human v1.1.0, NT=ms-proteomics;VV=v1.1.0, ms-proteomics v1.1.0
+| NT=human;VV=v1.1.0, human v1.1.0, NT=ms-proteomics;VV=v2.0.0, ms-proteomics v2.0.0
 
 | `comment[sdrf annotation tool]`
 | optional
@@ -985,7 +991,7 @@ Base SDRF template with infrastructure columns (identifiers, data files, version
 
 === sample-metadata
 
-**Version:** 1.0.0 | **Layer:** internal | **Extends:** base | **Usable alone:** No
+**Version:** 2.0.0 | **Layer:** internal | **Extends:** base | **Usable alone:** No
 
 SDRF template with shared sample metadata columns (organism, tissue, disease). This is an internal construction layer inherited by technology and organism templates - not used directly.
 
@@ -1018,8 +1024,8 @@ SDRF template with shared sample metadata columns (organism, tissue, disease). T
 | hepatocyte, neuron, fibroblast, T cell
 
 | `characteristics[biological replicate]`
-| required
-| Identifier for the biological replicate (integer starting from 1, or 'pooled' for pooled samples)
+| recommended
+| Identifier for the biological replicate (integer starting from 1, or 'pooled' for pooled samples). RECOMMENDED: annotate whenever known. Leave the column out when unknown; do not fill 1 as a placeholder. When absent, each distinct source name is a distinct biological sample.
 | pattern: Biological replicate should be an integer or 'pooled' for pooled reference samples
 | 1, 2, pooled
 
@@ -1033,7 +1039,7 @@ SDRF template with shared sample metadata columns (organism, tissue, disease). T
 | optional
 | Classification of the sample role in the experiment. Distinguishes study samples under investigation from controls, references, and other roles in multiplexed or plate-based experiments.
 | ontology: pride
-| study sample, single cell, reference, bridge, carrier, negative control, positive control, calibrator, plate control, quality control sample, ...
+| study sample, single cell, environmental sample, reference, ...
 
 | `characteristics[disease]`
 | recommended
@@ -1093,7 +1099,7 @@ SDRF template with shared sample metadata columns (organism, tissue, disease). T
 
 === ms-proteomics
 
-**Version:** 1.1.0 | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
+**Version:** 2.0.0 | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
 
 Base SDRF template for mass spectrometry-based proteomics. This is the minimum valid template for any MS experiment.
 
@@ -1103,9 +1109,9 @@ Base SDRF template for mass spectrometry-based proteomics. This is the minimum v
 
 | `comment[proteomics data acquisition method]`
 | required
-| Mass spectrometry acquisition method
+| Mass spectrometry acquisition method. Values MUST be descendants of PRIDE:0000659. Recommended form is NT+AC using the OLS label as written (e.g. NT=Data-dependent acquisition;AC=PRIDE:0000627); plain free-text OLS labels are also allowed.
 | ontology: pride
-| NT=Data-dependent acquisition;AC=PRIDE:0000627, NT=Data-independent acquisition;AC=PRIDE:0000450, NT=Parallel reaction monitoring;AC=PRIDE:0000629, NT=Selected reaction monitoring;AC=PRIDE:0000630
+| NT=Data-dependent acquisition;AC=PRIDE:0000627, NT=Data-independent acquisition;AC=PRIDE:0000450, NT=Parallel reaction monitoring;AC=PRIDE:0000629, NT=Selected reaction monitoring;AC=PRIDE:0000630, ...
 
 | `comment[instrument]`
 | required
@@ -1209,6 +1215,24 @@ Base SDRF template for mass spectrometry-based proteomics. This is the minimum v
 | pattern: Acquisition date/time
 | 2022-06-01, 2022-06-01T18:28:37
 
+| `comment[number of MS1 spectra]`
+| optional
+| Number of observed MS1 spectra in this raw data file, including empty scans. This is a per-run measurement, not a search parameter, identified-spectrum count, or cohort estimate. Nonnegative integer; implicit count unit UO:0000189.
+| pattern: Observed MS1 scan count must be a nonnegative integer, including zero.
+| 0, 1803
+
+| `comment[number of MS2 spectra]`
+| optional
+| Number of observed MS2 spectra in this raw data file, including empty scans. This is a per-run measurement, not a search parameter, identified-spectrum count, or cohort estimate. Nonnegative integer; implicit count unit UO:0000189.
+| pattern: Observed MS2 scan count must be a nonnegative integer, including zero.
+| 0, 13776
+
+| `comment[chromatography duration]`
+| optional
+| Observed run duration in seconds: maximum minus minimum finite spectrum retention time across all MS levels. This is not the chromatography method's programmed gradient duration. Use 'not available' when no finite RT exists. Explicit second unit UO:0000010 is serialized with suffix ' s'.
+| pattern: Finite nonnegative measured duration followed by the unit 's'.
+| 0 s, 3600 s, 3600.5 s
+
 | `comment[ms min mz]`
 | optional
 | MS method-defined minimum precursor (MS1) m/z setting used to acquire the data
@@ -1311,7 +1335,7 @@ Base SDRF template for mass spectrometry-based proteomics. This is the minimum v
 
 **Version:** 1.0.0 | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
 
-SDRF template for affinity-based proteomics experiments (Olink, SomaScan). This is the base template for all affinity proteomics experiments.
+SDRF template for affinity-based proteomics experiments (Olink, SomaScan, NULISA). This is the base template for all affinity proteomics experiments.
 
 [cols="2,1,3,2,2", options="header"]
 |===
@@ -1319,32 +1343,32 @@ SDRF template for affinity-based proteomics experiments (Olink, SomaScan). This 
 
 | `characteristics[sample type]`
 | required
-| Role of the sample in the assay. Distinguishes study samples from controls and reference materials for assay interpretation and quality control
+| Role of the sample in the assay. Distinguishes study samples from controls and reference materials for assay interpretation and quality control.
 | ontology: pride
-| study sample, negative control, positive control, calibrator, plate control, quality control sample, buffer control, bridge, reference, standard
+| study sample, negative control, positive control, calibrator, ...
 
 | `comment[platform]`
 | required
-| Affinity proteomics platform used (e.g. Olink Explore HT, SomaScan Assay 7K)
+| Affinity proteomics platform used (e.g. Olink Explore HT, SomaScan Assay 7K, NULISAseq)
 | single value only; ontology: pride
-| Olink Explore HT, Olink Target 96, SomaScan Assay 11K
+| Olink Explore HT, Olink Target 96, SomaScan Assay 11K, NULISAseq
 
 | `comment[instrument]`
 | optional
 | Instrument used for data acquisition (e.g. sequencer, qPCR machine, microarray reader)
 | ontology: ms, pride
-| Illumina NovaSeq X, Illumina NextSeq 2000, Agilent SureScan Microarray Scanner
+| Illumina NovaSeq X, Illumina NextSeq 2000, Agilent SureScan Microarray Scanner, Alamar ARGO HT System
 
 | `comment[panel name]`
 | recommended
 | Commercial panel/menu identifier within the platform. RECOMMENDED, but MUST be provided when not uniquely inferable from comment[platform].
 | pattern: Panel/menu identifier
-| Target 96 Inflammation, Explore 1536, SomaScan 7K, SomaScan 11K
+| Target 96 Inflammation, Explore 1536, SomaScan 7K, SomaScan 11K, ...
 
 | `comment[quantification unit]`
 | optional
 | Unit of quantification for the assay (platform-specific)
-| values: NPX, RFU
+| values: NPX, RFU, NPQ
 |
 
 | `comment[plate]`
@@ -1353,14 +1377,20 @@ SDRF template for affinity-based proteomics experiments (Olink, SomaScan). This 
 | pattern: Plate identifier
 | 1, 2
 
+| `characteristics[sample matrix]`
+| recommended
+| Type of biological matrix used as input (e.g. serum, plasma, CSF, urine)
+| ontology: uberon, bto
+| serum, plasma, cerebrospinal fluid, urine, ...
+
 | `comment[normalization method]`
-| optional
+| recommended
 | Normalization method applied to quantification values
 | pattern: Normalization method
 | plate control normalized, bridge normalized, median normalization, not normalized
 
 | `comment[dilution]`
-| optional
+| recommended
 | Sample dilution factor used (commonly used for SomaScan workflows)
 | pattern: Dilution factor; SomaScan commonly uses 0.005%, 0.5%, 20%, 40%
 | 0.005%, 0.5%, 20%, 40%, ...
@@ -1775,9 +1805,9 @@ SDRF template for Data-independent acquisition (DIA) experiments. Extends ms-pro
 
 | `comment[proteomics data acquisition method]`
 | required
-| Mass spectrometry acquisition method (restricted to DIA for this template)
-| single value only; ontology: pride; values: Data-independent acquisition, NT=Data-independent acquisition;AC=PRIDE:0000450, diaPASEF, SWATH MS (plain or NT+AC)
-| NT=Data-independent acquisition;AC=PRIDE:0000450
+| Mass spectrometry acquisition method restricted to DIA or a DIA descendant under PRIDE:0000659. Prefer NT=Data-independent acquisition;AC=PRIDE:0000450; plain free-text labels are allowed.
+| single value only; ontology: pride; values: Data-independent acquisition, NT=Data-independent acquisition;AC=PRIDE:0000450, diaPASEF, NT=diaPASEF;AC=PRIDE:0000650, ...
+| NT=Data-independent acquisition;AC=PRIDE:0000450, Data-independent acquisition, NT=diaPASEF;AC=PRIDE:0000650, NT=SWATH MS;AC=PRIDE:0000447
 
 | `comment[scan window lower limit]`
 | recommended
@@ -2000,15 +2030,13 @@ SDRF template for crosslinking mass spectrometry (XL-MS) experiments. Extends ms
 | Cross-linker compound with structured properties for analysis tools.
 Format: NT=name;AC=accession;CL=cleavable;TA=targets;MH/ML=stub masses
 Uses XLMOD ontology (parent term XLMOD:00004).
-
 | structured_kv
-| NT=DSS;AC=XLMOD:02001, NT=BS3;AC=XLMOD:02000, NT=DSSO;AC=XLMOD:02010;CL=yes;TA=K,S,T,Y,nterm;MH=54.01;ML=85.98, NT=EDC;AC=XLMOD:02009;CL=no;TA=K,D,E
+| NT=DSS;AC=XLMOD:02001, NT=BS3;AC=XLMOD:02000, NT=DSSO;AC=XLMOD:02126;CL=yes;TA=K,S,T,Y,nterm;MH=54.01;ML=85.98, NT=EDC;AC=XLMOD:02010;CL=no;TA=K,D,E
 
 | `comment[dissociation method]`
 | required
 | Fragmentation method used in MS2. Critical for cleavable crosslinkers (DSSO, DSBU)
 which generate diagnostic stub ions under specific fragmentation conditions.
-
 | ontology: ms, pride
 | HCD, CID, ETD, EThcD, ...
 
@@ -2156,23 +2184,29 @@ Base SDRF template for metaproteomics experiments (microbial community proteomic
 |===
 | Column Name | Req. | Description | Validators | Examples
 
-| `characteristics[environmental sample type]`
+| `characteristics[sample name]`
 | required
-| Type of environmental sample analyzed (ENVO or EFO term). Corresponds to MIxS env_medium (MIXS:0000014).
-| ontology: envo, efo
-| soil, seawater, gut microbiome, wastewater, ...
+| Identifier of the sample, provided for backward compatibility with MIxS samp_name (MIXS:0001107). May be identical to `source name` (defined in base); use this column when preserving the original MIxS sample label is required.
+| identifier
+| Sample_1, Sample_2
+
+| `characteristics[environmental medium]`
+| required
+| Environmental material from which the sample was obtained (ENVO term). Corresponds to MIxS env_medium (MIXS:0000014).
+| ontology: envo
+| soil, seawater, freshwater, feces, ...
+
+| `characteristics[project name]`
+| recommended
+| Name of the project within which the sequencing was organized (MIXS:0000092).
+| identifier
+| Bermuda_Atlantic_Time-series_Study, Metaproteomes_of_Seawater_Microbial_Communities
 
 | `characteristics[geographic location]`
 | recommended
 | Geographic location where sample was collected (GAZ term or coordinates). Corresponds to MIxS geo_loc_name (MIXS:0000010).
 | ontology: gaz
 | Pacific Ocean, Amazon rainforest, 47.6062 N, 122.3321 W
-
-| `characteristics[environmental medium]`
-| recommended
-| Environmental material from which the sample was obtained (ENVO term). Corresponds to MIxS env_medium (MIXS:0000014).
-| ontology: envo
-| soil, seawater, freshwater, feces, ...
 
 | `characteristics[collection date]`
 | optional
@@ -2209,6 +2243,18 @@ Base SDRF template for metaproteomics experiments (microbial community proteomic
 | pH at sampling location
 | pattern: pH value
 | 7.0, 5.5, 8.2
+
+| `characteristics[broad-scale environmental context]`
+| optional
+| Report the major environmental system the sample or specimen came from. This term describes the broad ecological context or biome and is typically represented using controlled vocabulary terms such as ENVO.
+| pattern: Broad environmental context or biome
+| temperate forest biome, marine pelagic biome, agricultural field, desert biome
+
+| `characteristics[local environmental context]`
+| optional
+| Report the specific environmental setting or feature surrounding the sample within the broader ecosystem. This term provides finer-scale environmental context and is typically represented using controlled vocabulary terms such as ENVO.
+| pattern: Local environmental context
+| rhizosphere, estuarine sediment, leaf litter, coral reef
 
 | `characteristics[sample storage]`
 | optional
@@ -2275,12 +2321,6 @@ SDRF template for human gut metaproteomics. Extends metaproteomics with host-ass
 [cols="2,1,3,2,2", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
-
-| `source name[sample name]`
-| required
-| Reference to the Sample. This term is used for cross-reference samples in SDRF for proteomics (MIXS:0001107).
-| identifier
-| Sample_1, Sample_2
 
 | `characteristics[host organism]`
 | required
@@ -2441,20 +2481,14 @@ SDRF template for human gut metaproteomics. Extends metaproteomics with host-ass
 | `characteristics[observed host symbionts]`
 | optional
 | The taxonomic name of the organism(s) found living in mutualistic, commensalistic, or parasitic symbiosis with the specific host (MIXS:0001298).
-| ontology:
-|
+| ontology: ncbitaxon
+| Bifidobacterium, Lactobacillus
 
 | `characteristics[medical history performed]`
 | optional
 | Whether full medical history was collected (MIXS:0000897).
 | pattern: Medical history performed description
 | 45 year old male with a 2 week history of stomach pain.
-
-| `characteristics[project name]`
-| optional
-| Name of the project within which the sequencing was organized (MIXS:0000092).
-| identifier
-| Human_microbiome_project
 
 | `comment[sample storage temperature]`
 | optional
@@ -2510,18 +2544,6 @@ SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific
 |===
 | Column Name | Req. | Description | Validators | Examples
 
-| `source name[sample name]`
-| required
-| Reference to the Sample. This term is used for cross-reference samples in SDRF for proteomics (MIXS:0001107).
-| identifier
-| Sample_1, Sample_2
-
-| `project name`
-| required
-| Name of the project within which the sequencing was organized (MIXS:0000092).
-| identifier
-| Bermuda_Atlantic_Time-series_Study, Metaproteomes_of_Seawater_Microbial_Communities
-
 | `characteristics[soil type]`
 | recommended
 | Soil classification type (ENVO term)
@@ -2557,6 +2579,12 @@ SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific
 | Drainage classification from a standard system such as the USDA system (MIxS:0001085).
 | values: well drained, poorly drained, very poorly drained
 |
+
+| `characteristics[soil type method]`
+| optional
+| Method used to determine or classify soil type, including the classification system, field assessment protocol, or laboratory procedure applied (MIXS:0000334).
+| pattern: Description of the soil type determination or classification method
+| USDA Soil Taxonomy classification, WRB soil classification system, Field assessment according to FAO Guidelines for Soil Description, National Soil Resources Institute classification protocol
 
 | `characteristics[current land use]`
 | optional
@@ -2693,7 +2721,7 @@ SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific
 | `characteristics[mean annual precipitation]`
 | optional
 | Total annual precipitation at the sampling site, typically measured in millimeters per year.(MIXS:0000140)
-| numeric
+| number with unit (mm/year)
 | 800/year, 1200.5/year
 
 | `characteristics[mean seasonal precipitation]`
@@ -2711,7 +2739,7 @@ SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific
 | `characteristics[organic matter]`
 | optional
 | Organic matter content of the sample.(MIXS:0000204)
-| number with unit ()
+| number with unit (%)
 | 5.2 %, 12 %
 
 | `characteristics[total organic carbon]`
@@ -2729,13 +2757,13 @@ SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific
 | `characteristics[organic nitrogen]`
 | optional
 | Organic nitrogen content of the sample.(MIXS:0000205)
-| number with unit ()
+| number with unit (%)
 | 0.2 %, 1.5 %
 
 | `characteristics[total nitrogen content]`
 | optional
 | Total nitrogen content of the sample.(MIXS:0000530)
-| number with unit ()
+| number with unit (%)
 | 0.5 %, 2.1 %
 
 | `characteristics[total nitrogen content method]`
@@ -2759,7 +2787,7 @@ SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific
 | `comment[microbial biomass]`
 | optional
 | Microbial biomass present in the sample.(MIXS:0000650)
-| number with unit ()
+| number with unit (mg/kg)
 | 250 mg/kg, 1200 mg/kg
 
 | `comment[microbial biomass method]`
@@ -2783,7 +2811,7 @@ SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific
 | `characteristics[aluminum saturation]`
 | optional
 | Aluminum saturation of the soil, typically expressed as a percentage of cation exchange capacity occupied by aluminum.(MIXS:0000607)
-| number with unit ()
+| number with unit (%)
 | 15 %, 45.5 %
 
 | `characteristics[aluminum saturation method]`
@@ -2826,7 +2854,7 @@ SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific
 | optional
 | Any additional parameter not captured by other fields; should include a name and value.(MIXS:0000752)
 | pattern: Parameter name and value in key:value format
-| {'enzyme_activity': 'high'}, {'soil_color': 'dark brown'}
+| enzyme_activity: high, soil_color: dark brown
 
 |===
 
@@ -2839,18 +2867,6 @@ SDRF template for aquatic metaproteomics. Extends metaproteomics with water-spec
 [cols="2,1,3,2,2", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
-
-| `source name[sample name]`
-| required
-| Reference to the Sample. This term is used for cross-reference samples in SDRF for proteomics (MIXS:0001107).
-| identifier
-| Sample_1, Sample_2
-
-| `project name`
-| required
-| Name of the project within which the sequencing was organized (MIXS:0000092).
-| identifier
-| Bermuda_Atlantic_Time-series_Study, Metaproteomes_of_Seawater_Microbial_Communities
 
 | `characteristics[sampling depth zone]`
 | recommended
@@ -3046,13 +3062,13 @@ SDRF template for aquatic metaproteomics. Extends metaproteomics with water-spec
 
 | `characteristics[calcium]`
 | optional
-| Calcium concentration. Corresponds to MIxS(MIXS:0000421).
+| Calcium concentration. Corresponds to MIxS:0000432.
 | number with unit (mmol/L)
 | 0.2 mmol/L, 2.5 mmol/L
 
 | `characteristics[magnesium]`
 | optional
-| Magnesium concentration. Corresponds to MIxS(MIXS:0000431).
+| Magnesium concentration. Corresponds to MIxS:0000431.
 | number with unit (mmol/kg)
 | 25 mmol/kg, 52.8 mmol/kg
 
@@ -3124,7 +3140,7 @@ SDRF template for aquatic metaproteomics. Extends metaproteomics with water-spec
 
 | `characteristics[dissolved hydrogen]`
 | optional
-| Dissolved hydrogen concentration. Corresponds to MIxS (MIXS:0000205).
+| Dissolved hydrogen concentration. Corresponds to MIxS (MIXS:0000179).
 | number with unit (mmol/L)
 | 0.3 mmol/L, 0.5 mmol/L
 
@@ -3181,6 +3197,12 @@ SDRF template for aquatic metaproteomics. Extends metaproteomics with water-spec
 | Suspended particulate matter concentration. Corresponds to MIxS (MIXS:0000741).
 | number with unit (mg/L)
 | 0.5 mg/L, 1 mg/L
+
+| `characteristics[n-alkanes]`
+| optional
+| Concentration or composition of n-alkanes present in the sample. n-Alkanes are straight-chain saturated hydrocarbons that can be used as indicators of organic matter sources and environmental conditions.
+| pattern: n-alkane concentration, composition, or distribution
+| C15-C35 n-alkane profile determined by GC-MS, Total n-alkanes 150 µg/g dry weight
 
 | `characteristics[chlorophyll]`
 | optional
@@ -3324,13 +3346,13 @@ SDRF template for aquatic metaproteomics. Extends metaproteomics with water-spec
 | optional
 | Any additional parameter not captured by other fields; should include a name and value.(MIXS:0000752)
 | pattern: Parameter name and value in key:value format
-| {'enzyme_activity': 'high'}, {'soil_color': 'dark brown'}
+| enzyme_activity: high, soil_color: dark brown
 
 |===
 
 === gc-ms-metabolomics
 
-**Version:** 1.0.0-dev | **Layer:** experiment | **Extends:** ms-metabolomics | **Usable alone:** No
+**Version:** 1.0.0 | **Layer:** experiment | **Extends:** ms-metabolomics | **Usable alone:** No
 
 SDRF template for GC-MS-based metabolomics experiments. Extends ms-metabolomics with derivatization and GC-specific columns.
 
@@ -3384,7 +3406,7 @@ SDRF template for GC-MS-based metabolomics experiments. Extends ms-metabolomics 
 
 === lc-ms-metabolomics
 
-**Version:** 1.0.0-dev | **Layer:** experiment | **Extends:** ms-metabolomics | **Usable alone:** No
+**Version:** 1.0.0 | **Layer:** experiment | **Extends:** ms-metabolomics | **Usable alone:** No
 
 SDRF template for LC-MS-based metabolomics experiments. Extends ms-metabolomics with chromatography-specific columns.
 
@@ -3438,7 +3460,7 @@ SDRF template for LC-MS-based metabolomics experiments. Extends ms-metabolomics 
 
 === ms-metabolomics
 
-**Version:** 1.0.0-dev | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
+**Version:** 1.0.0 | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
 
 Base SDRF template for mass spectrometry-based metabolomics. This is the parent template for LC-MS and GC-MS metabolomics experiments.
 
@@ -3474,7 +3496,7 @@ Base SDRF template for mass spectrometry-based metabolomics. This is the parent 
 | required
 | Mass spectrometry acquisition method (DDA, DIA, SIM, MRM, full scan)
 | ontology: pride
-| Data-dependent acquisition, Data-independent acquisition, Selected reaction monitoring, Parallel reaction monitoring, ...
+| data-dependent acquisition, data-independent acquisition, selected reaction monitoring, parallel reaction monitoring, ...
 
 | `comment[metabolite assignment file]`
 | recommended

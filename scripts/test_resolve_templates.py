@@ -61,7 +61,7 @@ class TestManifestLoading:
 
 class TestTemplateYamlLoading:
     def test_load_base_template(self):
-        tpl = load_template_yaml(TEMPLATES_DIR, "base", "1.1.0")
+        tpl = load_template_yaml(TEMPLATES_DIR, "base", "2.0.0")
         assert tpl["name"] == "base"
         assert "columns" in tpl
         assert len(tpl["columns"]) > 0
@@ -69,7 +69,7 @@ class TestTemplateYamlLoading:
     def test_load_human_template(self):
         tpl = load_template_yaml(TEMPLATES_DIR, "human", "1.1.0")
         assert tpl["name"] == "human"
-        assert tpl["extends"] == "sample-metadata@>=1.0.0"
+        assert tpl["extends"] == "sample-metadata@>=2.0.0"
 
 
 # --- Inheritance chain ---
@@ -172,7 +172,7 @@ class TestResolvedMetadata:
     def test_human_metadata(self):
         resolved = resolve_template("human", TEMPLATES_DIR)
         assert resolved["name"] == "human"
-        assert resolved["extends"] == "sample-metadata@>=1.0.0"
+        assert resolved["extends"] == "sample-metadata@>=2.0.0"
         assert resolved["layer"] == "sample"
         assert isinstance(resolved["contributors"], list)
         assert len(resolved["contributors"]) > 0
