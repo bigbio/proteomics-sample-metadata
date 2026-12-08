@@ -32,6 +32,7 @@ jobs:
     name: Generate PDF specification
     permissions:
       contents: write
+      pull-requests: write
 
     steps:
       - name: Checkout code
@@ -172,7 +173,10 @@ jobs:
           fi
           git commit -m "Add PDF specification v${VERSION}"
           git push --force origin "$BRANCH"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number -q '.[].number')" ]; then
+            echo "A pull request for $BRANCH is already open"
+            exit 0
+          fi
           gh pr create --base master --head "$BRANCH" \
             --title "Add PDF specification v${VERSION}" \
-            --body "PDFs built from release ${{ github.event.release.tag_name }} and attached to it. This adds them to \`psi-document/v${VERSION}/\`." \
-            || echo "A pull request for $BRANCH is already open"
+            --body "PDFs built from release ${{ github.event.release.tag_name }} and attached to it. This adds them to \`psi-document/v${VERSION}/\`."
