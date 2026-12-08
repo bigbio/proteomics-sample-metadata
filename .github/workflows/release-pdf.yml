@@ -3,7 +3,7 @@ name: Generate PDF on Release
 # Builds the specification PDF and the supplementary PDFs from the AsciiDoc sources.
 # - pull_request: build only, PDFs are uploaded as a workflow artifact for review
 # - push to dev: build and commit the PDFs as <spec-version>-dev, so they never overwrite a release
-# - release: build, attach the PDFs to the release and commit them to master
+# - release: build, attach the PDFs to the release and open a pull request adding them to master
 # The version is the :spec-version: attribute of sdrf-proteomics/README.adoc; a release tag must match it.
 
 on:
@@ -141,19 +141,38 @@ jobs:
           gh release upload "${{ github.event.release.tag_name }}" \
             psi-document/v${{ steps.version.outputs.version }}/*.pdf --clobber
 
-      - name: Commit and push PDFs to repository
-        if: github.event_name == 'push' || github.event_name == 'release'
+      - name: Commit the PDFs to dev
+        if: github.event_name == 'push'
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          if [ "${{ github.event_name }}" == "push" ]; then
-            TARGET_BRANCH=dev
-          else
-            TARGET_BRANCH=master
-          fi
-
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-
           git add "psi-document/v${VERSION}"/*.pdf
           git commit -m "Add PDF specification v${VERSION}" || echo "No changes to commit"
-          git push origin HEAD:${TARGET_BRANCH}
+          git push origin HEAD:dev
+
+      # master is protected, so a release adds its PDFs through a pull request
+      - name: Open a pull request adding the PDFs to master
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          BRANCH="pdf/v${VERSION}"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          # Drop the regenerated sources (the PDFs are untracked and stay), then start from master
+          git reset --hard -q
+          git fetch origin master
+          git switch -c "$BRANCH" origin/master
+          git add -f "psi-document/v${VERSION}"/*.pdf
+          if git diff --cached --quiet; then
+            echo "The PDFs on master are already up to date"
+            exit 0
+          fi
+          git commit -m "Add PDF specification v${VERSION}"
+          git push --force origin "$BRANCH"
+          gh pr create --base master --head "$BRANCH" \
+            --title "Add PDF specification v${VERSION}" \
+            --body "PDFs built from release ${{ github.event.release.tag_name }} and attached to it. This adds them to \`psi-document/v${VERSION}/\`." \
+            || echo "A pull request for $BRANCH is already open"
