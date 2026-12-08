@@ -2,8 +2,9 @@ name: Generate PDF on Release
 
 # Builds the specification PDF and the supplementary PDFs from the AsciiDoc sources.
 # - pull_request: build only, PDFs are uploaded as a workflow artifact for review
-# - push to dev: build and commit the PDFs as version <next>-dev
+# - push to dev: build and commit the PDFs
 # - release: build, attach the PDFs to the release and commit them to master
+# The version is the :spec-version: attribute of sdrf-proteomics/README.adoc; a release tag must match it.
 
 on:
   release:
@@ -21,9 +22,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version number (e.g., 2.0.0)'
-        required: true
-        default: '2.0.0'
+        description: 'Version number (default: :spec-version: of README.adoc)'
+        required: false
+        default: ''
 
 jobs:
   generate-pdf:
@@ -68,15 +69,21 @@ jobs:
       - name: Get version number
         id: version
         run: |
+          SPEC_VERSION=$(sed -n 's/^:spec-version: *//p' sdrf-proteomics/README.adoc | head -1)
+          if [ -z "$SPEC_VERSION" ]; then
+            echo "ERROR: :spec-version: not found in sdrf-proteomics/README.adoc"
+            exit 1
+          fi
+          VERSION="$SPEC_VERSION"
           if [ "${{ github.event_name }}" == "release" ]; then
-            # Extract version from tag (remove 'v' prefix if present)
-            VERSION="${{ github.event.release.tag_name }}"
-            VERSION="${VERSION#v}"
-          elif [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            # The release tag (with or without a 'v' prefix) must match the specification version
+            TAG="${{ github.event.release.tag_name }}"
+            if [ "${TAG#v}" != "$SPEC_VERSION" ]; then
+              echo "ERROR: release tag $TAG does not match :spec-version: $SPEC_VERSION"
+              exit 1
+            fi
+          elif [ -n "${{ github.event.inputs.version }}" ]; then
             VERSION="${{ github.event.inputs.version }}"
-          else
-            # dev pushes and pull requests build the next release as a draft
-            VERSION="2.0.0-dev"
           fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "Version: $VERSION"

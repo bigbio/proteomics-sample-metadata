@@ -21,6 +21,7 @@ from typing import Any
 # Add scripts dir to path so we can import resolve_templates
 sys.path.insert(0, str(Path(__file__).parent))
 
+import yaml
 from resolve_templates import load_manifest, load_template_yaml
 
 # Marker used to identify the injected section
@@ -30,12 +31,12 @@ MARKER_END = "// AUTO-GENERATED: End of Template Definitions"
 # Injection point: insert before this heading
 INJECT_BEFORE = "== Intellectual Property Statement"
 
-# Template catalogue (Templates section) and template contributors (Authors section).
+# Template catalogue (Templates section) and authors (from sdrf-proteomics/authors.yaml).
 # These blocks must already exist in README.adoc; their content is replaced on each run.
 CATALOGUE_START = "// AUTO-GENERATED: Template Catalogue (do not edit below this line)"
 CATALOGUE_END = "// AUTO-GENERATED: End of Template Catalogue"
-CONTRIBUTORS_START = "// AUTO-GENERATED: Template Contributors (do not edit below this line)"
-CONTRIBUTORS_END = "// AUTO-GENERATED: End of Template Contributors"
+AUTHORS_START = "// AUTO-GENERATED: Authors from authors.yaml (do not edit below this line)"
+AUTHORS_END = "// AUTO-GENERATED: End of Authors"
 
 TEMPLATES_REPO = "https://github.com/bigbio/sdrf-templates"
 
@@ -237,20 +238,69 @@ def generate_catalogue(templates_dir: Path) -> str:
     return "\n".join(lines)
 
 
-def generate_contributors(templates_dir: Path) -> str:
-    """List template contributors from the YAML files (names and affiliations, no e-mail)."""
+def _template_contributors(templates_dir: Path) -> list[dict[str, str]]:
+    """Contributors recorded in the template YAML files ("Name (e-mail) - Affiliation")."""
     manifest = load_manifest(templates_dir)
-    seen: dict[str, str] = {}
+    people: list[dict[str, str]] = []
     for name in _ordered_names(manifest):
         tpl = load_template_yaml(templates_dir, name, manifest[name]["latest"])
         for raw in tpl.get("contributors") or []:
             entry = re.sub(r"\s*\([^)]*@[^)]*\)", "", str(raw)).strip()
-            person = entry.split(" - ")[0].strip()
-            seen.setdefault(person.casefold(), entry)
+            person, _, affiliation = entry.partition(" - ")
+            people.append({"name": person.strip(), "affiliation": affiliation.strip()})
+    return people
 
-    lines = [CONTRIBUTORS_START, ""]
-    lines += [f"* {entry}" for entry in seen.values()]
-    lines += ["", CONTRIBUTORS_END]
+
+def _author_line(author: dict[str, str]) -> str:
+    name = author["name"].strip()
+    if "@" in " ".join(str(v) for v in author.values()):
+        raise ValueError(f"authors.yaml: remove the e-mail address from {name}")
+    line = f"* {name}"
+    if author.get("affiliation"):
+        line += f", {author['affiliation'].strip()}"
+    if author.get("orcid"):
+        line += f" (https://orcid.org/{author['orcid']}[ORCID {author['orcid']}])"
+    return line
+
+
+def _unique(authors: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Keep the first entry of each person, matched by name regardless of case."""
+    seen: set[str] = set()
+    result = []
+    for author in authors:
+        key = author["name"].strip().casefold()
+        if key not in seen:
+            seen.add(key)
+            result.append(author)
+    return result
+
+
+def generate_authors(authors_file: Path, templates_dir: Path) -> str:
+    """Render the Authors and contributors section from authors.yaml."""
+    data = yaml.safe_load(authors_file.read_text()) or {}
+
+    lines = [AUTHORS_START, "", "[[authors]]", "== Authors and contributors", ""]
+    lines += ["[[core-authors]]", "=== Core specification", ""]
+    lines += [_author_line(a) for a in _unique(data.get("core") or [])]
+    lines.append("")
+
+    for component in data.get("components") or []:
+        authors = list(component.get("authors") or [])
+        if component.get("template_contributors"):
+            authors += _template_contributors(templates_dir)
+        authors = _unique(authors)
+        if not authors:
+            continue
+        name = component["name"]
+        lines += [f"[[authors-{name}]]", f"=== {name}", ""]
+        intro = f"{component['url']}[{name}]" if component.get("url") else name
+        if component.get("description"):
+            intro += f": {component['description']}."
+        lines += [intro, ""]
+        lines += [_author_line(a) for a in authors]
+        lines.append("")
+
+    lines.append(AUTHORS_END)
     return "\n".join(lines)
 
 
@@ -410,6 +460,12 @@ def main() -> None:
         help="Path to sdrf-templates directory (default: ../../sdrf-templates)",
     )
     parser.add_argument(
+        "--authors",
+        type=Path,
+        default=None,
+        help="Path to authors.yaml (default: authors.yaml next to README.adoc)",
+    )
+    parser.add_argument(
         "--readme",
         type=Path,
         default=Path(__file__).parent.parent / "sdrf-proteomics" / "README.adoc",
@@ -420,9 +476,8 @@ def main() -> None:
     appendix_content = generate_appendix(args.templates_dir)
     inject_into_readme(args.readme, appendix_content)
     replace_block(args.readme, CATALOGUE_START, CATALOGUE_END, generate_catalogue(args.templates_dir))
-    replace_block(
-        args.readme, CONTRIBUTORS_START, CONTRIBUTORS_END, generate_contributors(args.templates_dir)
-    )
+    authors_file = args.authors or args.readme.parent / "authors.yaml"
+    replace_block(args.readme, AUTHORS_START, AUTHORS_END, generate_authors(authors_file, args.templates_dir))
     print(f"Injected template definitions into {args.readme} ({len(appendix_content)} bytes)")
 
 
