@@ -312,6 +312,13 @@ def generate_authors(authors_file: Path, templates_dir: Path) -> str:
         lines += [_author_line(a) for a in authors]
         lines.append("")
 
+    past = _unique(data.get("past") or [])
+    if past:
+        lines += ["[[past-contributors]]", "=== Past contributors", ""]
+        lines += ["Authors of earlier versions of the specification who did not take part in this one.", ""]
+        lines += [_author_line(a) for a in past]
+        lines.append("")
+
     lines.append(AUTHORS_END)
     return "\n".join(lines)
 
