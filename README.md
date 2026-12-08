@@ -81,49 +81,60 @@ We have created a 30-minute Guide to the file format in [the github repository](
 
 ## Core contributors and collaborators
 
-The project is run by different groups:
+Authors of SDRF-Proteomics 2.0.0:
 
-- Yasset Perez-Riverol (PRIDE Team, European Bioinformatics Institute - EMBL-EBI, U.K.)
-- Timo Sachsenberg (OpenMS Team, Tübingen University, Germany)
-- Anja Fullgrabe (Expression Atlas Team, European Bioinformatics Institute - EMBL-EBI, U.K.)
-- Nancy George (Expression Atlas Team, European Bioinformatics Institute - EMBL-EBI, U.K.)
-- Mathias Walzer (PRIDE Team, European Bioinformatics Institute - EMBL-EBI, U.K.)
-- Pablo Moreno (Expression Atlas Team, European Bioinformatics Institute - EMBL-EBI, U.K.)
-- Juan Antonio Vizcaíno (PRIDE Team, European Bioinformatics Institute - EMBL-EBI, U.K.)
-- Oliver Alka (OpenMS Team, Tübingen University, Germany)
-- Julianus Pfeuffer (OpenMS Team, Tübingen University, Germany)
+- Yasset Perez-Riverol (EMBL-EBI, UK)
+- Alexandra Naba (University of Illinois at Chicago)
+- Nithu Sara John (EMBL-EBI)
+- Toan Phung (University of Dundee)
+- Jonas Scheid (Tübingen University, Quantitative Biology Center (QBiC))
+- Chengxin Dai (Chongqing University of Posts and Telecommunications, Chongqing, China)
+- Lev Levitsky (INEPCP FRCCP RAS, Moscow, Russia)
+- Alejandro Brenes (Centre for Inflammation Research, University of Edinburgh, UK)
+- Asier Larrea (EMBL-EBI)
+- Deepti Jaiswal Kundu (EMBL-EBI)
+- Timo Sachsenberg (Tübingen University, Germany)
+- Henry Webel (Novo Nordisk Foundation Center for Protein Research, University of Copenhagen, Denmark)
+- Diogo Borges Lima (Exact Sciences Corp.)
+- Caroline Jachmann (CompOmics, Ghent University)
+- Justin Sing (EMBL-EBI)
+- Julianus Pfeuffer (Pfizer)
+- Magnus Palmblad (Leiden University Medical Center)
+- Matthias Anagho-Mattanovich (University of Southern Denmark)
+- Tine Claeys (CompOmics, VIB-UGent Center for Medical Biotechnology, Ghent University, Belgium)
+- Fabian Egli (ETH Zurich, Switzerland)
+- Yufei Shen (Chongqing University of Posts and Telecommunications)
+- Michael R. Shortreed (University of Wisconsin–Madison)
+- Cheng Chang (State Key Laboratory of Medical Proteomics, Beijing Proteome Research Center)
+- Veit Schwämmle (University of Southern Denmark, Denmark)
+- Enrique Audain (University of Oldenburg, Germany)
+- Juan Antonio Vizcaíno (EMBL-EBI, UK)
+- Eric W. Deutsch (Institute for Systems Biology, USA)
+
+### Past contributors
+
+Authors of earlier versions of the specification:
+
+- Anja Füllgrabe (EMBL-EBI, UK)
+- Elizaveta Solovyeva (Moscow Institute of Physics and Technology and INEPCP FRCCP RAS, Moscow, Russia)
 - Marc Vaudel (University of Bergen, Norway)
-- Harald Barsnes (University of Bergen, Norway)
-- Niels Hulstaert (CompOmics, University of Gent, Belgium)
-- Lennart Martens (CompOmics, University of Gent, Belgium)
-- Expression Atlas Team (European Bioinformatics Institute - EMBL-EBI, U.K.)
-- Lev Levitsky (INEP team, INEPCP RAS, Moscow, Russia)
-- Elizaveta Solovyeva (INEP team, INEPCP RAS, Moscow, Russia)
 - Stefan Schulze (University of Pennsylvania, USA)
-- Veit Schwämmle (Protein Research Group, University of Southern Denmark, Denmark)
-- ProteomicsDB Team (Technical University of Munich, Germany)
-- David Bouyssié (ProFI/IPBS, University of Toulouse, CNRS, Toulouse, France)
-- Nicholas Carruthers (Wayne State University, USA)
-- Paul Rudnick (NCI, Proteomic Data Commons, USA)
-- Enrique Audain (University Medical Center Schleswig-Holstein, Germany)
-- Marie Locard-Paulet (Novo Nordisk Foundation Center for Protein Research, University of Copenhagen, Denmark)
-- Johannes Griss (Department of Dermatology, Medical University of Vienna, Austria)
-- Chengxin Dai (Chongqing Key Laboratory on Big Data for Bio Intelligence, Chongqing University of Posts and telecommunications, Chongqing, China)
-- Julian Uszkoreit ( Medical Faculty, Medizinisches Proteom-Center and Center for Protein Diagnostics (PRODI), Medical Proteome Analysis, Ruhr-University Bochum, Germany)
-- Dirk Winkelhardt ( Medical Faculty, Medizinisches Proteom-Center and Center for Protein Diagnostics (PRODI), Medical Proteome Analysis, Ruhr-University Bochum, Germany)
-- Kanami Arima (Toyama University of International Studies, Toyama Japan)
-- Shin Kawano (Toyama University of International Studies, Toyama Japan)
-- Ruri Okamoto (Toyama University of International Studies, Toyama Japan)
-- Alexandra Naba (Department of Physiology and Biophysics, University of Illinois Chicago, USA)
-- Jonas Scheid (Department of Peptide-based Immunotherapy, University of Tübingen, Germany)
-- Joshua Klein (Program for Computational Biology, Boston University, USA)
-- Nithu Sara John (PRIDE Team, European Bioinformatics Institute - EMBL-EBI, U.K.)
-- Deepti Jaiswal Kundu (PRIDE Team, European Bioinformatics Institute - EMBL-EBI, U.K.)
-- Nandana Madhusoodanan (PRIDE Team, European Bioinformatics Institute - EMBL-EBI, U.K.)
-- Diogo Borges Lima (Exact Sciences Corp., Munich, Germany) 
-- Wouter Lampaert (Brussels, Belgium)
+- Mathias Wilhelm (Technical University of Munich, Germany)
+- Patroklos Samaras (Technical University of Munich, Germany)
+- Melanie Christine Föll (Northeastern University, USA)
+- Pablo Moreno (EMBL-EBI, UK)
+- Johannes Griss (Medical University of Vienna, Austria)
+- Mikhail V. Gorshkov (INEPCP FRCCP RAS, Moscow, Russia)
+- David Bouyssié (IPBS, University of Toulouse, CNRS, UPS, Toulouse, France)
+- Tim Van Den Bossche (Ghent University, Ghent, Belgium)
+- Julian Uszkoreit (Ruhr University Bochum, Bochum, Germany)
+- Nuno Bandeira (University of California San Diego, USA)
+- Mingze Bai (Chongqing University of Posts and Telecommunications, Chongqing, China)
+- Hong Wang (Chongqing University of Posts and Telecommunications, China)
 
-IMPORTANT: If you contribute with the following specification, please make sure to add your name to the list of contributors.
+The contributors to the templates, the validator (sdrf-pipelines) and the annotated datasets are listed in the [specification](sdrf-proteomics/README.adoc). The list is generated from [`sdrf-proteomics/authors.yaml`](sdrf-proteomics/authors.yaml).
+
+IMPORTANT: If you contribute to the specification, please add your name to [`sdrf-proteomics/authors.yaml`](sdrf-proteomics/authors.yaml).
 
 ## Code of Conduct
 
