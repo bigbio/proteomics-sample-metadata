@@ -9,6 +9,7 @@
 :xrefstyle: short
 :figure-caption: Figure
 :pdf-page-size: A4
+:revremark: PSI Recommendation, draft for community review
 
 //GitHub specific settings
 ifdef::env-github[]
@@ -24,7 +25,18 @@ endif::[]
 
 This document provides information to the proteomics community about a proposed standard for sample metadata annotations in public repositories called Sample and Data Relationship Format (SDRF)-Proteomics. Distribution is unlimited.
 
-**Version v2.0.0**
+[cols="1,3"]
+|===
+| Document type | PSI Recommendation
+| Status | Draft, submitted to the PSI document process for community review
+| Version | v2.0.0
+ifdef::revdate[]
+| Date | {revdate}
+endif::[]
+| Working groups | PSI Mass Spectrometry and Proteomics Informatics Working Groups
+| Replaces | SDRF-Proteomics v1.0.0 (PSI Recommendation, final, 24 May 2023)
+| Comments | https://github.com/bigbio/proteomics-metadata-standard/issues[GitHub issues] of the SDRF-Proteomics repository
+|===
 
 [[abstract]]
 == Abstract
@@ -32,6 +44,64 @@ This document provides information to the proteomics community about a proposed 
 The Human Proteome Organisation (HUPO) Proteomics Standards Initiative (PSI) defines community standards for data representation in proteomics to facilitate data comparison, exchange, and verification. This document presents a specification for the Sample and Data Relationship Format (SDRF-Proteomics).
 
 Further detailed information, including any updates to this document, implementations, and examples is available at https://github.com/bigbio/proteomics-metadata-standard[SDRF GitHub Repository]. The official PSI web page for the document is: https://www.psidev.info/sdrf-sample-data-relationship-format[HUPO-PSI SDRF].
+
+[[authors]]
+== Authors and contributors
+
+Authors of SDRF-Proteomics v1.0.0 (PSI Recommendation, 2023):
+
+* Chengxin Dai, Chongqing University of Posts and Telecommunications, Chongqing, China
+* Anja Füllgrabe, EMBL-EBI, UK
+* Elizaveta Solovyeva, Moscow Institute of Physics and Technology and INEPCP FRCCP RAS, Moscow, Russia
+* Marc Vaudel, University of Bergen, Norway
+* Stefan Schulze, University of Pennsylvania, USA
+* Veit Schwämmle, University of Southern Denmark, Denmark
+* Mathias Wilhelm, Technical University of Munich, Germany
+* Patroklos Samaras, Technical University of Munich, Germany
+* Enrique Audain, University Hospital of Schleswig-Holstein, Kiel, Germany
+* Juan Antonio Vizcaíno, EMBL-EBI, UK
+* Melanie Christine Föll, Northeastern University, USA
+* Pablo Moreno, EMBL-EBI, UK
+* Johannes Griss, Medical University of Vienna, Austria
+* Mikhail V. Gorshkov, INEPCP FRCCP RAS, Moscow, Russia
+* David Bouyssié, IPBS, University of Toulouse, CNRS, UPS, Toulouse, France
+* Tim Van Den Bossche, Ghent University, Ghent, Belgium
+* Henry Webel, Novo Nordisk Foundation Center for Protein Research, University of Copenhagen, Denmark
+* Julian Uszkoreit, Ruhr University Bochum, Bochum, Germany
+* Eric W. Deutsch, Institute for Systems Biology, USA
+* Nuno Bandeira, University of California San Diego, USA
+* Mingze Bai, Chongqing University of Posts and Telecommunications, Chongqing, China
+* Lev Levitsky, INEPCP FRCCP RAS, Moscow, Russia
+* Timo Sachsenberg, Tübingen University, Germany
+* Yasset Perez-Riverol, EMBL-EBI, UK
+
+[[template-contributors]]
+=== Template contributors
+
+The templates of v2.0.0 were contributed by the following people, as recorded in the template files:
+
+// AUTO-GENERATED: Template Contributors (do not edit below this line)
+
+* Yasset Perez-Riverol - EMBL-EBI
+* Deepti Jaiswal Kundu - EMBL-EBI
+* Nithu Sara John - EMBL-EBI
+* Nandana Madhusoodanan - EMBL-EBI
+* Asier Larrea - EMBL-EBI
+* Toan Phung - University of Dundee
+* Timo Sachsenberg - University of Tübingen
+* Magnus Palmblad - Leiden University Medical Center
+* Justin Sing - EMBL-EBI (template lead)
+* Nikolai Slavov - Slavov Lab, Northeastern University (template lead)
+* Jonas Scheid - Tübingen University, Quantitative Biology Center (QBiC)
+* Diogo Borges Lima - Exact Sciences Corp.
+* Thanadol Sutantiwanichkul - KTH Royal Institute of Technology/SciLifeLab
+* Tim Van Den Bossche - Ghent University
+* Alessandro Tanca - University of Sassari
+* Mary Lipton - Pacific North West National Laboratories
+* Mak Saito - Woods Hole Oceanographic Institute
+* Mathias Mattano - University of Southern Denmark
+
+// AUTO-GENERATED: End of Template Contributors
 
 [[motivation]]
 == Motivation
@@ -563,22 +633,22 @@ A **template** is a predefined set of metadata columns that ensures consistent a
 Templates follow a layered hierarchy:
 
 |===
-|Layer |Templates |Description
+|Layer |Content |Use
 
 |**TECHNOLOGY** (required)
-|https://github.com/bigbio/sdrf-templates/tree/main/ms-proteomics[ms-proteomics], https://github.com/bigbio/sdrf-templates/tree/main/affinity-proteomics[affinity-proteomics], https://github.com/bigbio/sdrf-templates/tree/main/ms-metabolomics[ms-metabolomics]
+|Assay technology and the columns every file of that technology needs: mass spectrometry proteomics, affinity proteomics or mass spectrometry metabolomics
 |Minimum valid SDRF - choose one
 
 |**SAMPLE** (recommended)
-|https://github.com/bigbio/sdrf-templates/tree/main/human[human], https://github.com/bigbio/sdrf-templates/tree/main/vertebrates[vertebrates], https://github.com/bigbio/sdrf-templates/tree/main/invertebrates[invertebrates], https://github.com/bigbio/sdrf-templates/tree/main/plants[plants], https://github.com/bigbio/sdrf-templates/tree/main/clinical-metadata[clinical-metadata], https://github.com/bigbio/sdrf-templates/tree/main/oncology-metadata[oncology-metadata]
-|Organism-specific and clinical metadata
+|Organism-specific, clinical and environmental (metaproteomics) sample metadata
+|Choose the one that matches the samples
 
 |**EXPERIMENT** (optional)
-|https://github.com/bigbio/sdrf-templates/tree/main/cell-lines[cell-lines], https://github.com/bigbio/sdrf-templates/tree/main/crosslinking[crosslinking], https://github.com/bigbio/sdrf-templates/tree/main/dia-acquisition[dia-acquisition], https://github.com/bigbio/sdrf-templates/tree/main/single-cell[single-cell], https://github.com/bigbio/sdrf-templates/tree/main/immunopeptidomics[immunopeptidomics], https://github.com/bigbio/sdrf-templates/tree/main/metaproteomics[metaproteomics], https://github.com/bigbio/sdrf-templates/tree/main/lc-ms-metabolomics[lc-ms-metabolomics], https://github.com/bigbio/sdrf-templates/tree/main/gc-ms-metabolomics[gc-ms-metabolomics]
-|Methodology-specific columns
+|Methodology-specific columns, for example DIA, single-cell, crosslinking or top-down
+|Add every one that applies
 |===
 
-Child templates inherit all columns from parents and may add new columns or strengthen requirements (e.g., `optional` → `required`).
+Child templates inherit all columns from parents and may add new columns or strengthen requirements (e.g., `optional` → `required`). The templates of each layer, with their versions and status, are listed in <<available-templates>>.
 
 === Template Combination Rules
 
@@ -592,11 +662,15 @@ Some layers enforce **mutually exclusive** choices, while others allow combining
 |Mutually exclusive — choose one (REQUIRED)
 
 |SAMPLE
-|`human` vs `vertebrates` vs `invertebrates` vs `plants`
-|Mutually exclusive — choose one based on organism (RECOMMENDED)
+|`human` vs `vertebrates` vs `invertebrates` vs `plants` vs `metaproteomics`
+|Mutually exclusive — choose one based on organism, or `metaproteomics` for microbial communities (RECOMMENDED)
+
+|SAMPLE (metaproteomics)
+|`human-gut` vs `soil` vs `water`
+|Mutually exclusive — choose one environment when using `metaproteomics` (OPTIONAL)
 
 |EXPERIMENT (MS)
-|`dia-acquisition`, `single-cell`, `crosslinking`, `immunopeptidomics`, `metaproteomics`
+|`dia-acquisition`, `single-cell`, `crosslinking`, `immunopeptidomics`, `top-down`, `targeted-proteomics`
 |Can be combined (e.g., `dia-acquisition` + `single-cell`)
 
 |EXPERIMENT (metabolomics)
@@ -643,32 +717,214 @@ sample_1	...	human v1.1.0	crosslinking v1.0.0
 |Human LC-MS metabolomics |Two columns: `human v1.1.0` + `lc-ms-metabolomics v1.0.0`
 |===
 
+// AUTO-GENERATED: Template Catalogue (do not edit below this line)
+
+[[available-templates]]
 === Available Templates
 
-**Sample templates** (organism-specific):
+The tables below are generated from https://github.com/bigbio/sdrf-templates/tree/b6d27ef5f875541e8d2fc3785a3014cff677aa57[sdrf-templates commit b6d27ef]. Each template links to its column definitions in <<template-definitions>> and to its YAML file. A released template version is never changed; a version with a pre-release suffix (for example `1.0.0-dev`) is a *Draft* and may still change.
+
+==== Technology templates
+
+[cols="3,2,2,3,3,6", options="header"]
+|===
+| Template | Version | Status | Extends | Cannot be combined with | Description
+
+| <<template-ms-proteomics,ms-proteomics>>
+| https://github.com/bigbio/sdrf-templates/blob/main/ms-proteomics/2.0.0/ms-proteomics.yaml[2.0.0]
+| Released
+| sample-metadata
+| affinity-proteomics
+| Base SDRF template for mass spectrometry-based proteomics.
+
+| <<template-affinity-proteomics,affinity-proteomics>>
+| https://github.com/bigbio/sdrf-templates/blob/main/affinity-proteomics/1.0.0/affinity-proteomics.yaml[1.0.0]
+| Released
+| sample-metadata
+| ms-proteomics
+| SDRF template for affinity-based proteomics experiments (Olink, SomaScan, NULISA).
+
+| <<template-ms-metabolomics,ms-metabolomics>>
+| https://github.com/bigbio/sdrf-templates/blob/main/ms-metabolomics/1.0.0/ms-metabolomics.yaml[1.0.0]
+| Released
+| sample-metadata
+| ms-proteomics, affinity-proteomics
+| Base SDRF template for mass spectrometry-based metabolomics.
 
 |===
-| Template | Use For | Key Columns
 
-| https://github.com/bigbio/sdrf-templates/tree/main/human[Human] | Human clinical samples | disease, age, sex, ancestry
-| https://github.com/bigbio/sdrf-templates/tree/main/vertebrates[Vertebrates] | Mouse, rat, zebrafish | disease, developmental stage, strain
-| https://github.com/bigbio/sdrf-templates/tree/main/invertebrates[Invertebrates] | Drosophila, C. elegans | disease, developmental stage, genotype
-| https://github.com/bigbio/sdrf-templates/tree/main/plants[Plants] | Arabidopsis, crops | disease, developmental stage, growth conditions
+==== Sample templates
+
+[cols="3,2,2,3,3,6", options="header"]
+|===
+| Template | Version | Status | Extends | Cannot be combined with | Description
+
+| <<template-human,human>>
+| https://github.com/bigbio/sdrf-templates/blob/main/human/1.1.0/human.yaml[1.1.0]
+| Released
+| sample-metadata
+| vertebrates, invertebrates, plants
+| Human SDRF template with human-specific sample metadata fields.
+
+| <<template-vertebrates,vertebrates>>
+| https://github.com/bigbio/sdrf-templates/blob/main/vertebrates/1.1.0/vertebrates.yaml[1.1.0]
+| Released
+| sample-metadata
+| human, invertebrates, plants
+| SDRF template for non-human vertebrate samples (mammals, birds, fish, reptiles, amphibians).
+
+| <<template-invertebrates,invertebrates>>
+| https://github.com/bigbio/sdrf-templates/blob/main/invertebrates/1.1.0/invertebrates.yaml[1.1.0]
+| Released
+| sample-metadata
+| human, vertebrates, plants
+| SDRF template for invertebrate samples (Drosophila, C.
+
+| <<template-plants,plants>>
+| https://github.com/bigbio/sdrf-templates/blob/main/plants/1.1.0/plants.yaml[1.1.0]
+| Released
+| sample-metadata
+| human, vertebrates, invertebrates
+| SDRF template for plant samples (Arabidopsis, crops, etc.).
+
+| <<template-clinical-metadata,clinical-metadata>>
+| https://github.com/bigbio/sdrf-templates/blob/main/clinical-metadata/1.0.0/clinical-metadata.yaml[1.0.0]
+| Released
+| sample-metadata
+| -
+| SDRF template for clinical study samples with treatment, demographics, and lifestyle metadata.
+
+| <<template-oncology-metadata,oncology-metadata>>
+| https://github.com/bigbio/sdrf-templates/blob/main/oncology-metadata/1.0.0/oncology-metadata.yaml[1.0.0]
+| Released
+| clinical-metadata
+| -
+| SDRF template for cancer/oncology study samples with tumor staging, grading, and clinical outcome metadata.
+
+| <<template-metaproteomics,metaproteomics>>
+| https://github.com/bigbio/sdrf-templates/blob/main/metaproteomics/1.0.0/metaproteomics.yaml[1.0.0]
+| Released
+| base
+| human, vertebrates, invertebrates, plants
+| Base SDRF template for metaproteomics experiments (microbial community proteomics).
+
+| <<template-human-gut,human-gut>>
+| https://github.com/bigbio/sdrf-templates/blob/main/human-gut/1.0.0/human-gut.yaml[1.0.0]
+| Released
+| metaproteomics
+| soil, water
+| SDRF template for human gut metaproteomics.
+
+| <<template-soil,soil>>
+| https://github.com/bigbio/sdrf-templates/blob/main/soil/1.0.0/soil.yaml[1.0.0]
+| Released
+| metaproteomics
+| human-gut, water
+| SDRF template for soil metaproteomics.
+
+| <<template-water,water>>
+| https://github.com/bigbio/sdrf-templates/blob/main/water/1.0.0/water.yaml[1.0.0]
+| Released
+| metaproteomics
+| human-gut, soil
+| SDRF template for aquatic metaproteomics.
+
 |===
 
-**Experiment-type templates**:
+==== Experiment templates
 
-- https://github.com/bigbio/sdrf-templates/tree/main/affinity-proteomics[Affinity Proteomics] - Olink and SomaScan-style platform metadata
-- https://github.com/bigbio/sdrf-templates/tree/main/dia-acquisition[DIA Acquisition] - scan windows, isolation width
-- https://github.com/bigbio/sdrf-templates/tree/main/cell-lines[Cell Lines] - Cellosaurus integration
-- https://github.com/bigbio/sdrf-templates/tree/main/single-cell[Single-Cell] - cell isolation, carrier proteome
-- https://github.com/bigbio/sdrf-templates/tree/main/immunopeptidomics[Immunopeptidomics] - MHC protein complex, MHC typing
-- https://github.com/bigbio/sdrf-templates/tree/main/crosslinking[Crosslinking MS] - crosslinker reagents
-- https://github.com/bigbio/sdrf-templates/tree/main/lc-ms-metabolomics[LC-MS Metabolomics] - chromatography, ion source, polarity, scan range
-- https://github.com/bigbio/sdrf-templates/tree/main/gc-ms-metabolomics[GC-MS Metabolomics] - derivatization, GC column, carrier gas, oven program
-- https://github.com/bigbio/sdrf-templates/tree/main/metaproteomics[Metaproteomics] - environmental sample type
+[cols="3,2,2,3,3,6", options="header"]
+|===
+| Template | Version | Status | Extends | Cannot be combined with | Description
 
-Download templates from the https://github.com/bigbio/proteomics-metadata-standard/tree/master/sdrf-proteomics/templates[templates folder].
+| <<template-dia-acquisition,dia-acquisition>>
+| https://github.com/bigbio/sdrf-templates/blob/main/dia-acquisition/1.1.0/dia-acquisition.yaml[1.1.0]
+| Released
+| ms-proteomics
+| -
+| SDRF template for Data-independent acquisition (DIA) experiments.
+
+| <<template-single-cell,single-cell>>
+| https://github.com/bigbio/sdrf-templates/blob/main/single-cell/1.0.0/single-cell.yaml[1.0.0]
+| Released
+| ms-proteomics
+| -
+| SDRF template for single-cell proteomics (SCP) experiments.
+
+| <<template-immunopeptidomics,immunopeptidomics>>
+| https://github.com/bigbio/sdrf-templates/blob/main/immunopeptidomics/1.0.0/immunopeptidomics.yaml[1.0.0]
+| Released
+| ms-proteomics
+| -
+| SDRF template for immunopeptidomics experiments (MHC-bound peptide identification).
+
+| <<template-crosslinking,crosslinking>>
+| https://github.com/bigbio/sdrf-templates/blob/main/crosslinking/1.0.0/crosslinking.yaml[1.0.0]
+| Released
+| ms-proteomics
+| -
+| SDRF template for crosslinking mass spectrometry (XL-MS) experiments.
+
+| <<template-top-down,top-down>>
+| https://github.com/bigbio/sdrf-templates/blob/main/top-down/1.0.0/top-down.yaml[1.0.0]
+| Released
+| ms-proteomics
+| -
+| SDRF template for top-down and middle-down proteomics experiments, where intact proteins (proteoforms) or large protein fragments are analyzed without full tryptic digestion.
+
+| <<template-targeted-proteomics,targeted-proteomics>>
+| https://github.com/bigbio/sdrf-templates/blob/main/targeted-proteomics/1.0.0/targeted-proteomics.yaml[1.0.0]
+| Released
+| ms-proteomics
+| -
+| SDRF template for targeted proteomics experiments that spike in labelled standards (recombinant proteins or peptides) for absolute quantification.
+
+| <<template-cell-lines,cell-lines>>
+| https://github.com/bigbio/sdrf-templates/blob/main/cell-lines/1.1.0/cell-lines.yaml[1.1.0]
+| Released
+| sample-metadata
+| -
+| SDRF template for cell line samples with Cellosaurus-based annotation.
+
+| <<template-lc-ms-metabolomics,lc-ms-metabolomics>>
+| https://github.com/bigbio/sdrf-templates/blob/main/lc-ms-metabolomics/1.0.0/lc-ms-metabolomics.yaml[1.0.0]
+| Released
+| ms-metabolomics
+| -
+| SDRF template for LC-MS-based metabolomics experiments.
+
+| <<template-gc-ms-metabolomics,gc-ms-metabolomics>>
+| https://github.com/bigbio/sdrf-templates/blob/main/gc-ms-metabolomics/1.0.0/gc-ms-metabolomics.yaml[1.0.0]
+| Released
+| ms-metabolomics
+| -
+| SDRF template for GC-MS-based metabolomics experiments.
+
+|===
+
+==== Core templates (inherited, not used directly)
+
+[cols="3,2,2,3,3,6", options="header"]
+|===
+| Template | Version | Status | Extends | Cannot be combined with | Description
+
+| <<template-base,base>>
+| https://github.com/bigbio/sdrf-templates/blob/main/base/2.0.0/base.yaml[2.0.0]
+| Released
+| none
+| -
+| Base SDRF template with infrastructure columns (identifiers, data files, versioning) inherited by all proteomics templates.
+
+| <<template-sample-metadata,sample-metadata>>
+| https://github.com/bigbio/sdrf-templates/blob/main/sample-metadata/2.0.0/sample-metadata.yaml[2.0.0]
+| Released
+| base
+| -
+| SDRF template with shared sample metadata columns (organism, tissue, disease).
+
+|===
+
+// AUTO-GENERATED: End of Template Catalogue
 
 === Extending Templates
 
@@ -917,9 +1173,12 @@ A comprehensive collection of annotated projects is available at: https://github
 
 This section provides the column definitions for each SDRF-Proteomics template. Each template shows only its *own* columns (not inherited ones). See the "Extends" field to identify which parent template's columns are also included.
 
+[[template-base]]
 === base
 
-**Version:** 2.0.0 | **Layer:** internal | **Extends:** none | **Usable alone:** No
+**Version:** 2.0.0 (Released) | **Layer:** internal | **Extends:** none | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/base/2.0.0/base.yaml[base/2.0.0/base.yaml] | **All versions:** 2.0.0
 
 Base SDRF template with infrastructure columns (identifiers, data files, versioning) inherited by all proteomics templates. This is a construction artifact and cannot be used directly.
 
@@ -989,9 +1248,12 @@ Base SDRF template with infrastructure columns (identifiers, data files, version
 
 |===
 
+[[template-sample-metadata]]
 === sample-metadata
 
-**Version:** 2.0.0 | **Layer:** internal | **Extends:** base | **Usable alone:** No
+**Version:** 2.0.0 (Released) | **Layer:** internal | **Extends:** base | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/sample-metadata/2.0.0/sample-metadata.yaml[sample-metadata/2.0.0/sample-metadata.yaml] | **All versions:** 2.0.0
 
 SDRF template with shared sample metadata columns (organism, tissue, disease). This is an internal construction layer inherited by technology and organism templates - not used directly.
 
@@ -1097,9 +1359,12 @@ SDRF template with shared sample metadata columns (organism, tissue, disease). T
 
 |===
 
+[[template-ms-proteomics]]
 === ms-proteomics
 
-**Version:** 2.0.0 | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
+**Version:** 2.0.0 (Released) | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/ms-proteomics/2.0.0/ms-proteomics.yaml[ms-proteomics/2.0.0/ms-proteomics.yaml] | **All versions:** 2.0.0
 
 Base SDRF template for mass spectrometry-based proteomics. This is the minimum valid template for any MS experiment.
 
@@ -1331,9 +1596,12 @@ Base SDRF template for mass spectrometry-based proteomics. This is the minimum v
 
 |===
 
+[[template-affinity-proteomics]]
 === affinity-proteomics
 
-**Version:** 1.0.0 | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
+**Version:** 1.0.0 (Released) | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/affinity-proteomics/1.0.0/affinity-proteomics.yaml[affinity-proteomics/1.0.0/affinity-proteomics.yaml] | **All versions:** 1.0.0
 
 SDRF template for affinity-based proteomics experiments (Olink, SomaScan, NULISA). This is the base template for all affinity proteomics experiments.
 
@@ -1403,9 +1671,12 @@ SDRF template for affinity-based proteomics experiments (Olink, SomaScan, NULISA
 
 |===
 
+[[template-human]]
 === human
 
-**Version:** 1.1.0 | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+**Version:** 1.1.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/human/1.1.0/human.yaml[human/1.1.0/human.yaml] | **All versions:** 1.1.0
 
 Human SDRF template with human-specific sample metadata fields. Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
 
@@ -1451,9 +1722,12 @@ Human SDRF template with human-specific sample metadata fields. Must be combined
 
 |===
 
+[[template-vertebrates]]
 === vertebrates
 
-**Version:** 1.1.0 | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+**Version:** 1.1.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/vertebrates/1.1.0/vertebrates.yaml[vertebrates/1.1.0/vertebrates.yaml] | **All versions:** 1.1.0
 
 SDRF template for non-human vertebrate samples (mammals, birds, fish, reptiles, amphibians). Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
 
@@ -1487,9 +1761,12 @@ SDRF template for non-human vertebrate samples (mammals, birds, fish, reptiles, 
 
 |===
 
+[[template-invertebrates]]
 === invertebrates
 
-**Version:** 1.1.0 | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+**Version:** 1.1.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/invertebrates/1.1.0/invertebrates.yaml[invertebrates/1.1.0/invertebrates.yaml] | **All versions:** 1.1.0
 
 SDRF template for invertebrate samples (Drosophila, C. elegans, insects, etc.). Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
 
@@ -1523,9 +1800,12 @@ SDRF template for invertebrate samples (Drosophila, C. elegans, insects, etc.). 
 
 |===
 
+[[template-plants]]
 === plants
 
-**Version:** 1.1.0 | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+**Version:** 1.1.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/plants/1.1.0/plants.yaml[plants/1.1.0/plants.yaml] | **All versions:** 1.1.0
 
 SDRF template for plant samples (Arabidopsis, crops, etc.). Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
 
@@ -1571,9 +1851,12 @@ SDRF template for plant samples (Arabidopsis, crops, etc.). Must be combined wit
 
 |===
 
+[[template-clinical-metadata]]
 === clinical-metadata
 
-**Version:** 1.0.0 | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/clinical-metadata/1.0.0/clinical-metadata.yaml[clinical-metadata/1.0.0/clinical-metadata.yaml] | **All versions:** 1.0.0
 
 SDRF template for clinical study samples with treatment, demographics, and lifestyle metadata. Applicable to any organism. Combine with organism template (human, vertebrates) and technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
 
@@ -1679,9 +1962,12 @@ SDRF template for clinical study samples with treatment, demographics, and lifes
 
 |===
 
+[[template-oncology-metadata]]
 === oncology-metadata
 
-**Version:** 1.0.0 | **Layer:** sample | **Extends:** clinical-metadata | **Usable alone:** No
+**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** clinical-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/oncology-metadata/1.0.0/oncology-metadata.yaml[oncology-metadata/1.0.0/oncology-metadata.yaml] | **All versions:** 1.0.0
 
 SDRF template for cancer/oncology study samples with tumor staging, grading, and clinical outcome metadata. Extends clinical-metadata with oncology-specific columns. Combine with organism template (human, vertebrates) and technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
 
@@ -1793,9 +2079,12 @@ SDRF template for cancer/oncology study samples with tumor staging, grading, and
 
 |===
 
+[[template-dia-acquisition]]
 === dia-acquisition
 
-**Version:** 1.1.0 | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+**Version:** 1.1.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/dia-acquisition/1.1.0/dia-acquisition.yaml[dia-acquisition/1.1.0/dia-acquisition.yaml] | **All versions:** 1.1.0
 
 SDRF template for Data-independent acquisition (DIA) experiments. Extends ms-proteomics with DIA-specific columns.
 
@@ -1829,9 +2118,12 @@ SDRF template for Data-independent acquisition (DIA) experiments. Extends ms-pro
 
 |===
 
+[[template-single-cell]]
 === single-cell
 
-**Version:** 1.0.0 | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/single-cell/1.0.0/single-cell.yaml[single-cell/1.0.0/single-cell.yaml] | **All versions:** 1.0.0
 
 SDRF template for single-cell proteomics (SCP) experiments. Works with any organism - combine with appropriate sample template (human, vertebrates, invertebrates, or plants). Aligned with Nature Methods SCP guidelines (Gatto et al., 2023).
 
@@ -1961,9 +2253,12 @@ SDRF template for single-cell proteomics (SCP) experiments. Works with any organ
 
 |===
 
+[[template-immunopeptidomics]]
 === immunopeptidomics
 
-**Version:** 1.0.0 | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/immunopeptidomics/1.0.0/immunopeptidomics.yaml[immunopeptidomics/1.0.0/immunopeptidomics.yaml] | **All versions:** 1.0.0
 
 SDRF template for immunopeptidomics experiments (MHC-bound peptide identification). Works with any organism - combine with appropriate sample template (human for HLA typing, vertebrates for H-2/MHC typing in mouse, etc.).
 
@@ -2003,9 +2298,12 @@ SDRF template for immunopeptidomics experiments (MHC-bound peptide identificatio
 
 |===
 
+[[template-crosslinking]]
 === crosslinking
 
-**Version:** 1.0.0 | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/crosslinking/1.0.0/crosslinking.yaml[crosslinking/1.0.0/crosslinking.yaml] | **All versions:** 1.0.0
 
 SDRF template for crosslinking mass spectrometry (XL-MS) experiments. Extends ms-proteomics with crosslinking-specific columns for data analysis.
 
@@ -2090,9 +2388,138 @@ which generate diagnostic stub ions under specific fragmentation conditions.
 
 |===
 
+[[template-top-down]]
+=== top-down
+
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/top-down/1.0.0/top-down.yaml[top-down/1.0.0/top-down.yaml] | **All versions:** 1.0.0
+
+SDRF template for top-down and middle-down proteomics experiments, where intact proteins (proteoforms) or large protein fragments are analyzed without full tryptic digestion. Extends ms-proteomics with the approach and resolution columns and top-down guidance for cleavage agent, dissociation method and modifications.
+
+[cols="2,1,3,2,2", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `comment[top-down approach]`
+| required
+| Top-down family of the experiment: top-down (MS:1003351), native top-down (MS:1003352), non-native top-down (MS:1003353), middle-down (MS:1003354) or targeted top-down. PSI-MS has no term for targeted top-down yet, so it is accepted as free text.
+| values: top-down proteomics, native top-down proteomics, non-native top-down proteomics, middle-down proteomics, ...
+| NT=top-down proteomics;AC=MS:1003351, NT=middle-down proteomics;AC=MS:1003354, targeted top-down proteomics
+
+| `comment[cleavage agent details]`
+| required
+| Enzyme or chemical used for protein cleavage. Use `not applicable` for intact-protein (top-down) experiments; middle-down experiments use a restricted enzyme such as Glu-C, Asp-N, Lys-C or Arg-C.
+| ontology: ms
+| not applicable, NT=Glu-C;AC=MS:1001917, NT=Asp-N;AC=MS:1001304
+
+| `comment[dissociation method]`
+| required
+| Fragmentation method used in MS2 (ETD, ECD, EThcD, HCD, CID, UVPD). A run that combines several methods repeats the column, one column per method.
+| ontology: ms, pride
+| NT=electron transfer dissociation;AC=MS:1000598, NT=beam-type collision-induced dissociation;AC=MS:1000422, NT=collision-induced dissociation;AC=MS:1000133, NT=ultraviolet photodissociation;AC=MS:1003246, ...
+
+| `comment[fractionation method]`
+| optional
+| Fractionation of intact proteins before MS analysis (GELFrEE, ion exchange, RPLC, SEC, CZE)
+| ontology: pride, ms
+| Ion-exchange chromatography, Size-exclusion chromatography (SEC), GELFrEE
+
+| `comment[ms1 resolution]`
+| recommended
+| Mass resolving power of the MS1 scans, optionally with the m/z it is specified at. Isotopically unresolved MS1 ("medium/high" data) changes how the data must be searched.
+| pattern: Resolving power, optionally followed by ' at <m/z>m/z'
+| 120000, 120000 at 200m/z, 60000 at 400m/z
+
+| `comment[ms2 resolution]`
+| recommended
+| Mass resolving power of the MS2 (fragment) scans, optionally with the m/z it is specified at
+| pattern: Resolving power, optionally followed by ' at <m/z>m/z'
+| 60000, 60000 at 200m/z, 30000 at 400m/z
+
+| `comment[modification parameters]`
+| recommended
+| Modifications known or expected to be present in the sample, at least the common ones (N-terminal and lysine acetylation, methylation, phosphorylation), one column per modification, for example `NT=Acetyl;AC=UNIMOD:1;PP=Protein N-term;MT=Variable`. Unlike in ms-proteomics, where the column lists the modifications set in the search, here it describes the sample, because intact proteins carry their modifications.
+|
+|
+
+| `comment[separation method]`
+| recommended
+| Online separation of the proteins before MS, for example reversed-phase liquid chromatography or capillary zone electrophoresis. Offline fractionation goes in comment[fractionation method].
+| pattern: Separation method as a CHMO (or PSI-MS) term (NT=...;AC=CHMO:NNNNNNN) or one of the common names
+| NT=reversed-phase chromatography;AC=CHMO:0002302, NT=capillary electrophoresis;AC=CHMO:0001024, capillary zone electrophoresis
+
+| `comment[isolation window width]`
+| optional
+| Width of the precursor isolation window in m/z units
+| pattern: Width in m/z
+| 3, 15
+
+| `comment[faims compensation voltage]`
+| optional
+| FAIMS compensation voltage(s) in V. Several voltages used in the same run are separated by semicolons.
+| pattern: Compensation voltage in V, several values separated by semicolons
+| -50, -40;-60;-80, -45 V
+
+|===
+
+[[template-targeted-proteomics]]
+=== targeted-proteomics
+
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/targeted-proteomics/1.0.0/targeted-proteomics.yaml[targeted-proteomics/1.0.0/targeted-proteomics.yaml] | **All versions:** 1.0.0
+
+SDRF template for targeted proteomics experiments that spike in labelled standards (recombinant proteins or peptides) for absolute quantification. Extends ms-proteomics with the spiked-in panel, its production technique and lot.
+
+[cols="2,1,3,2,2", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[spiked compound]`
+| recommended
+| Spiked-in standards, in the key-value format of sample-metadata (CT=compound type, CN=compound name, CV=vendor, QY=quantity, AC=UniProt accession, PS=peptide sequence). Describe the panel as a mixture, for example CT=mixture;CN=ApoEdge;CV=ProteomEdge;QY=1 pmol.
+|
+|
+
+| `comment[targeted technique]`
+| required
+| Technique used to produce the labelled recombinant proteins or peptides of the spiked-in panel. It defines the structure of the standards and which part of each target they cover.
+| pattern: Technique used to produce the spiked-in standards
+| SIS-PrEST, AQUA, FLEXIQuant, PSAQ
+
+| `comment[panel name]`
+| required
+| Name of the spiked-in panel, which identifies its list of target proteins or peptides
+| pattern: Panel name
+| ApoEdge, ComplemEdge, LiverEdge
+
+| `comment[lot number]`
+| recommended
+| Lot number of the spiked-in panel used in the experiment, for traceability
+| pattern: Lot number
+| 24001, lot_12345
+
+| `characteristics[sample matrix]`
+| recommended
+| Type of biological matrix used as input (e.g. serum, plasma, CSF, urine)
+| ontology: uberon, bto
+| blood serum, blood plasma, cerebrospinal fluid, urine
+
+| `comment[plate]`
+| optional
+| Plate identifier for batch effect analysis
+| pattern: Plate identifier
+| 1, 2
+
+|===
+
+[[template-cell-lines]]
 === cell-lines
 
-**Version:** 1.1.0 | **Layer:** experiment | **Extends:** sample-metadata | **Usable alone:** No
+**Version:** 1.1.0 (Released) | **Layer:** experiment | **Extends:** sample-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/cell-lines/1.1.0/cell-lines.yaml[cell-lines/1.1.0/cell-lines.yaml] | **All versions:** 1.1.0
 
 SDRF template for cell line samples with Cellosaurus-based annotation. Cell lines can originate from any organism - combine with appropriate organism template (human for HeLa, vertebrates for NIH 3T3, invertebrates for Sf9).
 
@@ -2174,9 +2601,12 @@ SDRF template for cell line samples with Cellosaurus-based annotation. Cell line
 
 |===
 
+[[template-metaproteomics]]
 === metaproteomics
 
-**Version:** 1.0.0 | **Layer:** sample | **Extends:** base | **Usable alone:** No
+**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** base | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/metaproteomics/1.0.0/metaproteomics.yaml[metaproteomics/1.0.0/metaproteomics.yaml] | **All versions:** 1.0.0
 
 Base SDRF template for metaproteomics experiments (microbial community proteomics). Extends base directly and defines MIxS-aligned sample metadata. When combined with ms-proteomics, sample-metadata columns (organism, disease, cell type) are excluded. Use a child template (human-gut, soil, water) for environment-specific fields.
 
@@ -2312,9 +2742,12 @@ Base SDRF template for metaproteomics experiments (microbial community proteomic
 
 |===
 
+[[template-human-gut]]
 === human-gut
 
-**Version:** 1.0.0 | **Layer:** sample | **Extends:** metaproteomics | **Usable alone:** No
+**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** metaproteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/human-gut/1.0.0/human-gut.yaml[human-gut/1.0.0/human-gut.yaml] | **All versions:** 1.0.0
 
 SDRF template for human gut metaproteomics. Extends metaproteomics with host-associated columns aligned with the GSC MIxS human-gut extension (0016004). Combine with ms-proteomics for MS acquisition columns.
 
@@ -2534,9 +2967,12 @@ SDRF template for human gut metaproteomics. Extends metaproteomics with host-ass
 
 |===
 
+[[template-soil]]
 === soil
 
-**Version:** 1.0.0 | **Layer:** sample | **Extends:** metaproteomics | **Usable alone:** No
+**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** metaproteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/soil/1.0.0/soil.yaml[soil/1.0.0/soil.yaml] | **All versions:** 1.0.0
 
 SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific columns aligned with the GSC MIxS soil extension (0016012). Combine with ms-proteomics for MS acquisition columns.
 
@@ -2858,9 +3294,12 @@ SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific
 
 |===
 
+[[template-water]]
 === water
 
-**Version:** 1.0.0 | **Layer:** sample | **Extends:** metaproteomics | **Usable alone:** No
+**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** metaproteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/water/1.0.0/water.yaml[water/1.0.0/water.yaml] | **All versions:** 1.0.0
 
 SDRF template for aquatic metaproteomics. Extends metaproteomics with water-specific columns aligned with the GSC MIxS water extension (0016014). Combine with ms-proteomics for MS acquisition columns.
 
@@ -3350,117 +3789,12 @@ SDRF template for aquatic metaproteomics. Extends metaproteomics with water-spec
 
 |===
 
-=== gc-ms-metabolomics
-
-**Version:** 1.0.0 | **Layer:** experiment | **Extends:** ms-metabolomics | **Usable alone:** No
-
-SDRF template for GC-MS-based metabolomics experiments. Extends ms-metabolomics with derivatization and GC-specific columns.
-
-[cols="2,1,3,2,2", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `technology type`
-| required
-| _(override: requirement set to required)_
-| single value only; values: GC-MS-based metabolomics
-|
-
-| `comment[ion source]`
-| required
-| _(override: requirement set to required)_
-| values: electron ionization, chemical ionization, electron impact ionization
-|
-
-| `comment[derivatization]`
-| required
-| Derivatization protocol applied to the sample prior to GC injection. Use `none` if no derivatization was performed (e.g. volatiles analysis).
-| pattern: Free-text derivatization protocol
-| MSTFA, MOX + MSTFA, BSTFA, methoximation followed by trimethylsilylation, ...
-
-| `comment[derivatization agent]`
-| recommended
-| Chemical reagent(s) used for derivatization
-| ontology: chebi
-| N-methyl-N-(trimethylsilyl)trifluoroacetamide, N,O-bis(trimethylsilyl)trifluoroacetamide, methoxyamine hydrochloride
-
-| `comment[gc column]`
-| recommended
-| GC column used for separation, including stationary phase and dimensions
-| pattern: Free-text GC column description
-| DB-5MS 30 m x 0.25 mm x 0.25 um, HP-5MS 30 m x 0.25 mm x 0.25 um, Rxi-5Sil MS 30 m x 0.25 mm x 0.25 um
-
-| `comment[carrier gas]`
-| optional
-| Carrier gas used in the GC system
-| values: helium, hydrogen, nitrogen
-|
-
-| `comment[oven program]`
-| optional
-| Free-text description of the GC oven temperature program
-| pattern: Free-text oven program description
-| 60C 1 min, ramp 10C/min to 300C, hold 5 min, 70C 2 min, ramp 5C/min to 320C, hold 10 min
-
-|===
-
-=== lc-ms-metabolomics
-
-**Version:** 1.0.0 | **Layer:** experiment | **Extends:** ms-metabolomics | **Usable alone:** No
-
-SDRF template for LC-MS-based metabolomics experiments. Extends ms-metabolomics with chromatography-specific columns.
-
-[cols="2,1,3,2,2", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `technology type`
-| required
-| _(override: requirement set to required)_
-| single value only; values: LC-MS-based metabolomics
-|
-
-| `comment[chromatography type]`
-| required
-| Chromatography mode used for separation. Should be a CHMO term (e.g. CHMO:0002302 reversed-phase chromatography, CHMO:0001025 hydrophilic interaction chromatography).
-| pattern: Chromatography type as a CHMO-style ontology term (NT=...;AC=CHMO:NNNNNNN) or one of the common short names. Strict CHMO ontology validation is a follow-up.
-| NT=reversed-phase chromatography;AC=CHMO:0002302, NT=hydrophilic interaction chromatography;AC=CHMO:0001025, reversed-phase chromatography, hydrophilic interaction chromatography
-
-| `comment[chromatography column]`
-| recommended
-| LC column used for separation, including manufacturer, model, and dimensions
-| pattern: Free-text chromatography column description
-| Waters ACQUITY HSS T3 100 x 2.1 mm 1.8 um, Phenomenex Kinetex C18 150 x 2.1 mm 2.6 um, SeQuant ZIC-pHILIC 150 x 2.1 mm 5 um
-
-| `comment[mobile phase a]`
-| optional
-| Composition of mobile phase A
-| pattern: Free-text composition of mobile phase A
-| 0.1% formic acid in water, 10 mM ammonium acetate in water pH 9.0, 5 mM ammonium formate in water
-
-| `comment[mobile phase b]`
-| optional
-| Composition of mobile phase B
-| pattern: Free-text composition of mobile phase B
-| 0.1% formic acid in acetonitrile, 10 mM ammonium acetate in 90% acetonitrile pH 9.0, methanol
-
-| `comment[gradient]`
-| optional
-| Free-text description of the chromatographic gradient program
-| pattern: Free-text gradient description
-| 5% B 0-1 min, ramp to 95% B at 15 min, hold 3 min, re-equilibrate, isocratic 50% B for 10 min, 0-100% B in 30 min
-
-| `comment[flow rate]`
-| optional
-| Mobile-phase flow rate
-| number with unit (nL/min, uL/min, mL/min)
-| 300 nL/min, 250 uL/min, 0.4 mL/min
-
-|===
-
+[[template-ms-metabolomics]]
 === ms-metabolomics
 
-**Version:** 1.0.0 | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
+**Version:** 1.0.0 (Released) | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/ms-metabolomics/1.0.0/ms-metabolomics.yaml[ms-metabolomics/1.0.0/ms-metabolomics.yaml] | **All versions:** 1.0.0
 
 Base SDRF template for mass spectrometry-based metabolomics. This is the parent template for LC-MS and GC-MS metabolomics experiments.
 
@@ -3626,6 +3960,120 @@ Base SDRF template for mass spectrometry-based metabolomics. This is the parent 
 
 |===
 
+[[template-lc-ms-metabolomics]]
+=== lc-ms-metabolomics
+
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-metabolomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/lc-ms-metabolomics/1.0.0/lc-ms-metabolomics.yaml[lc-ms-metabolomics/1.0.0/lc-ms-metabolomics.yaml] | **All versions:** 1.0.0
+
+SDRF template for LC-MS-based metabolomics experiments. Extends ms-metabolomics with chromatography-specific columns.
+
+[cols="2,1,3,2,2", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `technology type`
+| required
+| _(override: requirement set to required)_
+| single value only; values: LC-MS-based metabolomics
+|
+
+| `comment[chromatography type]`
+| required
+| Chromatography mode used for separation. Should be a CHMO term (e.g. CHMO:0002302 reversed-phase chromatography, CHMO:0001025 hydrophilic interaction chromatography).
+| pattern: Chromatography type as a CHMO-style ontology term (NT=...;AC=CHMO:NNNNNNN) or one of the common short names. Strict CHMO ontology validation is a follow-up.
+| NT=reversed-phase chromatography;AC=CHMO:0002302, NT=hydrophilic interaction chromatography;AC=CHMO:0001025, reversed-phase chromatography, hydrophilic interaction chromatography
+
+| `comment[chromatography column]`
+| recommended
+| LC column used for separation, including manufacturer, model, and dimensions
+| pattern: Free-text chromatography column description
+| Waters ACQUITY HSS T3 100 x 2.1 mm 1.8 um, Phenomenex Kinetex C18 150 x 2.1 mm 2.6 um, SeQuant ZIC-pHILIC 150 x 2.1 mm 5 um
+
+| `comment[mobile phase a]`
+| optional
+| Composition of mobile phase A
+| pattern: Free-text composition of mobile phase A
+| 0.1% formic acid in water, 10 mM ammonium acetate in water pH 9.0, 5 mM ammonium formate in water
+
+| `comment[mobile phase b]`
+| optional
+| Composition of mobile phase B
+| pattern: Free-text composition of mobile phase B
+| 0.1% formic acid in acetonitrile, 10 mM ammonium acetate in 90% acetonitrile pH 9.0, methanol
+
+| `comment[gradient]`
+| optional
+| Free-text description of the chromatographic gradient program
+| pattern: Free-text gradient description
+| 5% B 0-1 min, ramp to 95% B at 15 min, hold 3 min, re-equilibrate, isocratic 50% B for 10 min, 0-100% B in 30 min
+
+| `comment[flow rate]`
+| optional
+| Mobile-phase flow rate
+| number with unit (nL/min, uL/min, mL/min)
+| 300 nL/min, 250 uL/min, 0.4 mL/min
+
+|===
+
+[[template-gc-ms-metabolomics]]
+=== gc-ms-metabolomics
+
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-metabolomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/gc-ms-metabolomics/1.0.0/gc-ms-metabolomics.yaml[gc-ms-metabolomics/1.0.0/gc-ms-metabolomics.yaml] | **All versions:** 1.0.0
+
+SDRF template for GC-MS-based metabolomics experiments. Extends ms-metabolomics with derivatization and GC-specific columns.
+
+[cols="2,1,3,2,2", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `technology type`
+| required
+| _(override: requirement set to required)_
+| single value only; values: GC-MS-based metabolomics
+|
+
+| `comment[ion source]`
+| required
+| _(override: requirement set to required)_
+| values: electron ionization, chemical ionization, electron impact ionization
+|
+
+| `comment[derivatization]`
+| required
+| Derivatization protocol applied to the sample prior to GC injection. Use `none` if no derivatization was performed (e.g. volatiles analysis).
+| pattern: Free-text derivatization protocol
+| MSTFA, MOX + MSTFA, BSTFA, methoximation followed by trimethylsilylation, ...
+
+| `comment[derivatization agent]`
+| recommended
+| Chemical reagent(s) used for derivatization
+| ontology: chebi
+| N-methyl-N-(trimethylsilyl)trifluoroacetamide, N,O-bis(trimethylsilyl)trifluoroacetamide, methoxyamine hydrochloride
+
+| `comment[gc column]`
+| recommended
+| GC column used for separation, including stationary phase and dimensions
+| pattern: Free-text GC column description
+| DB-5MS 30 m x 0.25 mm x 0.25 um, HP-5MS 30 m x 0.25 mm x 0.25 um, Rxi-5Sil MS 30 m x 0.25 mm x 0.25 um
+
+| `comment[carrier gas]`
+| optional
+| Carrier gas used in the GC system
+| values: helium, hydrogen, nitrogen
+|
+
+| `comment[oven program]`
+| optional
+| Free-text description of the GC oven temperature program
+| pattern: Free-text oven program description
+| 60C 1 min, ramp 10C/min to 300C, hold 5 min, 70C 2 min, ramp 5C/min to 320C, hold 10 min
+
+|===
+
 // AUTO-GENERATED: End of Template Definitions
 
 == Intellectual Property Statement
@@ -3636,7 +4084,7 @@ The PSI invites any interested party to bring to its attention any copyrights, p
 
 == Copyright Notice
 
-Copyright (C) Proteomics Standards Initiative (2020). All Rights Reserved.
+Copyright (C) Proteomics Standards Initiative (2020-2026). All Rights Reserved.
 
 This document and translations of it may be copied and furnished to others, and derivative works that comment on or otherwise explain it or assist in its implementation may be prepared, copied, published, and distributed, in whole or in part, without the restriction of any kind, provided that the above copyright notice and this paragraph are included on all such copies and derivative works. However, this document itself may not be modified in any way, such as by removing the copyright notice or references to the PSI or other organizations, except as needed for the purpose of developing Proteomics Recommendations in which case the procedures for copyrights defined in the PSI Document process must be followed, or as required to translate it into languages other than English.
 

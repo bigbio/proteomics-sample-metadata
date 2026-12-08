@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,23 @@ MARKER_END = "// AUTO-GENERATED: End of Template Definitions"
 # Injection point: insert before this heading
 INJECT_BEFORE = "== Intellectual Property Statement"
 
+# Template catalogue (Templates section) and template contributors (Authors section).
+# These blocks must already exist in README.adoc; their content is replaced on each run.
+CATALOGUE_START = "// AUTO-GENERATED: Template Catalogue (do not edit below this line)"
+CATALOGUE_END = "// AUTO-GENERATED: End of Template Catalogue"
+CONTRIBUTORS_START = "// AUTO-GENERATED: Template Contributors (do not edit below this line)"
+CONTRIBUTORS_END = "// AUTO-GENERATED: End of Template Contributors"
+
+TEMPLATES_REPO = "https://github.com/bigbio/sdrf-templates"
+
+# Layers in catalogue order; templates without a layer are the core building blocks.
+LAYER_TITLES: list[tuple[str | None, str]] = [
+    ("technology", "Technology templates"),
+    ("sample", "Sample templates"),
+    ("experiment", "Experiment templates"),
+    (None, "Core templates (inherited, not used directly)"),
+]
+
 # Ordered template groups for the appendix
 TEMPLATE_ORDER: list[list[str]] = [
     # Infrastructure
@@ -40,11 +58,21 @@ TEMPLATE_ORDER: list[list[str]] = [
     # Sample (study type)
     ["clinical-metadata", "oncology-metadata"],
     # Experiment (MS)
-    ["dia-acquisition", "single-cell", "immunopeptidomics", "crosslinking", "cell-lines"],
+    [
+        "dia-acquisition",
+        "single-cell",
+        "immunopeptidomics",
+        "crosslinking",
+        "top-down",
+        "targeted-proteomics",
+        "cell-lines",
+    ],
     # Experiment (affinity)
     ["olink", "somascan"],
     # Metaproteomics branch
     ["metaproteomics", "human-gut", "soil", "water"],
+    # Metabolomics
+    ["ms-metabolomics", "lc-ms-metabolomics", "gc-ms-metabolomics"],
 ]
 
 
@@ -126,6 +154,105 @@ def _format_extends(extends: str | None) -> str:
     return extends.split("@")[0]
 
 
+def _status(version: str) -> str:
+    """Released versions are frozen; a pre-release suffix (e.g. 1.0.0-dev) marks a draft."""
+    return "Draft" if "-" in version else "Released"
+
+
+def _yaml_url(name: str, version: str) -> str:
+    return f"{TEMPLATES_REPO}/blob/main/{name}/{version}/{name}.yaml"
+
+
+def _first_sentence(text: str) -> str:
+    text = " ".join(text.split())
+    match = re.match(r"(.+?\.)(\s|$)", text)
+    return match.group(1) if match else text
+
+
+def _ordered_names(manifest: dict[str, Any]) -> list[str]:
+    names = [name for group in TEMPLATE_ORDER for name in group if name in manifest]
+    return names + [name for name in manifest if name not in names]
+
+
+def _templates_commit(templates_dir: Path) -> str | None:
+    """Commit of the templates checkout, so the document records which definitions it shows."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(templates_dir), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return result.stdout.strip() or None
+
+
+def generate_catalogue(templates_dir: Path) -> str:
+    """Generate the template catalogue: one table per layer with version, status and links."""
+    manifest = load_manifest(templates_dir)
+    commit = _templates_commit(templates_dir)
+    source = (
+        f"{TEMPLATES_REPO}/tree/{commit}[sdrf-templates commit {commit[:7]}]"
+        if commit
+        else f"{TEMPLATES_REPO}[sdrf-templates]"
+    )
+
+    lines = [CATALOGUE_START, "", "[[available-templates]]", "=== Available Templates", ""]
+    lines.append(
+        f"The tables below are generated from {source}. Each template links to its column "
+        "definitions in <<template-definitions>> and to its YAML file. A released template version "
+        "is never changed; a version with a pre-release suffix (for example `1.0.0-dev`) is a *Draft* "
+        "and may still change."
+    )
+    lines.append("")
+
+    names = _ordered_names(manifest)
+    for layer, title in LAYER_TITLES:
+        members = [n for n in names if manifest[n].get("layer") == layer]
+        if not members:
+            continue
+        lines += [f"==== {title}", "", '[cols="3,2,2,3,3,6", options="header"]', "|==="]
+        lines.append("| Template | Version | Status | Extends | Cannot be combined with | Description")
+        lines.append("")
+        for name in members:
+            entry = manifest[name]
+            version = entry["latest"]
+            tpl = load_template_yaml(templates_dir, name, version)
+            exclusive = ", ".join(tpl.get("mutually_exclusive_with") or []) or "-"
+            cells = (
+                f"<<template-{name},{name}>>",
+                f"{_yaml_url(name, version)}[{version}]",
+                _status(version),
+                _format_extends(entry.get("extends")),
+                exclusive,
+                _escape_adoc(_first_sentence(entry.get("description", ""))),
+            )
+            lines.extend(f"| {cell}" for cell in cells)
+            lines.append("")
+        lines += ["|===", ""]
+
+    lines.append(CATALOGUE_END)
+    return "\n".join(lines)
+
+
+def generate_contributors(templates_dir: Path) -> str:
+    """List template contributors from the YAML files (names and affiliations, no e-mail)."""
+    manifest = load_manifest(templates_dir)
+    seen: dict[str, str] = {}
+    for name in _ordered_names(manifest):
+        tpl = load_template_yaml(templates_dir, name, manifest[name]["latest"])
+        for raw in tpl.get("contributors") or []:
+            entry = re.sub(r"\s*\([^)]*@[^)]*\)", "", str(raw)).strip()
+            person = entry.split(" - ")[0].strip()
+            seen.setdefault(person.casefold(), entry)
+
+    lines = [CONTRIBUTORS_START, ""]
+    lines += [f"* {entry}" for entry in seen.values()]
+    lines += ["", CONTRIBUTORS_END]
+    return "\n".join(lines)
+
+
 def generate_template_section(
     name: str,
     tpl: dict[str, Any],
@@ -135,6 +262,7 @@ def generate_template_section(
     lines: list[str] = []
 
     # Heading
+    lines.append(f"[[template-{name}]]")
     lines.append(f"=== {name}")
     lines.append("")
 
@@ -146,12 +274,15 @@ def generate_template_section(
     )
     usable_alone = tpl.get("usable_alone", manifest_entry.get("usable_alone", False))
 
+    versions = ", ".join(manifest_entry.get("versions", [version]))
     lines.append(
-        f"**Version:** {version} | "
+        f"**Version:** {version} ({_status(version)}) | "
         f"**Layer:** {layer} | "
         f"**Extends:** {extends} | "
         f"**Usable alone:** {'Yes' if usable_alone else 'No'}"
     )
+    lines.append("")
+    lines.append(f"**Definition:** {_yaml_url(name, version)}[{name}/{version}/{name}.yaml] | **All versions:** {versions}")
     lines.append("")
 
     # Description
@@ -219,19 +350,7 @@ def generate_appendix(templates_dir: Path) -> str:
     )
     lines.append("")
 
-    # Flatten ordered list, skipping templates not in manifest
-    ordered_names: list[str] = []
-    for group in TEMPLATE_ORDER:
-        for name in group:
-            if name in manifest:
-                ordered_names.append(name)
-
-    # Add any templates from manifest not in our explicit order
-    for name in manifest:
-        if name not in ordered_names:
-            ordered_names.append(name)
-
-    for name in ordered_names:
+    for name in _ordered_names(manifest):
         entry = manifest[name]
         version = entry["latest"]
         tpl = load_template_yaml(templates_dir, name, version)
@@ -270,6 +389,15 @@ def inject_into_readme(readme_path: Path, appendix_content: str) -> None:
     readme_path.write_text(readme_text)
 
 
+def replace_block(readme_path: Path, start: str, end: str, content: str) -> None:
+    """Replace an existing START...END block in README.adoc with new content."""
+    readme_text = readme_path.read_text()
+    if start not in readme_text or end not in readme_text:
+        raise ValueError(f"Markers '{start}' / '{end}' not found in {readme_path}.")
+    pattern = re.escape(start) + r".*?" + re.escape(end)
+    readme_path.write_text(re.sub(pattern, lambda _: content, readme_text, flags=re.DOTALL))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Generate and inject template definitions into README.adoc."
@@ -290,6 +418,10 @@ def main() -> None:
 
     appendix_content = generate_appendix(args.templates_dir)
     inject_into_readme(args.readme, appendix_content)
+    replace_block(args.readme, CATALOGUE_START, CATALOGUE_END, generate_catalogue(args.templates_dir))
+    replace_block(
+        args.readme, CONTRIBUTORS_START, CONTRIBUTORS_END, generate_contributors(args.templates_dir)
+    )
     print(f"Injected template definitions into {args.readme} ({len(appendix_content)} bytes)")
 
 
