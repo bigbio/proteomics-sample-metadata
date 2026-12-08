@@ -258,20 +258,27 @@ def _author_line(author: dict[str, str]) -> str:
     line = f"* {name}"
     if author.get("affiliation"):
         line += f", {author['affiliation'].strip()}"
+    links = []
+    if author.get("github"):
+        links.append(f"https://github.com/{author['github']}[GitHub {author['github']}]")
     if author.get("orcid"):
-        line += f" (https://orcid.org/{author['orcid']}[ORCID {author['orcid']}])"
+        links.append(f"https://orcid.org/{author['orcid']}[ORCID {author['orcid']}]")
+    if links:
+        line += f" ({', '.join(links)})"
     return line
 
 
 def _unique(authors: list[dict[str, str]]) -> list[dict[str, str]]:
-    """Keep the first entry of each person, matched by name regardless of case."""
+    """Keep the first entry of each person, matched by name (regardless of case) or GitHub user."""
     seen: set[str] = set()
     result = []
     for author in authors:
-        key = author["name"].strip().casefold()
-        if key not in seen:
-            seen.add(key)
+        keys = {"name:" + author["name"].strip().casefold()}
+        if author.get("github"):
+            keys.add("github:" + str(author["github"]).strip().casefold())
+        if not keys & seen:
             result.append(author)
+        seen |= keys
     return result
 
 
