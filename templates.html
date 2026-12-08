@@ -179,7 +179,7 @@
     technology templates     MS or affinity proteomics columns                        [layer: technology]
     organism templates       Species-specific metadata (human, vertebrates, etc.)     [layer: sample]
     clinical templates       Clinical/oncology metadata                               [layer: sample]
-    experiment templates     Technique-specific columns (DIA, crosslinking, etc.)     [layer: experiment]</code></pre>
+    experiment templates     Technique-specific columns (DIA, top-down, etc.)         [layer: experiment]</code></pre>
 </div>
 </div>
 </div>
@@ -196,6 +196,8 @@
  │    │    ├── dia-acquisition (experiment)
  │    │    ├── crosslinking (experiment)
  │    │    ├── immunopeptidomics (experiment)
+ │    │    ├── top-down (experiment)
+ │    │    ├── targeted-proteomics (experiment)
  │    │    └── single-cell (experiment)
  │    ├── affinity-proteomics (technology)
  │    ├── ms-metabolomics (technology)
@@ -245,17 +247,17 @@
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Lower bound</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>extends: ms-proteomics@&gt;=1.1.0</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Inherits from the latest version &gt;= 1.1.0. Follows Python/PEP 440 version specifier syntax.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>extends: ms-proteomics@&gt;=2.0.0,&lt;3.0.0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inherits from the latest version &gt;= 2.0.0. Follows Python/PEP 440 version specifier syntax.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Explicit range</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>extends: ms-proteomics@&gt;=1.1.0,&lt;2.0.0</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Inherits from the latest version within [1.1.0, 2.0.0). Use when an upper bound is needed.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>extends: ms-proteomics@&gt;=2.0.0,&lt;3.0.0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inherits from the latest version within [2.0.0, 3.0.0). Use when an upper bound is needed.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Exact version</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>extends: ms-proteomics@1.1.0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>extends: ms-proteomics@2.0.0</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Inherits from exactly that version. Use sparingly — prevents receiving patch fixes.</p></td>
 </tr>
 </tbody>
@@ -274,16 +276,16 @@
 </ul>
 </div>
 <div class="paragraph">
-<p><strong>Example:</strong> When <code>ms-proteomics</code> is at version <code>1.1.0</code>:</p>
+<p><strong>Example:</strong> When <code>ms-proteomics</code> is at version <code>2.0.0</code>:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># single-cell inherits from ms-proteomics &gt;=1.1.0
-extends: ms-proteomics@&gt;=1.1.0
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># single-cell inherits from ms-proteomics &gt;=2.0.0
+extends: ms-proteomics@&gt;=2.0.0
 
-# If ms-proteomics is bumped to 1.2.0: single-cell automatically inherits 1.2.0 ✓
-# If ms-proteomics is bumped to 2.0.0: single-cell inherits 2.0.0 (review needed)
-#   → If incompatible, add upper bound: extends: ms-proteomics@&gt;=1.1.0,&lt;2.0.0</code></pre>
+# If ms-proteomics is bumped to 2.1.0: single-cell automatically inherits 2.1.0 ✓
+# If ms-proteomics is bumped to 3.0.0: single-cell inherits 3.0.0 (review needed)
+#   → If incompatible, add upper bound: extends: ms-proteomics@&gt;=2.0.0,&lt;3.0.0</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -364,7 +366,7 @@ extends: ms-proteomics@&gt;=1.1.0
 <p><strong>ONE sample template</strong> (recommended): either an organism template (<code>human</code>, <code>vertebrates</code>, <code>invertebrates</code>, <code>plants</code>) OR a metaproteomics template (<code>human-gut</code>, <code>soil</code>, <code>water</code>). These two groups are mutually exclusive.</p>
 </li>
 <li>
-<p><strong>ZERO or more experiment templates</strong>: <code>dia-acquisition</code>, <code>single-cell</code>, <code>crosslinking</code>, <code>immunopeptidomics</code> (extend <code>ms-proteomics</code>), <code>lc-ms-metabolomics</code>, <code>gc-ms-metabolomics</code> (extend <code>ms-metabolomics</code>)</p>
+<p><strong>ZERO or more experiment templates</strong>: <code>dia-acquisition</code>, <code>single-cell</code>, <code>crosslinking</code>, <code>immunopeptidomics</code>, <code>top-down</code>, <code>targeted-proteomics</code> (extend <code>ms-proteomics</code>), <code>lc-ms-metabolomics</code>, <code>gc-ms-metabolomics</code> (extend <code>ms-metabolomics</code>)</p>
 </li>
 <li>
 <p><strong>ZERO or more clinical templates</strong>: <code>clinical-metadata</code>, <code>oncology-metadata</code></p>
@@ -446,6 +448,14 @@ extends: ms-proteomics@&gt;=1.1.0
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">In-vitro XL-MS (purified proteins)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>crosslinking</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Human top-down / middle-down proteomics</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>top-down</code> + <code>human</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Human plasma targeted proteomics with spiked-in standards</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>targeted-proteomics</code> + <code>human</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Human immunopeptidomics / HLA ligandomics</p></td>
@@ -852,7 +862,7 @@ The value type is a property of the <strong>column definition</strong>, not of t
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>semver</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Semantic version string with optional prefix and prerelease suffix.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>^v?\d+\.\d+\.\d+(-[a-zA-Z0-9.]+)?$</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>v1.1.0</code>, <code>v2.0.0-dev</code>, <code>1.0.0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>v2.0.0</code>, <code>v2.1.0-dev</code>, <code>1.0.0</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>single_cardinality_validator</code></p></td>
@@ -926,7 +936,7 @@ version: 1.1.0                     # Semantic version (major.minor.patch)
 # =============================================================================
 # INHERITANCE AND RELATIONSHIPS (optional)
 # =============================================================================
-extends: sample-metadata@&gt;=1.0.0           # Parent template with version constraint
+extends: sample-metadata@&gt;=2.0.0,&lt;3.0.0    # Parent template with version constraint
 usable_alone: false                # Can this template be used without others?
 layer: sample                      # Layer: base, sample-metadata, technology, sample, experiment
 
@@ -1014,13 +1024,13 @@ columns:
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>version</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Yes</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">string</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Semantic version (e.g., <code>1.1.0</code>). Should match the specification version.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Semantic version of the template (e.g., <code>1.1.0</code>). Template versions are independent of the specification version; templates that extend <code>base</code>, <code>sample-metadata</code> or <code>ms-proteomics</code> require version 2.0.0 or later of that parent.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>extends</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">No</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">string</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Parent template name with optional version constraint. Supports: <code>name</code> (latest version), <code>name@1.1.0</code> (exact version), <code>name@&gt;=1.1.0</code> (lower bound), or <code>name@&gt;=1.1.0,&lt;2.0.0</code> (range). See <a href="#Version Pinning in extends">[Version Pinning in extends]</a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Parent template name with optional version constraint. Supports: <code>name</code> (latest version), <code>name@2.0.0</code> (exact version), <code>name@&gt;=2.0.0</code> (lower bound), or <code>name@&gt;=2.0.0,&lt;3.0.0</code> (range). See <a href="#Version Pinning in extends">[Version Pinning in extends]</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>usable_alone</code></p></td>
@@ -1189,7 +1199,7 @@ excludes:
 <div class="sect3">
 <h4 id="_version_independence"><a class="anchor" href="#_version_independence"></a><a class="link" href="#_version_independence">5.3.5. Version Independence</a></h4>
 <div class="paragraph">
-<p>Exclusion operates on <strong>template names only</strong>, independent of version. When <code>excludes.templates</code> lists <code>sample-metadata</code>, it matches all columns originating from <code>sample-metadata</code> regardless of which version (<code>1.0.0</code>, <code>1.1.0</code>, etc.) was resolved during inheritance. This ensures that exclusion rules remain stable across version upgrades — a template does not need to update its <code>excludes</code> list when a dependency bumps versions.</p>
+<p>Exclusion operates on <strong>template names only</strong>, independent of version. When <code>excludes.templates</code> lists <code>sample-metadata</code>, it matches all columns originating from <code>sample-metadata</code> regardless of which version (<code>1.0.0</code>, <code>2.0.0</code>, etc.) was resolved during inheritance. This ensures that exclusion rules remain stable across version upgrades — a template does not need to update its <code>excludes</code> list when a dependency bumps versions.</p>
 </div>
 </div>
 <div class="sect3">
@@ -1684,7 +1694,7 @@ excludes:
     error_level: error
     description: SDRF specification version
     examples:
-      - v1.1.0
+      - v2.0.0
       - v1.0.0</code></pre>
 </div>
 </div>
@@ -1895,7 +1905,19 @@ excludes:
 <h2 id="_creating_a_new_template_step_by_step_guide"><a class="anchor" href="#_creating_a_new_template_step_by_step_guide"></a><a class="link" href="#_creating_a_new_template_step_by_step_guide">9. Creating a New Template: Step-by-Step Guide</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This section walks through creating a new YAML template from scratch. The example creates a hypothetical <code>top-down</code> template for top-down proteomics experiments.</p>
+<p>This section walks through creating a new YAML template from scratch. The example creates a hypothetical <code>intact-mass</code> template for intact protein mass analysis experiments.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+For top-down and middle-down proteomics, use the published <code>top-down</code> template (<a href="https://github.com/bigbio/sdrf-templates/tree/main/top-down">sdrf-templates/top-down</a>).
+</td>
+</tr>
+</table>
 </div>
 <div class="sect2">
 <h3 id="_step_1_choose_the_parent_template"><a class="anchor" href="#_step_1_choose_the_parent_template"></a><a class="link" href="#_step_1_choose_the_parent_template">9.1. Step 1: Choose the Parent Template</a></h3>
@@ -1944,7 +1966,7 @@ excludes:
 </tbody>
 </table>
 <div class="paragraph">
-<p>For our example, top-down proteomics is a mass spectrometry technique, so we extend <code>ms-proteomics</code> and use the <code>experiment</code> layer.</p>
+<p>For our example, intact mass analysis is a mass spectrometry technique, so we extend <code>ms-proteomics</code> and use the <code>experiment</code> layer.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1955,10 +1977,10 @@ excludes:
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-none hljs">sdrf-templates/
-└── top-down/
+└── intact-mass/
     └── 1.0.0-dev/
-        ├── top-down.yaml         # Template schema (required)
-        └── top-down.sdrf.tsv     # Example SDRF file (required)</code></pre>
+        ├── intact-mass.yaml      # Template schema (required)
+        └── intact-mass.sdrf.tsv  # Example SDRF file (required)</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1971,18 +1993,18 @@ excludes:
 <p>Start with the template metadata, then define the columns your experiment type needs. Only define columns that are <strong>new or different</strong> from the parent — inherited columns from <code>ms-proteomics</code> do not need to be repeated.</p>
 </div>
 <div class="listingblock">
-<div class="title">top-down/1.0.0-dev/top-down.yaml</div>
+<div class="title">intact-mass/1.0.0-dev/intact-mass.yaml</div>
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># ===========================================================================
 # TEMPLATE METADATA
 # ===========================================================================
-name: top-down
+name: intact-mass
 description: &gt;
-  SDRF template for top-down proteomics experiments where intact proteins
+  SDRF template for intact mass analysis experiments where intact proteins
   are analyzed without prior enzymatic digestion. Extends ms-proteomics
-  with top-down-specific columns for intact mass analysis.
+  with columns specific to intact mass analysis.
 version: 1.0.0-dev
-extends: ms-proteomics@&gt;=1.1.0
+extends: ms-proteomics@&gt;=2.0.0
 usable_alone: false
 layer: experiment
 
@@ -2037,12 +2059,12 @@ columns:
             - not available
 
   # --- Override inherited column: make cleavage agent "not applicable" ---
-  # In top-down experiments, proteins are not digested, so the cleavage
+  # In intact mass experiments, proteins are not digested, so the cleavage
   # agent column should always be "not applicable". We override the
   # inherited column to make this explicit.
   - name: comment[cleavage agent details]
     description: &gt;
-      Cleavage agent is not applicable for top-down experiments where
+      Cleavage agent is not applicable for intact mass experiments where
       intact proteins are analyzed. Use "not applicable".
     requirement: required
     allow_not_applicable: true
@@ -2054,7 +2076,7 @@ columns:
             - not applicable
           error_level: warning
           description: &gt;
-            Top-down experiments analyze intact proteins. Cleavage agent
+            Intact mass experiments analyze intact proteins. Cleavage agent
             should be "not applicable".</code></pre>
 </div>
 </div>
@@ -2067,7 +2089,7 @@ columns:
 <p><strong>New columns</strong> (<code>comment[protein separation method]</code>, <code>comment[precursor mass range]</code>) are defined with their own validators.</p>
 </li>
 <li>
-<p><strong>Overriding an inherited column</strong> (<code>comment[cleavage agent details]</code>) restricts the parent&#8217;s definition — in this case, forcing the value to "not applicable" since top-down experiments don&#8217;t use enzymatic digestion.</p>
+<p><strong>Overriding an inherited column</strong> (<code>comment[cleavage agent details]</code>) restricts the parent&#8217;s definition — in this case, forcing the value to "not applicable" since intact mass experiments don&#8217;t use enzymatic digestion.</p>
 </li>
 <li>
 <p><strong>Descriptions explain the "why"</strong> — not just what the field is, but when to use <code>not applicable</code> and what format to follow.</p>
@@ -2096,9 +2118,9 @@ pip install sdrf-pipelines
 
 # Validate the example SDRF file with the new template
 parse_sdrf validate-sdrf \
-  --sdrf_file top-down/1.0.0-dev/top-down.sdrf.tsv \
+  --sdrf_file intact-mass/1.0.0-dev/intact-mass.sdrf.tsv \
   --template ms-proteomics \
-  --custom_template top-down/1.0.0-dev/top-down.yaml</code></pre>
+  --custom_template intact-mass/1.0.0-dev/intact-mass.yaml</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -2129,10 +2151,10 @@ parse_sdrf validate-sdrf \
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>The YAML schema file (<code>top-down/1.0.0-dev/top-down.yaml</code>).</p>
+<p>The YAML schema file (<code>intact-mass/1.0.0-dev/intact-mass.yaml</code>).</p>
 </li>
 <li>
-<p>The example SDRF file (<code>top-down/1.0.0-dev/top-down.sdrf.tsv</code>).</p>
+<p>The example SDRF file (<code>intact-mass/1.0.0-dev/intact-mass.sdrf.tsv</code>).</p>
 </li>
 <li>
 <p>A PR description explaining: what experiment type the template covers, why it is needed, and which parent it extends.</p>
@@ -2171,7 +2193,7 @@ parse_sdrf validate-sdrf \
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>extends</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Must be an existing template name with a version constraint (e.g., <code>ms-proteomics@&gt;=1.1.0</code>). Use <code>&gt;=major.minor.patch</code> format to pin to a minimum version. See <a href="#Version Pinning in extends">[Version Pinning in extends]</a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Must be an existing template name with a version constraint (e.g., <code>ms-proteomics@&gt;=2.0.0,&lt;3.0.0</code>). Give a minimum version and bound it below the next major version. See <a href="#Version Pinning in extends">[Version Pinning in extends]</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>layer</code></p></td>
@@ -2275,7 +2297,7 @@ parse_sdrf check-templates --templates ms-proteomics,human,dia-acquisition</code
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-none hljs">NT=ms-proteomics;VV=v1.1.0    NT=human;VV=v1.1.0</code></pre>
+<pre class="highlightjs highlight"><code class="language-none hljs">NT=ms-proteomics;VV=v2.0.0    NT=human;VV=v1.1.0</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -2293,7 +2315,7 @@ parse_sdrf check-templates --templates ms-proteomics,human,dia-acquisition</code
 <p><a href="https://github.com/bigbio/sdrf-pipelines">sdrf-pipelines</a> - SDRF validation tool</p>
 </li>
 <li>
-<p><a href="https://github.com/bigbio/proteomics-metadata-standard/tree/master/sdrf-proteomics/templates">Template files on GitHub</a></p>
+<p><a href="https://github.com/bigbio/proteomics-sample-metadata/tree/master/sdrf-proteomics/templates">Template files on GitHub</a></p>
 </li>
 <li>
 <p><a href="specification.html">SDRF-Proteomics Specification</a></p>
@@ -2305,7 +2327,7 @@ parse_sdrf check-templates --templates ms-proteomics,human,dia-acquisition</code
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-08 16:53:46 UTC
+Last updated 2026-12-08 19:59:26 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
