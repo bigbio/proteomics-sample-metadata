@@ -190,8 +190,8 @@ For the complete versioning strategy — including template versioning, ontology
 Version 2.0.0 replaces the unreleased 1.1.0 draft. Files written for 1.x remain readable; to bring them to 2.0.0:
 
 - Declare `v2.0.0` in `comment[sdrf version]`. Files declaring `v1.1.0` or `v1.2.0` (pre-releases of 2.0.0) and `v1.0.x` files are validated against the 2.0.0 templates, and validators report a warning asking for the new version.
-- The core templates `base`, `sample-metadata` and `ms-proteomics` are now version 2.0.0; declare `ms-proteomics v2.0.0` in `comment[sdrf template]`. All other templates keep their own version numbers (for example `human v1.1.0`) and now build on the 2.0.0 core templates. The metabolomics templates are released as 1.0.0.
-- `characteristics[biological replicate]` and `comment[technical replicate]` are no longer required (see <<sample-technical-biological-replicates>>). Keep them when the values are real; remove them when they only contain placeholder `1` or `not available` values that do not describe the design.
+- The core templates `base`, `sample-metadata` and `ms-proteomics` are now version 2.0.0; declare `ms-proteomics v2.0.0` in `comment[sdrf template]`. All other templates keep their own version numbers (for example `human v1.1.0`) and now build on the 2.0.0 core templates, so a file that declares `human v1.1.0` is checked against the 2.0.0 core columns. The earlier core versions (`base` 1.1.0, `sample-metadata` 1.0.0, `ms-proteomics` 1.1.0) stay in the template repository, unchanged, for files that declare them. The metabolomics templates are released as 1.0.0.
+- `characteristics[biological replicate]` and `comment[technical replicate]` are no longer required (see <<sample-technical-biological-replicates>>). Keep them when the values are real; remove them when they only contain placeholder `1` or `not available` values that do not describe the design. A replicate column that is present needs a value in every row.
 - Templates are layered: a file combines one technology template with sample and experiment templates. See <<templates>> and link:TEMPLATES.adoc[Templates].
 
 [[sdrf-file-rules]]
@@ -728,7 +728,7 @@ sample_1	...	human v1.1.0	crosslinking v1.0.0
 [[available-templates]]
 === Available Templates
 
-The tables below are generated from https://github.com/bigbio/sdrf-templates/tree/b6d27ef5f875541e8d2fc3785a3014cff677aa57[sdrf-templates commit b6d27ef]. Each template links to its column definitions in <<template-definitions>> and to its YAML file. A released template version is never changed; a version with a pre-release suffix (for example `1.0.0-dev`) is a *Draft* and may still change.
+The tables below are generated from https://github.com/bigbio/sdrf-templates/tree/4ac84da93b5c53999f5843d92b73230eb4cb1688[sdrf-templates commit 4ac84da]. Each template links to its column definitions in <<template-definitions>> and to its YAML file. A released template version is never changed; a version with a pre-release suffix (for example `1.0.0-dev`) is a *Draft* and may still change.
 
 ==== Technology templates
 
@@ -1184,7 +1184,7 @@ This section provides the column definitions for each SDRF-Proteomics template. 
 
 **Version:** 2.0.0 (Released) | **Layer:** internal | **Extends:** none | **Usable alone:** No
 
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/base/2.0.0/base.yaml[base/2.0.0/base.yaml] | **All versions:** 2.0.0
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/base/2.0.0/base.yaml[base/2.0.0/base.yaml] | **All versions:** 2.0.0, 1.1.0
 
 Base SDRF template with infrastructure columns (identifiers, data files, versioning) inherited by all proteomics templates. This is a construction artifact and cannot be used directly.
 
@@ -1259,7 +1259,7 @@ Base SDRF template with infrastructure columns (identifiers, data files, version
 
 **Version:** 2.0.0 (Released) | **Layer:** internal | **Extends:** base | **Usable alone:** No
 
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/sample-metadata/2.0.0/sample-metadata.yaml[sample-metadata/2.0.0/sample-metadata.yaml] | **All versions:** 2.0.0
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/sample-metadata/2.0.0/sample-metadata.yaml[sample-metadata/2.0.0/sample-metadata.yaml] | **All versions:** 2.0.0, 1.0.0
 
 SDRF template with shared sample metadata columns (organism, tissue, disease). This is an internal construction layer inherited by technology and organism templates - not used directly.
 
@@ -1370,7 +1370,7 @@ SDRF template with shared sample metadata columns (organism, tissue, disease). T
 
 **Version:** 2.0.0 (Released) | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
 
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/ms-proteomics/2.0.0/ms-proteomics.yaml[ms-proteomics/2.0.0/ms-proteomics.yaml] | **All versions:** 2.0.0
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/ms-proteomics/2.0.0/ms-proteomics.yaml[ms-proteomics/2.0.0/ms-proteomics.yaml] | **All versions:** 2.0.0, 1.1.0
 
 Base SDRF template for mass spectrometry-based proteomics. This is the minimum valid template for any MS experiment.
 
@@ -3829,7 +3829,7 @@ Base SDRF template for mass spectrometry-based metabolomics. This is the parent 
 | `comment[scan polarity]`
 | required
 | Scan polarity (positive scan, negative scan, or polarity switching). Polarity switching is reserved for true in-method switching producing a single file; otherwise use two rows per sample (one per polarity).
-| single value only; values: positive scan, negative scan, polarity switching
+| values: positive scan, negative scan, polarity switching
 |
 
 | `comment[acquisition method]`
