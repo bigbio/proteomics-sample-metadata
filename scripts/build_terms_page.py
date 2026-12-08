@@ -26,6 +26,9 @@ DATA_RE = re.compile(r"(        const data = \[\n).*?(\n        \];)", re.S)
 USAGE_RE = re.compile(r'(<option value="">All Templates</option>\n).*?(\n *</select>)', re.S)
 MULTIPLE_RE = re.compile(r"(const MULTIPLE_CARDINALITY = new Set\(\[\n).*?(\n        \]\);)", re.S)
 ROW_RE = re.compile(r"^\s*(\{term: .*\}),?\s*$", re.M)
+# One `key: value` pair of a row; values are JSON strings or booleans, so text such as
+# ", examples: " inside a string is never read as a key.
+FIELD_RE = re.compile(r'([a-z_]+): ("(?:[^"\\]|\\.)*"|true|false)')
 
 
 def _js_object(row: dict) -> str:
@@ -36,7 +39,7 @@ def _existing_rows(html: str) -> list[dict]:
     """Rows of the current page, parsed from their JavaScript object literals."""
     rows = []
     for literal in ROW_RE.findall(DATA_RE.search(html).group(0)):
-        rows.append(json.loads(re.sub(r"(\{|, )([a-z_]+): ", r'\1"\2": ', literal)))
+        rows.append({key: json.loads(value) for key, value in FIELD_RE.findall(literal)})
     return rows
 
 
