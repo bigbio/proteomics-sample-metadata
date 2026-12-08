@@ -251,6 +251,9 @@ def _template_contributors(templates_dir: Path) -> list[dict[str, str]]:
     return people
 
 
+TO_BE_FILLED = "[TO BE FILLED]"  # placeholder in authors.yaml for a name or affiliation to confirm
+
+
 def _author_line(author: dict[str, str]) -> str:
     name = author["name"].strip()
     if "@" in " ".join(str(v) for v in author.values()):
@@ -273,7 +276,9 @@ def _unique(authors: list[dict[str, str]]) -> list[dict[str, str]]:
     seen: set[str] = set()
     result = []
     for author in authors:
-        keys = {"name:" + author["name"].strip().casefold()}
+        keys = set()
+        if not author["name"].startswith(TO_BE_FILLED):
+            keys.add("name:" + author["name"].strip().casefold())
         if author.get("github"):
             keys.add("github:" + str(author["github"]).strip().casefold())
         if not keys & seen:
