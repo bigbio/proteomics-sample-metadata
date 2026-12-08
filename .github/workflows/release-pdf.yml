@@ -2,7 +2,7 @@ name: Generate PDF on Release
 
 # Builds the specification PDF and the supplementary PDFs from the AsciiDoc sources.
 # - pull_request: build only, PDFs are uploaded as a workflow artifact for review
-# - push to dev: build and commit the PDFs
+# - push to dev: build and commit the PDFs as <spec-version>-dev, so they never overwrite a release
 # - release: build, attach the PDFs to the release and commit them to master
 # The version is the :spec-version: attribute of sdrf-proteomics/README.adoc; a release tag must match it.
 
@@ -84,6 +84,9 @@ jobs:
             fi
           elif [ -n "${{ github.event.inputs.version }}" ]; then
             VERSION="${{ github.event.inputs.version }}"
+          elif [ "${{ github.event_name }}" != "release" ]; then
+            # Builds outside a release are development snapshots
+            VERSION="${SPEC_VERSION}-dev"
           fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "Version: $VERSION"

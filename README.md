@@ -1,12 +1,12 @@
 # Proteomics Sample Metadata Format
 
-[![Version](https://img.shields.io/badge/sdrf--proteomics-1.0.0-orange?style=flat)](CHANGELOG.md)
-[![License](https://img.shields.io/github/license/bigbio/proteomics-metadata-standard?style=flat)](https://github.com/bigbio/proteomics-metadata-standard/blob/master/LICENSE)
-[![Open Issues](https://img.shields.io/github/issues/bigbio/proteomics-metadata-standard?style=flat)](https://github.com/bigbio/proteomics-metadata-standard/issues)
-[![Open PRs](https://img.shields.io/github/issues-pr/bigbio/proteomics-metadata-standard?style=flat)](https://github.com/bigbio/proteomics-metadata-standard/pulls)
-![Contributors](https://img.shields.io/github/contributors/bigbio/proteomics-metadata-standard?style=flat)
-![Watchers](https://img.shields.io/github/watchers/bigbio/proteomics-metadata-standard?style=flat)
-![Stars](https://img.shields.io/github/stars/bigbio/proteomics-metadata-standard?style=flat)
+[![Version](https://img.shields.io/badge/sdrf--proteomics-2.0.0-orange?style=flat)](CHANGELOG.md)
+[![License](https://img.shields.io/github/license/bigbio/proteomics-sample-metadata?style=flat)](https://github.com/bigbio/proteomics-sample-metadata/blob/master/LICENSE)
+[![Open Issues](https://img.shields.io/github/issues/bigbio/proteomics-sample-metadata?style=flat)](https://github.com/bigbio/proteomics-sample-metadata/issues)
+[![Open PRs](https://img.shields.io/github/issues-pr/bigbio/proteomics-sample-metadata?style=flat)](https://github.com/bigbio/proteomics-sample-metadata/pulls)
+![Contributors](https://img.shields.io/github/contributors/bigbio/proteomics-sample-metadata?style=flat)
+![Watchers](https://img.shields.io/github/watchers/bigbio/proteomics-sample-metadata?style=flat)
+![Stars](https://img.shields.io/github/stars/bigbio/proteomics-sample-metadata?style=flat)
 [![llms.txt](https://img.shields.io/badge/llms.txt-available-blue?style=flat)](llms.txt)
 
 ## Improving metadata annotation of Proteomics datasets
@@ -38,20 +38,20 @@ External contributors, researchers and the proteomics community are more than we
 
 For information on building the documentation website locally, see the [Development Guide](DEVELOPMENT.md).
 
-Contribute with the specification: you can contribute to the specification with ideas or refinements by adding an issue into the [issue tracker](https://github.com/bigbio/proteomics-metadata-standard/issues) or performing a PR.
+Contribute with the specification: you can contribute to the specification with ideas or refinements by adding an issue into the [issue tracker](https://github.com/bigbio/proteomics-sample-metadata/issues) or performing a PR.
 
 Annotated SDRF dataset files are now maintained in the dedicated repository
 [`bigbio/sdrf-annotated-datasets`](https://github.com/bigbio/sdrf-annotated-datasets)
 under `datasets/{ACCESSION}/{ACCESSION}.sdrf.tsv`.
 If you would like to contribute annotations, open a pull request in that
 repository. If you do not have a project in mind, you can still pick one from
-the [issues](https://github.com/bigbio/proteomics-metadata-standard/issues) and
+the [issues](https://github.com/bigbio/proteomics-sample-metadata/issues) and
 prepare the SDRF annotation.
 
 Annotate a dataset in 5 steps:
 
-- Read the [SDRF-Proteomics specification](https://github.com/bigbio/proteomics-metadata-standard/tree/master/sdrf-proteomics).
-- Depending on the type of dataset, choose the appropriate [sample template](https://github.com/bigbio/proteomics-metadata-standard/tree/master/sdrf-proteomics#sdrf-templates).
+- Read the [SDRF-Proteomics specification](https://github.com/bigbio/proteomics-sample-metadata/tree/master/sdrf-proteomics).
+- Depending on the type of dataset, choose the appropriate [sample template](https://github.com/bigbio/proteomics-sample-metadata/tree/master/sdrf-proteomics#sdrf-templates).
 - Annotate the corresponding ProteomeXchange PXD dataset following the guidelines.
 - Validate your SDRF file:
 
@@ -74,7 +74,7 @@ You can read more about the validator [here](https://github.com/bigbio/sdrf-pipe
 
 ## 30 Minutes Guide to SDRF-Proteomics
 
-We have created a 30-minute Guide to the file format in [the github repository](https://github.com/bigbio/proteomics-metadata-standard/wiki). Additionally, the following material is relevant for new users:
+We have created a 30-minute Guide to the file format in [the github repository](https://github.com/bigbio/proteomics-sample-metadata/wiki). Additionally, the following material is relevant for new users:
 
 - [Introduction to SDRF-Proteomics - YouTube Video](https://www.youtube.com/watch?v=TMDu_yTzYQM)
 

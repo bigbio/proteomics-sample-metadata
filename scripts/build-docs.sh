@@ -169,6 +169,7 @@ cp -r images/* "$OUTPUT_DIR/images/" 2>/dev/null || true
 # Copy static HTML pages
 echo "Copying static pages..."
 cp site/index.html "$OUTPUT_DIR/"
+python3 scripts/build_terms_page.py sdrf-proteomics/sdrf-templates sdrf-proteomics/TERMS.tsv site/sdrf-terms.html
 cp site/sdrf-terms.html "$OUTPUT_DIR/"
 cp site/quickstart.html "$OUTPUT_DIR/"
 cp site/sdrf-explorer.html "$OUTPUT_DIR/"

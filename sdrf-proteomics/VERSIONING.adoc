@@ -16,7 +16,7 @@ endif::[]
 
 This document defines the versioning strategy and deprecation policy for the SDRF-Proteomics ecosystem. It covers the specification itself, YAML templates, ontology validators, and how changes propagate to previously validated SDRF files. The goal is to provide a clear, predictable schedule for all breaking changes so that data submitters, repository curators, tool developers, and analysis pipeline maintainers can plan upgrades accordingly.
 
-This policy applies starting with SDRF-Proteomics v2.0.0. Version 1.1.0 was never released; files that declare it are read as pre-releases of v2.0.0.
+This policy applies starting with SDRF-Proteomics v2.0.0. Versions 1.1.0 and 1.2.0 were never released; files that declare them are read as pre-releases of v2.0.0.
 
 == Version Tracks
 
@@ -27,7 +27,7 @@ The SDRF-Proteomics ecosystem has three independently versioned components. Each
 | Component | Repository | What it defines | Example version
 
 | **Specification**
-| https://github.com/bigbio/proteomics-metadata-standard[proteomics-metadata-standard]
+| https://github.com/bigbio/proteomics-sample-metadata[proteomics-sample-metadata]
 | Format rules, column semantics, ontology requirements, and the normative text
 | v2.0.0
 
@@ -77,7 +77,7 @@ Each specification version declares which template versions and validator versio
 
 | v2.0.0
 | core templates (`base`, `sample-metadata`, `ms-proteomics`) 2.0.x; all other templates at their own versions, extending the 2.0.0 core
-| first sdrf-pipelines release with v2.0.0 support
+| sdrf-pipelines 0.2.0 and later
 |===
 
 NOTE: Compatibility is set by the core templates (`base`, `sample-metadata`, `ms-proteomics`): their MAJOR version matches the specification MAJOR version. Every other template declares which core versions it builds on through its `extends` constraint, bounded below the next MAJOR version (for example `sample-metadata@>=2.0.0,<3.0.0`), so `human v1.1.0` is a valid template for specification v2.0.0 and does not pick up a later, incompatible core.
@@ -228,7 +228,7 @@ Changes are communicated through three channels. Each serves a different audienc
 
 ==== 1. GitHub Issues (before the change)
 
-Every change that affects existing SDRF files starts as a **GitHub issue** in the https://github.com/bigbio/proteomics-metadata-standard[specification repository]. The issue describes the proposal, the rationale, and the impact. Community members comment and vote. No change is merged without community input.
+Every change that affects existing SDRF files starts as a **GitHub issue** in the https://github.com/bigbio/proteomics-sample-metadata[specification repository]. The issue describes the proposal, the rationale, and the impact. Community members comment and vote. No change is merged without community input.
 
 Issues that propose breaking changes MUST remain open for a minimum of **60 days** before being accepted, to give the community time to respond.
 
@@ -251,7 +251,7 @@ The validator (sdrf-pipelines) is how most users discover that a newer version e
 ----
 INFO: Template 'human v1.2.0' is available.
   Your file uses 'human v1.1.0' and is valid under that version.
-  See CHANGELOG for what changed: https://github.com/bigbio/proteomics-metadata-standard/blob/master/CHANGELOG.md
+  See CHANGELOG for what changed: https://github.com/bigbio/proteomics-sample-metadata/blob/master/CHANGELOG.md
 ----
 
 The validator **never fails** a file that is valid under its declared version. It only emits INFO messages pointing to newer versions. The user decides when to upgrade.
@@ -310,14 +310,14 @@ Each sdrf-pipelines release declares which template versions it ships with. This
 |===
 | sdrf-pipelines version | Bundled template versions
 
-| 0.1.x
-| human 1.0.0, 1.1.0; ms-proteomics 1.0.0, 1.1.0; ...
-
 | 0.2.x
-| human 1.0.0, 1.1.0, 1.2.0; ms-proteomics 1.0.0, 1.1.0, 1.2.0; ...
+| ms-proteomics 1.1.0, 2.0.0; human 1.0.0, 1.1.0; ...
+
+| 0.3.x
+| ms-proteomics 1.1.0, 2.0.0, 2.1.0; human 1.0.0, 1.1.0, 1.2.0; ...
 
 | 1.0.0 (MAJOR)
-| human 1.1.0, 1.2.0; ms-proteomics 1.1.0, 1.2.0; ... _(v1.0.0 templates dropped)_
+| ms-proteomics 2.0.0, 2.1.0; human 1.1.0, 1.2.0; ... _(ms-proteomics 1.x and human 1.0.0 dropped)_
 |===
 
 This means:
@@ -425,7 +425,7 @@ When validation succeeds, the validator can write a `comment[sdrf validation has
 [source,tsv]
 ----
 comment[sdrf validation hash]
-sha256:a1b2c3...;validator=sdrf-pipelines:0.1.0;spec=v2.0.0
+sha256:a1b2c3...;validator=sdrf-pipelines:0.2.0;spec=v2.0.0
 ----
 
 == Release Process
@@ -506,6 +506,6 @@ When a breaking change is introduced, a migration guide MUST be provided. The gu
 
 * link:README.adoc[SDRF-Proteomics Core Specification] — see <<versioning>> section
 * link:TEMPLATES.adoc[Templates Guide] — YAML schema structure, template selection, and developer reference
-* https://github.com/bigbio/proteomics-metadata-standard/issues[Open Issues and Future Decisions] — active community discussions
+* https://github.com/bigbio/proteomics-sample-metadata/issues[Open Issues and Future Decisions] — active community discussions
 * https://semver.org/[Semantic Versioning 2.0.0]
-* https://github.com/bigbio/proteomics-metadata-standard/issues/771[Issue #771: Versioning strategy discussion]
+* https://github.com/bigbio/proteomics-sample-metadata/issues/771[Issue #771: Versioning strategy discussion]
