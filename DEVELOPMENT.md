@@ -5,7 +5,7 @@ This guide explains how to build and maintain the SDRF-Proteomics documentation 
 ## Repository Structure
 
 ```
-proteomics-metadata-standard/
+proteomics-sample-metadata/
 ├── scripts/                   # Build and utility scripts
 │   ├── build-docs.sh          # Main build script (local & CI/CD)
 │   ├── build_template_pages.py # Generate per-template HTML from YAML
@@ -320,7 +320,7 @@ The website includes an embedded SDRF Editor at `/sdrf-editor.html`. The editor 
               https://cdn.jsdelivr.net/gh/bigbio/sdrfedit@main/...
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
-│  proteomics-metadata-standard                                    │
+│  proteomics-sample-metadata                                      │
 │                                                                  │
 │  site/sdrf-editor.html loads the editor:                         │
 │  <script src="https://cdn.jsdelivr.net/gh/bigbio/sdrfedit@main/ │

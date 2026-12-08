@@ -5,7 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - Unreleased
+
+Version 2.0.0 replaces the unreleased 1.1.0 draft (https://github.com/bigbio/proteomics-sample-metadata/issues/853). Files declaring `v1.1.0` or `v1.2.0` (never released) are read as pre-releases of 2.0.0. See "Migrating from 1.x to 2.0.0" in the specification.
+
+### Changed (breaking)
+
+- **Layered template system**: templates inherit from `base` → `sample-metadata` → technology, sample and experiment templates, with version-pinned `extends`, `exclude` and combination rules.
+- **File-level declaration** of the specification version (`comment[sdrf version]`) and templates (`comment[sdrf template]`).
+- **Core templates at 2.0.0**: `base`, `sample-metadata` and `ms-proteomics`. The earlier core versions (`base` 1.1.0, `sample-metadata` 1.0.0, `ms-proteomics` 1.1.0) are kept, with their columns as before, for files that declare them.
+- **Other templates keep their version numbers and now build on the 2.0.0 core**: the same name and version (for example `human v1.1.0`) resolves to the 2.0.0 core columns, which differ from those it inherited before. Every `extends` constraint is bounded below the next major version (for example `sample-metadata@>=2.0.0,<3.0.0`).
+- **Replicate columns recommended**: `characteristics[biological replicate]` and `comment[technical replicate]` may be left out (validators warn); when present, every row needs a value.
+- **No fixed minimum column count**: `min_columns` was removed from the technology templates; the named required columns are checked instead.
+- **Metabolomics templates released**: `ms-metabolomics`, `lc-ms-metabolomics` and `gc-ms-metabolomics` move from `1.0.0-dev` to `1.0.0`.
 
 ### Added
 
@@ -20,19 +32,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Disease annotation guidelines** (link:metadata-guidelines/sample-metadata.adoc#disease-annotation): clarifying `normal` vs `healthy` vs `control` terminology.
 - **Pooled reference sample handling**: use `pooled` value for biological replicate, age, sex, and other individual-specific fields.
 - **DEVELOPMENT.md**: documentation for building the website locally and contributing.
+- **Top-down / middle-down template** (`top-down` 1.0.0, example PXD026142): experiment-layer template extending `ms-proteomics` with `comment[top-down approach]` (PSI-MS MS:1003351–MS:1003354; targeted top-down as free text), `comment[ms1 resolution]` and `comment[ms2 resolution]` (MS:1000800), `comment[separation method]`, `comment[isolation window width]` and `comment[faims compensation voltage]`. `comment[cleavage agent details]` is `not applicable` for intact proteins, `comment[dissociation method]` is required and repeated when a run combines methods, and `comment[modification parameters]` lists the modifications known in the sample. Deconvolution software is not recorded in SDRF. Refs https://github.com/bigbio/proteomics-sample-metadata/issues/735.
+- **Targeted proteomics template** (`targeted-proteomics` 1.0.0): experiment-layer template extending `ms-proteomics` for spiked-in standard panels used in absolute quantification: `comment[targeted technique]`, `comment[panel name]` and `comment[lot number]` (shared with affinity proteomics), and `characteristics[spiked compound]` for the panel.
+- **PSI specification PDF generated from the sources**: `release-pdf.yml` builds the specification and supplementary PDFs (quick start, sample guidelines, data analysis, templates guide, versioning, tool support) from the AsciiDoc files, with the template catalogue and the version of each template generated from the sdrf-templates submodule. PDFs are attached to each GitHub release.
+- **`authors.yaml`**: authors of this version of the specification, past contributors (v1.0.0 authors who did not take part in 2.0.0), and authors of its components (sdrf-templates, sdrf-pipelines, sdrf-annotated-datasets); the "Authors and contributors" section is generated from it.
+- **`param2sdrf.yml`** (data analysis parameter mapping) and the extended SDRF figure restored under `sdrf-proteomics/assets/`.
 - **Experiment-specific templates** with YAML validation schemas:
   - Affinity proteomics (Olink, SomaScan)
   - Cell lines (Cellosaurus integration)
   - Crosslinking mass spectrometry (XL-MS)
-  - DDA acquisition parameters
   - DIA acquisition parameters
   - Immunopeptidomics (MHC/HLA)
   - Metaproteomics (environmental samples)
   - Single-cell proteomics
-- **Core templates in YAML format** for validation: ms-proteomics, human, vertebrates, invertebrates, plants.
+- **Templates in YAML format** for validation: the `ms-proteomics` technology template and the `human`, `vertebrates`, `invertebrates` and `plants` sample templates.
 - **Metadata guidelines documentation**:
-  - Sample metadata guidelines (sample-metadata.adoc)
-  - Human-specific metadata guidelines (templates/human/README.adoc)
+  - Sample metadata guidelines (SAMPLE-GUIDELINES.adoc)
   - MS data file metadata (in ms-proteomics template)
   - SDRF terms reference (sdrf-terms.tsv)
 - **Template Builder page** (site/sdrf-builder.html): dedicated interactive wizard for building customized SDRF templates by selecting technology, organism, and experiment type.
@@ -48,13 +63,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Replicate columns are RECOMMENDED, no longer REQUIRED**: `characteristics[biological replicate]` and `comment[technical replicate]`. Leave a column out when the replicate structure is unknown instead of filling `1`; validators report a warning, and tools must not infer technical replicates when the column is absent. Resolves https://github.com/bigbio/proteomics-sample-metadata/issues/775.
 - **Proteomics data acquisition method policy** (`comment[proteomics data acquisition method]`): values MUST be descendants of [`PRIDE:0000659`](https://www.ebi.ac.uk/ols4/ontologies/pride/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FPRIDE_0000659); recommend `NT=<OLS label>;AC=<accession>` using the OLS label as written; plain free-text OLS labels remain allowed. DIA variants (diaPASEF, SWATH MS) are recorded in this same column as PRIDE:0000659 descendants (`comment[dia method]` is no longer a template column). Recommended SRM accession is `PRIDE:0000630` (not `MS:1000206`). See [#843](https://github.com/bigbio/proteomics-sample-metadata/issues/843) and [sdrf-annotated-datasets#31](https://github.com/bigbio/sdrf-annotated-datasets/issues/31).
 
 - **Organism part / sampling site guidance**: clarified that `characteristics[organism part]` is the main normalized anatomy field for cross-study integration, while `characteristics[sampling site]` captures provenance or finer local context and may be equal to `characteristics[organism part]`.
 
 - **Template architecture refactoring**: Introduced `sample-metadata` intermediate template between `base` and technology/organism templates. Columns `organism`, `organism part`, `cell type`, `biological replicate`, and `pooled sample` moved from `base` to `sample-metadata`. Columns `disease` and `biosample accession number` consolidated from organism templates into `sample-metadata` (RECOMMENDED and OPTIONAL respectively; organism templates override disease to REQUIRED). All technology templates (`ms-proteomics`, `affinity-proteomics`) and organism templates (`human`, `vertebrates`, `invertebrates`, `plants`) now extend `sample-metadata` instead of `base`. No change to effective validation for any template combination.
-- **Version bump to v1.1.0**.
-- **BREAKING: `comment[technical replicate]`** changed from RECOMMENDED to REQUIRED in base template. All inheriting templates now require a technical replicate column. Existing SDRF files without this column will fail validation -- add the column with value `1` for single-run samples.
+- **Version bump to v2.0.0** (the 1.1.0 draft was never released).
+- **Crosslinking template (1.0.0)**: XLMOD accessions corrected: DSSO is XLMOD:02126 (was XLMOD:02010) and EDC is XLMOD:02010 (was XLMOD:02009).
+- **Affinity proteomics template (1.0.0)**: `comment[dilution]` and `comment[normalization method]` changed from OPTIONAL to RECOMMENDED.
+- **`comment[scan polarity]`** (ms-metabolomics): a file may combine positive and negative runs; the single-value-per-file rule was removed.
 - **BREAKING: Immunopeptidomics field renames**: `characteristics[MHC class]` → `characteristics[MHC protein complex]` (GO:0042611), `characteristics[MHC allele]`/`characteristics[HLA typing]` → `characteristics[MHC typing]` (PRIDE:0000893), `characteristics[HLA typing method]` → `characteristics[MHC typing method]` (PRIDE:0000894). Values updated to use MRO/GO ontology terms. Existing datasets must update column names and values.
 - **Organism templates**: `developmental stage` and `strain/breed` changed to REQUIRED in invertebrates, vertebrates, and plants. `sex` changed to RECOMMENDED in vertebrates. `growth conditions` and `treatment` changed to RECOMMENDED in plants.
 - **Human template**: `age` and `sex` changed to REQUIRED. Age pattern now allows standalone month/week/day values (e.g. `6M`, `3W`, `14D`).
@@ -64,7 +82,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **MS-proteomics/DDA**: mass tolerance patterns updated to accept `not available`/`not applicable` when those flags are set. DDA mass tolerance kept as RECOMMENDED.
 - **Quick Start page** refactored as an educational concepts guide (column types, ontology usage, common patterns, validation) with CTA linking to the new Template Builder.
 - **Navigation** updated across all pages to include Template Builder link.
-- **CI/CD link checker** optimized with concurrency limits, retries, and GITHUB_TOKEN to avoid 429 rate-limit failures. Fixed stale repository URLs (proteomics-sample-metadata → proteomics-metadata-standard).
+- **CI/CD link checker** optimized with concurrency limits, retries, and GITHUB_TOKEN to avoid 429 rate-limit failures. Repository links point to the current repository name, `proteomics-sample-metadata`.
 - **Dev/Stable version links** now use a placeholder system in inject-headers.py, resolved at build time based on `--dev` flag.
 - **Specification restructured** with clearer organization: Quick Start → Validation → Specification Structure → Notational Conventions → Sample Metadata → Data File Metadata → Templates → Factor Values.
 - **Column naming**: `fileformat` changed to `file_format` for consistency with underscore convention.
