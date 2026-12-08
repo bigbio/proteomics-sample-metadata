@@ -29,6 +29,8 @@ Version 2.0.0 replaces the unreleased 1.1.0 draft (https://github.com/bigbio/pro
 - **Disease annotation guidelines** (link:metadata-guidelines/sample-metadata.adoc#disease-annotation): clarifying `normal` vs `healthy` vs `control` terminology.
 - **Pooled reference sample handling**: use `pooled` value for biological replicate, age, sex, and other individual-specific fields.
 - **DEVELOPMENT.md**: documentation for building the website locally and contributing.
+- **Top-down / middle-down template** (`top-down` 1.0.0, example PXD026142): experiment-layer template extending `ms-proteomics` with `comment[top-down approach]` (PSI-MS MS:1003351–MS:1003354; targeted top-down as free text), `comment[ms1 resolution]` and `comment[ms2 resolution]` (MS:1000800), `comment[separation method]`, `comment[isolation window width]` and `comment[faims compensation voltage]`. `comment[cleavage agent details]` is `not applicable` for intact proteins, `comment[dissociation method]` is required and repeated when a run combines methods, and `comment[modification parameters]` lists the modifications known in the sample. Deconvolution software is not recorded in SDRF. Refs https://github.com/bigbio/proteomics-sample-metadata/issues/735.
+- **Targeted proteomics template** (`targeted-proteomics` 1.0.0): experiment-layer template extending `ms-proteomics` for spiked-in standard panels used in absolute quantification: `comment[targeted technique]`, `comment[panel name]` and `comment[lot number]` (shared with affinity proteomics), and `characteristics[spiked compound]` for the panel.
 - **Experiment-specific templates** with YAML validation schemas:
   - Affinity proteomics (Olink, SomaScan)
   - Cell lines (Cellosaurus integration)

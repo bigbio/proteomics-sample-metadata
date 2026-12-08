@@ -27,7 +27,7 @@ base                         Infrastructure (identifiers, data files, versioning
     technology templates     MS or affinity proteomics columns                        [layer: technology]
     organism templates       Species-specific metadata (human, vertebrates, etc.)     [layer: sample]
     clinical templates       Clinical/oncology metadata                               [layer: sample]
-    experiment templates     Technique-specific columns (DIA, crosslinking, etc.)     [layer: experiment]
+    experiment templates     Technique-specific columns (DIA, top-down, etc.)         [layer: experiment]
 ----
 
 === Inheritance
@@ -42,6 +42,8 @@ base (construction artifact - not user-facing)
  │    │    ├── dia-acquisition (experiment)
  │    │    ├── crosslinking (experiment)
  │    │    ├── immunopeptidomics (experiment)
+ │    │    ├── top-down (experiment)
+ │    │    ├── targeted-proteomics (experiment)
  │    │    └── single-cell (experiment)
  │    ├── affinity-proteomics (technology)
  │    ├── ms-metabolomics (technology)
@@ -146,7 +148,7 @@ An SDRF file is built by **combining** templates:
 
 1. **ONE technology template** (required): `ms-proteomics`, `affinity-proteomics`, or `ms-metabolomics`
 2. **ONE sample template** (recommended): either an organism template (`human`, `vertebrates`, `invertebrates`, `plants`) OR a metaproteomics template (`human-gut`, `soil`, `water`). These two groups are mutually exclusive.
-3. **ZERO or more experiment templates**: `dia-acquisition`, `single-cell`, `crosslinking`, `immunopeptidomics` (extend `ms-proteomics`), `lc-ms-metabolomics`, `gc-ms-metabolomics` (extend `ms-metabolomics`)
+3. **ZERO or more experiment templates**: `dia-acquisition`, `single-cell`, `crosslinking`, `immunopeptidomics`, `top-down`, `targeted-proteomics` (extend `ms-proteomics`), `lc-ms-metabolomics`, `gc-ms-metabolomics` (extend `ms-metabolomics`)
 4. **ZERO or more clinical templates**: `clinical-metadata`, `oncology-metadata`
 5. **ZERO or one cell-lines template**: when samples are cultured cell lines
 
@@ -175,6 +177,8 @@ When templates are combined, columns from all selected templates are merged. If 
 | Human cell line drug screen | `cell-lines` + `human` + `ms-proteomics` + `clinical-metadata`
 | Human XL-MS structural study | `crosslinking` + `human`
 | In-vitro XL-MS (purified proteins) | `crosslinking`
+| Human top-down / middle-down proteomics | `top-down` + `human`
+| Human plasma targeted proteomics with spiked-in standards | `targeted-proteomics` + `human`
 | Human immunopeptidomics / HLA ligandomics | `immunopeptidomics` + `human`
 | Mouse immunopeptidomics / H-2 ligandomics | `immunopeptidomics` + `vertebrates`
 | Human DIA proteomics | `dia-acquisition` + `human`
@@ -1066,7 +1070,9 @@ ms-proteomics + human + dia-acquisition + cell-lines
 
 == Creating a New Template: Step-by-Step Guide
 
-This section walks through creating a new YAML template from scratch. The example creates a hypothetical `top-down` template for top-down proteomics experiments.
+This section walks through creating a new YAML template from scratch. The example creates a hypothetical `intact-mass` template for intact protein mass analysis experiments.
+
+NOTE: For top-down and middle-down proteomics, use the published `top-down` template (https://github.com/bigbio/sdrf-templates/tree/main/top-down[sdrf-templates/top-down]).
 
 === Step 1: Choose the Parent Template
 
@@ -1097,7 +1103,7 @@ Every template (except `base`) must extend a parent. Choose based on where your 
 | `sample`
 |===
 
-For our example, top-down proteomics is a mass spectrometry technique, so we extend `ms-proteomics` and use the `experiment` layer.
+For our example, intact mass analysis is a mass spectrometry technique, so we extend `ms-proteomics` and use the `experiment` layer.
 
 === Step 2: Create the Directory Structure
 
@@ -1106,10 +1112,10 @@ Templates live in the https://github.com/bigbio/sdrf-templates[sdrf-templates] r
 [source]
 ----
 sdrf-templates/
-└── top-down/
+└── intact-mass/
     └── 1.0.0-dev/
-        ├── top-down.yaml         # Template schema (required)
-        └── top-down.sdrf.tsv     # Example SDRF file (required)
+        ├── intact-mass.yaml      # Template schema (required)
+        └── intact-mass.sdrf.tsv  # Example SDRF file (required)
 ----
 
 Use the `-dev` suffix for the initial version until the template is reviewed and accepted by the community.
@@ -1118,17 +1124,17 @@ Use the `-dev` suffix for the initial version until the template is reviewed and
 
 Start with the template metadata, then define the columns your experiment type needs. Only define columns that are **new or different** from the parent — inherited columns from `ms-proteomics` do not need to be repeated.
 
-.top-down/1.0.0-dev/top-down.yaml
+.intact-mass/1.0.0-dev/intact-mass.yaml
 [source,yaml]
 ----
 # ===========================================================================
 # TEMPLATE METADATA
 # ===========================================================================
-name: top-down
+name: intact-mass
 description: >
-  SDRF template for top-down proteomics experiments where intact proteins
+  SDRF template for intact mass analysis experiments where intact proteins
   are analyzed without prior enzymatic digestion. Extends ms-proteomics
-  with top-down-specific columns for intact mass analysis.
+  with columns specific to intact mass analysis.
 version: 1.0.0-dev
 extends: ms-proteomics@>=2.0.0
 usable_alone: false
@@ -1185,12 +1191,12 @@ columns:
             - not available
 
   # --- Override inherited column: make cleavage agent "not applicable" ---
-  # In top-down experiments, proteins are not digested, so the cleavage
+  # In intact mass experiments, proteins are not digested, so the cleavage
   # agent column should always be "not applicable". We override the
   # inherited column to make this explicit.
   - name: comment[cleavage agent details]
     description: >
-      Cleavage agent is not applicable for top-down experiments where
+      Cleavage agent is not applicable for intact mass experiments where
       intact proteins are analyzed. Use "not applicable".
     requirement: required
     allow_not_applicable: true
@@ -1202,14 +1208,14 @@ columns:
             - not applicable
           error_level: warning
           description: >
-            Top-down experiments analyze intact proteins. Cleavage agent
+            Intact mass experiments analyze intact proteins. Cleavage agent
             should be "not applicable".
 ----
 
 Key points demonstrated in this example:
 
 * **New columns** (`comment[protein separation method]`, `comment[precursor mass range]`) are defined with their own validators.
-* **Overriding an inherited column** (`comment[cleavage agent details]`) restricts the parent's definition — in this case, forcing the value to "not applicable" since top-down experiments don't use enzymatic digestion.
+* **Overriding an inherited column** (`comment[cleavage agent details]`) restricts the parent's definition — in this case, forcing the value to "not applicable" since intact mass experiments don't use enzymatic digestion.
 * **Descriptions explain the "why"** — not just what the field is, but when to use `not applicable` and what format to follow.
 * **Examples are always provided** in validators — they serve as documentation and can be used by tools to generate autocomplete suggestions.
 
@@ -1228,9 +1234,9 @@ pip install sdrf-pipelines
 
 # Validate the example SDRF file with the new template
 parse_sdrf validate-sdrf \
-  --sdrf_file top-down/1.0.0-dev/top-down.sdrf.tsv \
+  --sdrf_file intact-mass/1.0.0-dev/intact-mass.sdrf.tsv \
   --template ms-proteomics \
-  --custom_template top-down/1.0.0-dev/top-down.yaml
+  --custom_template intact-mass/1.0.0-dev/intact-mass.yaml
 ----
 
 Check that:
@@ -1244,8 +1250,8 @@ Check that:
 
 Submit the template to the https://github.com/bigbio/sdrf-templates[sdrf-templates] repository via pull request. The PR must include:
 
-1. The YAML schema file (`top-down/1.0.0-dev/top-down.yaml`).
-2. The example SDRF file (`top-down/1.0.0-dev/top-down.sdrf.tsv`).
+1. The YAML schema file (`intact-mass/1.0.0-dev/intact-mass.yaml`).
+2. The example SDRF file (`intact-mass/1.0.0-dev/intact-mass.sdrf.tsv`).
 3. A PR description explaining: what experiment type the template covers, why it is needed, and which parent it extends.
 
 Once reviewed and merged, the template appears in the `templates.yaml` manifest and becomes available to all users of sdrf-pipelines. A documentation page is auto-generated from the YAML definition. The `-dev` suffix is removed when the template is promoted to a stable release (e.g., `1.0.0`).
