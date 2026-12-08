@@ -13,7 +13,7 @@ Version 2.0.0 replaces the unreleased 1.1.0 draft (https://github.com/bigbio/pro
 
 - **Layered template system**: templates inherit from `base` → `sample-metadata` → technology, sample and experiment templates, with version-pinned `extends`, `exclude` and combination rules.
 - **File-level declaration** of the specification version (`comment[sdrf version]`) and templates (`comment[sdrf template]`).
-- **Core templates at 2.0.0**: `base`, `sample-metadata` and `ms-proteomics`. The earlier core versions (`base` 1.1.0, `sample-metadata` 1.0.0, `ms-proteomics` 1.1.0) are kept unchanged for files that declare them.
+- **Core templates at 2.0.0**: `base`, `sample-metadata` and `ms-proteomics`. The earlier core versions (`base` 1.1.0, `sample-metadata` 1.0.0, `ms-proteomics` 1.1.0) are kept, with their columns as before, for files that declare them.
 - **Other templates keep their version numbers and now build on the 2.0.0 core**: the same name and version (for example `human v1.1.0`) resolves to the 2.0.0 core columns, which differ from those it inherited before. Every `extends` constraint is bounded below the next major version (for example `sample-metadata@>=2.0.0,<3.0.0`).
 - **Replicate columns recommended**: `characteristics[biological replicate]` and `comment[technical replicate]` may be left out (validators warn); when present, every row needs a value.
 - **No fixed minimum column count**: `min_columns` was removed from the technology templates; the named required columns are checked instead.
