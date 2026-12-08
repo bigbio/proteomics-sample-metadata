@@ -99,11 +99,13 @@ jobs:
               -a sectnums \
               -a revnumber=$VERSION \
               -a revdate=$(date +%Y-%m-%d) \
+              "${@:3}" \
               -o "$2" "$1"
           }
 
           # Specification
-          build sdrf-proteomics/README.adoc "$OUT/sdrf-proteomics-specification-v${VERSION}.pdf"
+          # Its figures are in the top-level images/ folder (the website copies them next to the page)
+          build sdrf-proteomics/README.adoc "$OUT/sdrf-proteomics-specification-v${VERSION}.pdf" -a imagesdir=..
 
           # Supplementary documents, built from the same sources as the website
           build sdrf-proteomics/quickstart.adoc "$OUT/sdrf-proteomics-quickstart-v${VERSION}.pdf"

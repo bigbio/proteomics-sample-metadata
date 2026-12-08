@@ -165,7 +165,8 @@ def _yaml_url(name: str, version: str) -> str:
 
 def _first_sentence(text: str) -> str:
     text = " ".join(text.split())
-    match = re.match(r"(.+?\.)(\s|$)", text)
+    # A sentence ends at a period after two letters or a closing bracket, so "C. elegans" or "e.g." do not end it.
+    match = re.match(r"(.+?(?:[a-z0-9]{2}|\))\.)(\s+[A-Z(]|$)", text)
     return match.group(1) if match else text
 
 
