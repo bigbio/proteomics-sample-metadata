@@ -118,21 +118,24 @@ jobs:
           # Its figures are in the top-level images/ folder (the website copies them next to the page)
           build sdrf-proteomics/README.adoc "$OUT/sdrf-proteomics-specification-v${VERSION}.pdf" -a imagesdir=..
 
-          # Supplementary documents, built from the same sources as the website
-          build sdrf-proteomics/quickstart.adoc "$OUT/sdrf-proteomics-quickstart-v${VERSION}.pdf"
-          build sdrf-proteomics/SAMPLE-GUIDELINES.adoc "$OUT/sdrf-proteomics-sample-guidelines-v${VERSION}.pdf"
-          build sdrf-proteomics/DATA-ANALYSIS.adoc "$OUT/sdrf-proteomics-data-analysis-v${VERSION}.pdf"
-          build sdrf-proteomics/TEMPLATES.adoc "$OUT/sdrf-proteomics-templates-guide-v${VERSION}.pdf"
-          build sdrf-proteomics/VERSIONING.adoc "$OUT/sdrf-proteomics-versioning-v${VERSION}.pdf"
-          build sdrf-proteomics/TOOLS.adoc "$OUT/sdrf-proteomics-tool-support-v${VERSION}.pdf"
+          # Supplementary documents (informative), numbered as in the specification's
+          # "Documents of this specification" table, built from the same sources as the website
+          SUPP="$OUT/supplementary-information"
+          mkdir -p "$SUPP"
+          build sdrf-proteomics/TEMPLATES.adoc "$SUPP/sdrf-proteomics-S1-templates-guide-v${VERSION}.pdf"
+          build sdrf-proteomics/SAMPLE-GUIDELINES.adoc "$SUPP/sdrf-proteomics-S2-sample-guidelines-v${VERSION}.pdf"
+          build sdrf-proteomics/DATA-ANALYSIS.adoc "$SUPP/sdrf-proteomics-S3-data-analysis-v${VERSION}.pdf"
+          build sdrf-proteomics/VERSIONING.adoc "$SUPP/sdrf-proteomics-S4-versioning-v${VERSION}.pdf"
+          build sdrf-proteomics/TOOLS.adoc "$SUPP/sdrf-proteomics-S5-tool-support-v${VERSION}.pdf"
+          build sdrf-proteomics/quickstart.adoc "$SUPP/sdrf-proteomics-S6-quickstart-v${VERSION}.pdf"
 
-          ls -l "$OUT"
+          ls -lR "$OUT"
 
       - name: Upload PDFs as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: specification-pdf-v${{ steps.version.outputs.version }}
-          path: psi-document/v${{ steps.version.outputs.version }}/*.pdf
+          path: psi-document/v${{ steps.version.outputs.version }}/
 
       - name: Attach PDFs to the release
         if: github.event_name == 'release'
@@ -140,7 +143,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release upload "${{ github.event.release.tag_name }}" \
-            psi-document/v${{ steps.version.outputs.version }}/*.pdf --clobber
+            psi-document/v${{ steps.version.outputs.version }}/*.pdf \
+            psi-document/v${{ steps.version.outputs.version }}/supplementary-information/*.pdf --clobber
 
       - name: Commit the PDFs to dev
         if: github.event_name == 'push'
@@ -148,7 +152,7 @@ jobs:
           VERSION="${{ steps.version.outputs.version }}"
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add "psi-document/v${VERSION}"/*.pdf
+          git add "psi-document/v${VERSION}"
           git commit -m "Add PDF specification v${VERSION}" || echo "No changes to commit"
           git push origin HEAD:dev
 
@@ -166,7 +170,7 @@ jobs:
           git reset --hard -q
           git fetch origin master
           git switch -c "$BRANCH" origin/master
-          git add -f "psi-document/v${VERSION}"/*.pdf
+          git add -f "psi-document/v${VERSION}"
           if git diff --cached --quiet; then
             echo "The PDFs on master are already up to date"
             exit 0

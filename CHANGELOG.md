@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Documentation
+
+- The specification lists its documents and their status: the specification and the YAML templates are normative; the supplementary documents S1-S6 are informative.
+- The supplementary PDFs are numbered S1-S6, say on their cover that they are supplementary, and are published in `psi-document/v<version>/supplementary-information/`. Links between the PDFs point to the published PDFs.
+
 ## [2.0.0] - 2026-12-08
 
 Version 2.0.0 replaces the unreleased 1.1.0 draft (https://github.com/bigbio/proteomics-sample-metadata/issues/853). Files declaring `v1.1.0` or `v1.2.0` (never released) are read as pre-releases of 2.0.0. See "Migrating from 1.x to 2.0.0" in the specification.

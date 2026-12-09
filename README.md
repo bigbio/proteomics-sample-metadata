@@ -30,7 +30,7 @@ The SDRF-Proteomics file captures the Sample to Data information that is missing
 
 ## Final PSI specification
 
-The final HUPO-PSI specification is: [SDRF HUPO-PSI](psi-document/v1.0.0/SDRF_Proteomics_Specification_v1.0.0.pdf)
+The current HUPO-PSI specification is [SDRF-Proteomics v2.0.0](psi-document/v2.0.0/sdrf-proteomics-specification-v2.0.0.pdf). Its supplementary documents are in [psi-document/v2.0.0/supplementary-information](psi-document/v2.0.0/supplementary-information); [psi-document/v2.0.0](psi-document/v2.0.0) lists all the documents. The previous version is [SDRF-Proteomics v1.0.0](psi-document/v1.0.0/SDRF_Proteomics_Specification_v1.0.0.pdf).
 
 ## How to contribute
 
