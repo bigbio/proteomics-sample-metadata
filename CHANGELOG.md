@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The specification lists its documents and their status: the specification and the YAML templates are normative; the supplementary documents S1-S6 are informative.
 - The supplementary PDFs are numbered S1-S6, say on their cover that they are supplementary, and are published in `psi-document/v<version>/supplementary-information/`. Links between the PDFs point to the published PDFs.
+- Links between the PDFs download the target PDF directly instead of opening the GitHub file viewer. The links to the template files point to the sdrf-templates repository; the old `sdrf-proteomics/templates` path no longer exists.
 
 ## [2.0.0] - 2026-12-08
 
