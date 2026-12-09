@@ -15,6 +15,26 @@ ifdef::backend-pdf[]
 :title: SDRF-Proteomics: Sample and Data Relationship Format for Proteomics
 :author: HUPO Proteomics Standards Initiative (PSI)
 :chapter-signifier:
+:running-title: SDRF-Proteomics Specification v{revnumber}
+endif::[]
+// Links to the other documents of this specification (see <<documents>>).
+// The PDF links to the published PDFs; the web and GitHub versions link to the pages.
+ifdef::backend-pdf[]
+:docs-base: https://github.com/bigbio/proteomics-sample-metadata/blob/master/psi-document/v{spec-version}/supplementary-information
+:doc-s1: {docs-base}/sdrf-proteomics-S1-templates-guide-v{spec-version}.pdf
+:doc-s2: {docs-base}/sdrf-proteomics-S2-sample-guidelines-v{spec-version}.pdf
+:doc-s3: {docs-base}/sdrf-proteomics-S3-data-analysis-v{spec-version}.pdf
+:doc-s4: {docs-base}/sdrf-proteomics-S4-versioning-v{spec-version}.pdf
+:doc-s5: {docs-base}/sdrf-proteomics-S5-tool-support-v{spec-version}.pdf
+:doc-s6: {docs-base}/sdrf-proteomics-S6-quickstart-v{spec-version}.pdf
+endif::[]
+ifndef::backend-pdf[]
+:doc-s1: TEMPLATES.adoc
+:doc-s2: SAMPLE-GUIDELINES.adoc
+:doc-s3: DATA-ANALYSIS.adoc
+:doc-s4: VERSIONING.adoc
+:doc-s5: TOOLS.adoc
+:doc-s6: quickstart.adoc
 endif::[]
 
 //GitHub specific settings
@@ -242,6 +262,52 @@ The official repository is https://github.com/bigbio/proteomics-sample-metadata[
 Throughout this specification, the keywords "MUST", "REQUIRED", "SHOULD", "RECOMMENDED", and "OPTIONAL" are interpreted as described in https://www.rfc-editor.org/rfc/rfc2119[RFC 2119].
 ====
 
+[[documents]]
+== Documents of this specification
+
+SDRF-Proteomics v{spec-version} consists of the documents below. Only the documents marked normative define requirements. The supplementary documents are informative: they explain and illustrate the specification, add no requirements, and where they differ from it, this document prevails.
+
+[%header,cols="2,1,4"]
+|===
+|Document |Status |Content
+
+|SDRF-Proteomics specification (this document)
+|Normative
+|Format, rules, reserved words, cell value formats and the columns common to all experiments.
+
+|https://github.com/bigbio/sdrf-templates[SDRF-Proteomics templates] (YAML)
+|Normative
+|Machine-readable definition of each template: its columns, requirement levels and validation rules. <<available-templates>> lists the templates of this release.
+
+|link:{doc-s1}[S1. Templates guide]
+|Informative
+|How templates are combined and inherited, column guidance, and the reference of value types.
+
+|link:{doc-s2}[S2. Sample metadata guidelines]
+|Informative
+|How to annotate age, sex, disease, organism part, cell type, developmental stage, spiked-in samples and other sample characteristics.
+
+|link:{doc-s3}[S3. Data analysis metadata guidelines]
+|Informative
+|Columns that record data analysis parameters (identification, quantification and statistical testing) for reproducible reanalysis.
+
+|link:{doc-s4}[S4. Versioning and deprecation policy]
+|Informative
+|How the specification, templates and ontology terms are versioned and deprecated.
+
+|link:{doc-s5}[S5. Tool support]
+|Informative
+|Tools that read, write and validate SDRF-Proteomics files.
+
+|link:{doc-s6}[S6. Quick start tutorial]
+|Informative
+|A step-by-step introduction to writing a first SDRF-Proteomics file.
+|===
+
+ifdef::backend-pdf[]
+The PDF of this specification and its supplementary documents are published in the https://github.com/bigbio/proteomics-sample-metadata/tree/master/psi-document/v{spec-version}[psi-document/v{spec-version}] folder of the repository and attached to the https://github.com/bigbio/proteomics-sample-metadata/releases/tag/v{spec-version}[v{spec-version} release].
+endif::[]
+
 [[quick-start]]
 == The SDRF-Proteomics Format
 
@@ -299,7 +365,7 @@ The file is organized into three column sections:
 * This example shows **mass spectrometry** proteomics - see https://github.com/bigbio/sdrf-templates/tree/main/ms-proteomics[MS-Proteomics template] for full requirements.
 * For **affinity proteomics** (Olink, SomaScan), see https://github.com/bigbio/sdrf-templates/tree/main/affinity-proteomics[Affinity-Proteomics template].
 * Unknown values use <<reserved-words,reserved words>>: `not available`, `not applicable`, or `pooled`.
-* For a step-by-step tutorial, see the link:quickstart.adoc[Quick Start Guide].
+* For a step-by-step tutorial, see the link:{doc-s6}[Quick Start Guide].
 ====
 
 [[versioning]]
@@ -309,7 +375,7 @@ The SDRF-Proteomics specification uses https://semver.org/[Semantic Versioning] 
 
 Version 2.0.0 is a major release because the template system changed: layered templates with inheritance, version-pinned `extends`, and file-level declaration of the specification version and templates. Files written for 1.x should follow <<migrating-from-1x>>.
 
-For the complete versioning strategy — including template versioning, ontology updates, the deprecation policy, transition timelines, and migration tooling — see link:VERSIONING.adoc[Versioning and Deprecation Policy].
+For the complete versioning strategy — including template versioning, ontology updates, the deprecation policy, transition timelines, and migration tooling — see link:{doc-s4}[Versioning and Deprecation Policy].
 
 [[migrating-from-1x]]
 === Migrating from 1.x to 2.0.0
@@ -319,7 +385,7 @@ Version 2.0.0 replaces the unreleased 1.1.0 draft. Files written for 1.x remain 
 - Declare `v2.0.0` in `comment[sdrf version]`. Files declaring `v1.1.0` or `v1.2.0` (pre-releases of 2.0.0) and `v1.0.x` files are validated against the 2.0.0 templates, and validators report a warning asking for the new version.
 - The core templates `base`, `sample-metadata` and `ms-proteomics` are now version 2.0.0; declare `ms-proteomics v2.0.0` in `comment[sdrf template]`. All other templates keep their own version numbers (for example `human v1.1.0`) and now build on the 2.0.0 core templates, so a file that declares `human v1.1.0` is checked against the 2.0.0 core columns. The earlier core versions (`base` 1.1.0, `sample-metadata` 1.0.0, `ms-proteomics` 1.1.0) stay in the template repository, with their columns as before, for files that declare them. The metabolomics templates are released as 1.0.0.
 - `characteristics[biological replicate]` and `comment[technical replicate]` are no longer required (see <<sample-technical-biological-replicates>>). Keep them when the values are real; remove them when they only contain placeholder `1` or `not available` values that do not describe the design. A replicate column that is present needs a value in every row.
-- Templates are layered: a file combines one technology template with sample and experiment templates. See <<templates>> and link:TEMPLATES.adoc[Templates].
+- Templates are layered: a file combines one technology template with sample and experiment templates. See <<templates>> and link:{doc-s1}[Templates].
 
 [[sdrf-file-rules]]
 === Format rules
@@ -493,11 +559,11 @@ The value for each property, (e.g. characteristics, comment, factor value) corre
 
 - **Ontology url (Computer readable)**: Users can provide the corresponding URI (Uniform Resource Identifier) of the ontology/CV term as a value. This is recommended for enriched files where the user does not want to use intermediate tools to map from free text to ontology/CV terms.
 
-- **Key=value representation (Human and Computer readable)**: The current representation aims to provide a mechanism to represent the complete information of the ontology/CV term including Accession, Name and other additional properties. In the key=value pair representation, the Value of the property is represented as an Object with multiple properties, where the key is one of the properties of the object and the value is the corresponding value for the particular key. The key order MUST be `NT` (name) first, followed by `AC` (accession), then any additional keys. An example of key value pairs is post-translational modification (see link:TEMPLATES.adoc[Protein Modifications]):
+- **Key=value representation (Human and Computer readable)**: The current representation aims to provide a mechanism to represent the complete information of the ontology/CV term including Accession, Name and other additional properties. In the key=value pair representation, the Value of the property is represented as an Object with multiple properties, where the key is one of the properties of the object and the value is the corresponding value for the particular key. The key order MUST be `NT` (name) first, followed by `AC` (accession), then any additional keys. An example of key value pairs is post-translational modification (see link:{doc-s1}[Protein Modifications]):
 
   NT=Glu->pyro-Glu;AC=Unimod:27;MT=fixed;PP=Anywhere;TA=E
 
-NOTE: Beyond these three representations, SDRF columns may accept additional structured value types such as numbers with units (`10 ppm`), accession identifiers (`SAMN12345678`), ISO 8601 dates, semantic versions, and more. Each column's YAML template definition declares exactly which value types and formats are accepted. For the complete reference of all value types, parsing rules, and their formal patterns, see link:TEMPLATES.adoc#value-types-reference[Value Types Reference in the Templates Guide].
+NOTE: Beyond these three representations, SDRF columns may accept additional structured value types such as numbers with units (`10 ppm`), accession identifiers (`SAMN12345678`), ISO 8601 dates, semantic versions, and more. Each column's YAML template definition declares exactly which value types and formats are accepted. For the complete reference of all value types, parsing rules, and their formal patterns, see link:{doc-s1}#value-types-reference[Value Types Reference in the Templates Guide].
 
 [[validation]]
 == Validating SDRF Files
@@ -532,7 +598,7 @@ The Sample metadata section provides information about the samples of origin and
 - *source name*: Unique sample name (it can be present multiple times if the same sample is used several times in the same dataset)
 - *characteristics[organism]*: The organism of the Sample of origin. Values MUST come from https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon[NCBI Taxonomy].
 - *characteristics[organism part]*: The main normalized anatomical term for the sample (e.g., liver). Values SHOULD come from https://www.ebi.ac.uk/ols4/ontologies/uberon[UBERON] or https://www.ebi.ac.uk/ols4/ontologies/bto[BTO]. Use the clearest ontology-backed anatomy term available for cross-study integration; `characteristics[tissue supergroup]` can be used separately for broader organ/system grouping and `characteristics[sampling site]` for finer provenance. `characteristics[sampling site]` may be equal to `characteristics[organism part]` when no distinction exists.
-- *characteristics[disease]*: The disease under study in the Sample. Values SHOULD come from https://www.ebi.ac.uk/ols4/ontologies/mondo[MONDO], https://www.ebi.ac.uk/ols4/ontologies/efo[EFO], or https://www.ebi.ac.uk/ols4/ontologies/doid[DOID]. For healthy/control samples, use `normal` (https://www.ebi.ac.uk/ols4/ontologies/pato/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FPATO_0000461[PATO:0000461]) - see link:SAMPLE-GUIDELINES.adoc#disease-annotation[Disease Annotation Guidelines].
+- *characteristics[disease]*: The disease under study in the Sample. Values SHOULD come from https://www.ebi.ac.uk/ols4/ontologies/mondo[MONDO], https://www.ebi.ac.uk/ols4/ontologies/efo[EFO], or https://www.ebi.ac.uk/ols4/ontologies/doid[DOID]. For healthy/control samples, use `normal` (https://www.ebi.ac.uk/ols4/ontologies/pato/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FPATO_0000461[PATO:0000461]) - see link:{doc-s2}#disease-annotation[Disease Annotation Guidelines].
 - *characteristics[cell type]*: A cell type is a distinct morphological or functional form of cell (e.g., epithelial, glial). Values SHOULD come from https://www.ebi.ac.uk/ols4/ontologies/cl[Cell Ontology (CL)], https://www.ebi.ac.uk/ols4/ontologies/bto[BTO], or https://www.ebi.ac.uk/ols4/ontologies/clo[Cell Line Ontology (CLO)].
 
 Example:
@@ -548,7 +614,7 @@ Example:
 [NOTE]
 ====
 * Additional characteristics can be added per experiment type - see https://github.com/bigbio/proteomics-sample-metadata/tree/master/sdrf-proteomics/templates[SDRF-Proteomics templates] for required properties.
-* Column headers SHOULD use EFO ontology terms (e.g., `characteristics[organism]`) - see link:SAMPLE-GUIDELINES.adoc#disease-annotation[Disease Annotation Guidelines].
+* Column headers SHOULD use EFO ontology terms (e.g., `characteristics[organism]`) - see link:{doc-s2}#disease-annotation[Disease Annotation Guidelines].
 * Multiple columns with the same `characteristics` term are allowed (see <<column-cardinality>>), but RECOMMENDED to use more specific terms (e.g., "immunophenotype" instead of duplicate "phenotype").
 ====
 
@@ -610,7 +676,7 @@ TIP: For pooled samples, use `pooled` for individual-specific fields (biological
 
 For detailed guidance on annotating sample metadata, refer to the following conventions documents:
 
-* link:SAMPLE-GUIDELINES.adoc[Sample Metadata Guidelines] - Detailed guidelines for age, sex, disease, organism part, cell type, developmental stage, spiked-in samples, and other sample characteristics
+* link:{doc-s2}[Sample Metadata Guidelines] - Detailed guidelines for age, sex, disease, organism part, cell type, developmental stage, spiked-in samples, and other sample characteristics
 * https://github.com/bigbio/sdrf-templates/tree/main/human[Human Sample Metadata Guidelines] - Human-specific metadata including disease staging, treatment history, demographics, and lifestyle factors
 
 [[from-sample-data]]
@@ -907,7 +973,7 @@ sample_1	...	human v1.1.0	crosslinking v1.0.0
 [[available-templates]]
 === Available Templates
 
-The tables below are generated from https://github.com/bigbio/sdrf-templates/tree/4ac84da93b5c53999f5843d92b73230eb4cb1688[sdrf-templates commit 4ac84da]. Each template links to its column definitions in <<template-definitions>> and to its YAML file. A released template version is never changed; a version with a pre-release suffix (for example `1.0.0-dev`) is a *Draft* and may still change.
+The tables below are generated from https://github.com/bigbio/sdrf-templates/tree/9d8cee5e43bdffdf0d2f58ed338da254649d62bc[sdrf-templates commit 9d8cee5]. Each template links to its column definitions in <<template-definitions>> and to its YAML file. A released template version is never changed; a version with a pre-release suffix (for example `1.0.0-dev`) is a *Draft* and may still change.
 
 ==== Technology templates
 
@@ -1119,7 +1185,7 @@ You can add custom columns beyond template requirements for study-specific metad
 - Column names MUST be valid ontology terms (search https://www.ebi.ac.uk/ols4/[OLS])
 - Use controlled vocabularies for values when available
 
-See link:SAMPLE-GUIDELINES.adoc#_additional_sample_related_columns[Additional Sample-Related Columns] and link:TERMS.tsv[SDRF Terms Reference] for commonly used columns.
+See link:{doc-s2}#_additional_sample_related_columns[Additional Sample-Related Columns] and link:TERMS.tsv[SDRF Terms Reference] for commonly used columns.
 
 === Contributing New Templates
 
@@ -1141,7 +1207,7 @@ Use factor values to indicate:
 - Conditions being compared (e.g., disease vs. normal, treated vs. untreated)
 - Variables that define experimental groups
 
-NOTE: Use `normal` (not "control") in the disease field for healthy samples. "Control" is an experimental design concept, not a disease state. See link:SAMPLE-GUIDELINES.adoc#disease-annotation[Disease Annotation Guidelines] for details.
+NOTE: Use `normal` (not "control") in the disease field for healthy samples. "Control" is an experimental design concept, not a disease state. See link:{doc-s2}#disease-annotation[Disease Annotation Guidelines] for details.
 
 === Rules
 
@@ -1238,7 +1304,7 @@ SDRF-Proteomics uses ontologies and controlled vocabularies (CVs) to standardize
 |Zebrafish anatomy and development
 |For zebrafish samples
 
-4+^s|*Disease* (see link:SAMPLE-GUIDELINES.adoc#disease-annotation[Disease Annotation Guidelines])
+4+^s|*Disease* (see link:{doc-s2}#disease-annotation[Disease Annotation Guidelines])
 
 |Disease
 |https://www.ebi.ac.uk/ols4/ontologies/mondo[Mondo Disease Ontology (MONDO)]
@@ -3492,6 +3558,36 @@ SDRF template for aquatic metaproteomics. Extends metaproteomics with water-spec
 |===
 | Column Name | Req. | Description | Validators | Examples
 
+| `characteristics[water body type]`
+| required
+| Type of water body from which the sample was collected. Use ocean or ocean water for ocean samples; this value selects which sampling and chemistry columns are required.
+| values: ocean, ocean water, lake, river, ...
+|
+
+| `characteristics[filter type]`
+| optional
+| The material and format of the filter used to retain the sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| pattern: Filter membrane or device
+| polycarbonate, glass fiber, PES, cellulose nitrate
+
+| `characteristics[filter size]`
+| optional
+| The pore size of the filter used to collect particulate material from a sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (um)
+| 0.22 um, 0.7 um
+
+| `characteristics[prefilter type]`
+| optional
+| The material and format of each upstream filter used before the collection filter. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| pattern: Prefilter type
+| nylon mesh, 200 um mesh, none
+
+| `characteristics[sample collection time]`
+| optional
+| The time the sample was collected. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies. Date is recorded in characteristics[collection date].
+| pattern: Collection time as HH:MM or HH:MM:SS, optional timezone
+| 13:33, 08:15:00, 14:05:00Z
+
 | `characteristics[sampling depth zone]`
 | recommended
 | Ecological depth zone of the sampling site
@@ -3732,6 +3828,48 @@ SDRF template for aquatic metaproteomics. Extends metaproteomics with water-spec
 | number with unit (ppm)
 | 0.05 ppm, 0.01 ppm
 
+| `characteristics[total dissolved iron concentration]`
+| optional
+| Concentration of iron (Fe) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L)
+| 0.5 nmol/L, 1.2 nmol/L
+
+| `characteristics[total dissolved zinc concentration]`
+| optional
+| Concentration of zinc (Zn) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L)
+| 5 nmol/L, 2.3 nmol/L
+
+| `characteristics[total dissolved cobalt concentration]`
+| optional
+| Concentration of cobalt (Co) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L)
+| 0.03 nmol/L, 0.05 nmol/L
+
+| `characteristics[total dissolved cadmium concentration]`
+| optional
+| Concentration of cadmium (Cd) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L)
+| 0.6 nmol/L, 0.2 nmol/L
+
+| `characteristics[total dissolved copper concentration]`
+| optional
+| Concentration of copper (Cu) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L)
+| 1.2 nmol/L, 0.8 nmol/L
+
+| `characteristics[total dissolved nickel concentration]`
+| optional
+| Concentration of nickel (Ni) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L)
+| 4 nmol/L, 2 nmol/L
+
+| `characteristics[total dissolved manganese concentration]`
+| optional
+| Concentration of manganese (Mn) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L)
+| 0.4 nmol/L, 2.5 nmol/L
+
 | `characteristics[atmospheric data]`
 | optional
 | Measurement of atmospheric data; can include multiple data (MIXS:0001097).
@@ -3758,7 +3896,7 @@ SDRF template for aquatic metaproteomics. Extends metaproteomics with water-spec
 
 | `characteristics[dissolved oxygen]`
 | optional
-| Dissolved oxygen concentration. Corresponds to MIxS diss_oxygen (MIXS:0000119).
+| Dissolved oxygen concentration. Corresponds to MIxS diss_oxygen (MIXS:0000119). Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
 | pattern: Dissolved oxygen with unit or descriptive term
 | 8.5 mg/L, hypoxic, anoxic
 
@@ -3830,7 +3968,7 @@ SDRF template for aquatic metaproteomics. Extends metaproteomics with water-spec
 
 | `characteristics[chlorophyll]`
 | optional
-| Chlorophyll concentration if measured
+| Chlorophyll concentration (MIXS:0000177). Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
 | number with unit (ug/L, mg/L)
 | 2.5 ug/L, 0.1 mg/L
 
