@@ -39,6 +39,8 @@ AUTHORS_START = "// AUTO-GENERATED: Authors from authors.yaml (do not edit below
 AUTHORS_END = "// AUTO-GENERATED: End of Authors"
 
 TEMPLATES_REPO = "https://github.com/bigbio/sdrf-templates"
+# Full author lists, as GitHub renders the specification
+FULL_AUTHORS_URL = "https://github.com/bigbio/proteomics-sample-metadata/blob/master/sdrf-proteomics/README.adoc#authors"
 
 # Layers in catalogue order; templates without a layer are the core building blocks.
 LAYER_TITLES: list[tuple[str | None, str]] = [
@@ -292,9 +294,18 @@ def generate_authors(authors_file: Path, templates_dir: Path) -> str:
     data = yaml.safe_load(authors_file.read_text()) or {}
 
     lines = [AUTHORS_START, "", "[[authors]]", "== Authors and contributors", ""]
-    lines += ["[[core-authors]]", "=== Core specification", ""]
+    # The PDF lists the core authors only and links to the full list
+    lines += ["ifndef::backend-pdf[]", "[[core-authors]]", "=== Core specification", "endif::[]", ""]
     lines += [_author_line(a) for a in _unique(data.get("core") or [])]
     lines.append("")
+    lines += [
+        "ifdef::backend-pdf[]",
+        f"The past contributors and the authors of the components of SDRF-Proteomics ({_component_names(data)}) "
+        f"are listed in the {FULL_AUTHORS_URL}[full list of authors and contributors].",
+        "endif::[]",
+        "",
+        "ifndef::backend-pdf[]",
+    ]
 
     for component in data.get("components") or []:
         authors = list(component.get("authors") or [])
@@ -319,8 +330,13 @@ def generate_authors(authors_file: Path, templates_dir: Path) -> str:
         lines += [_author_line(a) for a in past]
         lines.append("")
 
-    lines.append(AUTHORS_END)
+    lines += ["endif::[]", "", AUTHORS_END]
     return "\n".join(lines)
+
+
+def _component_names(data: dict[str, Any]) -> str:
+    names = [c["name"] for c in data.get("components") or []]
+    return ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else "".join(names)
 
 
 def generate_template_section(
@@ -368,7 +384,7 @@ def generate_template_section(
         lines.append("")
         return "\n".join(lines)
 
-    lines.append('[cols="2,1,3,2,2", options="header"]')
+    lines.append('[cols="4,3,6,4,4", options="header"]')
     lines.append("|===")
     lines.append("| Column Name | Req. | Description | Validators | Examples")
     lines.append("")

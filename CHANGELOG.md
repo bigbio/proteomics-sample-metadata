@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] - Unreleased
+## [2.0.0] - 2026-12-08
 
 Version 2.0.0 replaces the unreleased 1.1.0 draft (https://github.com/bigbio/proteomics-sample-metadata/issues/853). Files declaring `v1.1.0` or `v1.2.0` (never released) are read as pre-releases of 2.0.0. See "Migrating from 1.x to 2.0.0" in the specification.
 

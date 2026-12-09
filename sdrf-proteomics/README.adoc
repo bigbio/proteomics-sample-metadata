@@ -12,6 +12,7 @@
 :spec-version: 2.0.0
 :revremark: PSI Recommendation
 ifdef::backend-pdf[]
+:title: SDRF-Proteomics: Sample and Data Relationship Format for Proteomics
 :author: HUPO Proteomics Standards Initiative (PSI)
 :chapter-signifier:
 endif::[]
@@ -55,8 +56,10 @@ Further detailed information, including any updates to this document, implementa
 [[authors]]
 == Authors and contributors
 
+ifndef::backend-pdf[]
 [[core-authors]]
 === Core specification
+endif::[]
 
 * Yasset Perez-Riverol, EMBL-EBI, UK (https://github.com/ypriverol[GitHub ypriverol])
 * Alexandra Naba, University of Illinois at Chicago (https://github.com/Matrisome[GitHub Matrisome])
@@ -86,6 +89,11 @@ Further detailed information, including any updates to this document, implementa
 * Juan Antonio Vizcaíno, EMBL-EBI, UK (https://github.com/javizca[GitHub javizca])
 * Eric W. Deutsch, Institute for Systems Biology, USA
 
+ifdef::backend-pdf[]
+The past contributors and the authors of the components of SDRF-Proteomics (sdrf-templates, sdrf-pipelines and sdrf-annotated-datasets) are listed in the https://github.com/bigbio/proteomics-sample-metadata/blob/master/sdrf-proteomics/README.adoc#authors[full list of authors and contributors].
+endif::[]
+
+ifndef::backend-pdf[]
 [[authors-sdrf-templates]]
 === sdrf-templates
 
@@ -198,6 +206,8 @@ Authors of earlier versions of the specification who did not take part in this o
 * Mingze Bai, Chongqing University of Posts and Telecommunications, Chongqing, China
 * Hong Wang, Chongqing University of Posts and Telecommunications, China (https://github.com/WangHong007[GitHub WangHong007])
 
+endif::[]
+
 // AUTO-GENERATED: End of Authors
 
 [[motivation]]
@@ -243,6 +253,7 @@ SDRF-Proteomics is a **tab-delimited file** where:
 
 Here's a minimal example:
 
+ifndef::backend-pdf[]
 [%header,cols="1,1,1,1,1,1,1,1,1,1,1,1,1,1,1"]
 |===
 |source name |characteristics[organism] |characteristics[organism part] |characteristics[disease] |characteristics[biological replicate] |assay name |technology type |comment[proteomics data acquisition method] |comment[label] |comment[instrument] |comment[cleavage agent details] |comment[fraction identifier] |comment[technical replicate] |comment[data file] |factor value[disease]
@@ -251,6 +262,31 @@ Here's a minimal example:
 |sample_2 |homo sapiens |liver |hepatocellular carcinoma |1 |run_2 |proteomic profiling by mass spectrometry |Data-dependent acquisition |label free sample |Q Exactive HF |NT=Trypsin;AC=MS:1001251 |1 |1 |sample_2.raw |hepatocellular carcinoma
 |sample_3 |homo sapiens |not available |not available |1 |run_3 |proteomic profiling by mass spectrometry |Data-dependent acquisition |label free sample |Q Exactive HF |NT=Trypsin;AC=MS:1001251 |1 |1 |sample_3.raw |not available
 |===
+endif::[]
+ifdef::backend-pdf[]
+In an SDRF file each sample is a row. To fit the page, the table below shows one row per column.
+
+[%header,cols="3,2,2,2"]
+|===
+|Column |sample_1 |sample_2 |sample_3
+
+|`source name` |sample_1 |sample_2 |sample_3
+|`characteristics[organism]` |homo sapiens |homo sapiens |homo sapiens
+|`characteristics[organism part]` |liver |liver |not available
+|`characteristics[disease]` |normal |hepatocellular carcinoma |not available
+|`characteristics[biological replicate]` |1 |1 |1
+|`assay name` |run_1 |run_2 |run_3
+|`technology type` |proteomic profiling by mass spectrometry |proteomic profiling by mass spectrometry |proteomic profiling by mass spectrometry
+|`comment[proteomics data acquisition method]` |Data-dependent acquisition |Data-dependent acquisition |Data-dependent acquisition
+|`comment[label]` |label free sample |label free sample |label free sample
+|`comment[instrument]` |Q Exactive HF |Q Exactive HF |Q Exactive HF
+|`comment[cleavage agent details]` |NT=Trypsin;AC=MS:1001251 |NT=Trypsin;AC=MS:1001251 |NT=Trypsin;AC=MS:1001251
+|`comment[fraction identifier]` |1 |1 |1
+|`comment[technical replicate]` |1 |1 |1
+|`comment[data file]` |sample_1.raw |sample_2.raw |sample_3.raw
+|`factor value[disease]` |normal |hepatocellular carcinoma |not available
+|===
+endif::[]
 
 The file is organized into three column sections:
 
@@ -335,7 +371,7 @@ Since version 2.0.0, SDRF-Proteomics supports file-level metadata using dedicate
 
 The following metadata columns are supported:
 
-[cols="2,4,2,1,2", options="header"]
+[cols="2,4,2,2,2", options="header"]
 |===
 |Column |Description |Example Value |Requirement |Ontology Term
 
@@ -350,6 +386,7 @@ NOTE: When combining multiple templates (e.g., `human` + `ms-proteomics`), use m
 Example of an SDRF file with metadata columns (simplified example showing only select columns; see <<templates>> for complete required columns):
 
 ifndef::env-github[]
+ifndef::backend-pdf[]
 ++++
 <div class="sdrf-example-table">
 <table>
@@ -398,6 +435,7 @@ ifndef::env-github[]
 </div>
 ++++
 endif::[]
+endif::[]
 
 ifdef::env-github[]
 |===
@@ -405,6 +443,24 @@ ifdef::env-github[]
 
 |sample_1 |homo sapiens |normal |run_1 |sample_1.raw |v2.0.0 |human v1.1.0 |ms-proteomics v2.0.0 |lesSDRF v0.1.0
 |sample_2 |homo sapiens |breast cancer |run_2 |sample_2.raw |v2.0.0 |human v1.1.0 |ms-proteomics v2.0.0 |lesSDRF v0.1.0
+|===
+endif::[]
+ifdef::backend-pdf[]
+In an SDRF file each sample is a row. To fit the page, the table below shows one row per column.
+
+[%header,cols="3,2,2"]
+|===
+|Column |sample_1 |sample_2
+
+|`source name` |sample_1 |sample_2
+|`characteristics[organism]` |homo sapiens |homo sapiens
+|`characteristics[disease]` |normal |breast cancer
+|`assay name` |run_1 |run_2
+|`comment[data file]` |sample_1.raw |sample_2.raw
+|`comment[sdrf version]` |v2.0.0 |v2.0.0
+|`comment[sdrf template]` |human v1.1.0 |human v1.1.0
+|`comment[sdrf template]` |ms-proteomics v2.0.0 |ms-proteomics v2.0.0
+|`comment[sdrf annotation tool]` |lesSDRF v0.1.0 |lesSDRF v0.1.0
 |===
 endif::[]
 
@@ -539,7 +595,7 @@ When multiple samples are pooled into one (e.g., TMT/iTRAQ reference channels fo
 
 Example:
 
-[%header,cols="1,2,1,1,1,1"]
+[%header%autowidth,cols="1,2,1,1,1,1"]
 |===
 |source name |characteristics[pooled sample] |characteristics[organism] |characteristics[age] |comment[label] |comment[data file]
 
@@ -573,7 +629,7 @@ This format enables automated validation and software extraction from raw files.
 
 The following properties MUST be provided for each data file in **mass spectrometry-based proteomics** experiments. For **affinity-based proteomics** (Olink, SomaScan), see the https://github.com/bigbio/sdrf-templates/tree/main/affinity-proteomics[Affinity-Proteomics template] for different required columns.
 
-[cols="3,1,4,2", options="header"]
+[cols="3,2,4,2", options="header"]
 |===
 |Column |Requirement |Description |Ontology
 
@@ -590,12 +646,28 @@ The following properties MUST be provided for each data file in **mass spectrome
 
 Example:
 
+ifndef::backend-pdf[]
 [%header,cols="1,1,2,1,1,1,1"]
 |===
 |source name |assay name |technology type |comment[proteomics data acquisition method] |comment[label] |comment[instrument] |comment[data file]
 
 |sample_1 |sample1_run1 |proteomic profiling by mass spectrometry |Data-dependent acquisition |label free sample |Q Exactive HF |sample1.raw
 |===
+endif::[]
+ifdef::backend-pdf[]
+[%header,cols="3,4"]
+|===
+|Column |Value
+
+|`source name` |sample_1
+|`assay name` |sample1_run1
+|`technology type` |proteomic profiling by mass spectrometry
+|`comment[proteomics data acquisition method]` |Data-dependent acquisition
+|`comment[label]` |label free sample
+|`comment[instrument]` |Q Exactive HF
+|`comment[data file]` |sample1.raw
+|===
+endif::[]
 
 [[multi-file-formats]]
 === Vendor formats that ship multiple files (e.g. AB Sciex .wiff + .wiff.scan)
@@ -604,7 +676,7 @@ Some vendor formats persist a single MS run as **two or more files on disk** tha
 
 To represent these multi-file formats while keeping one row per MS run, SDRF-Proteomics treats one file as the **primary/canonical** file and the remaining files as **auxiliary** files described by sidecar columns:
 
-[cols="3,1,4", options="header"]
+[cols="3,2,4", options="header"]
 |===
 |Column |Cardinality |Description
 
@@ -618,12 +690,28 @@ NOTE: When multiple `comment[associated data file]` / `comment[associated file u
 
 **Example - AB Sciex (.wiff + .wiff.scan):**
 
+ifndef::backend-pdf[]
 [%header,cols="1,1,1,2,2,2,2"]
 |===
 |source name |assay name |comment[instrument] |comment[data file] |comment[file uri] |comment[associated data file] |comment[associated file uri]
 
 |sample_1 |sample1_run1 |TripleTOF 6600 |OA_3.wiff |\https://ftp.pride.ebi.ac.uk/pride/data/archive/2026/03/PXD073289/OA_3.wiff |OA_3.wiff.scan |\https://ftp.pride.ebi.ac.uk/pride/data/archive/2026/03/PXD073289/OA_3.wiff.scan
 |===
+endif::[]
+ifdef::backend-pdf[]
+[%header,cols="3,4"]
+|===
+|Column |Value
+
+|`source name` |sample_1
+|`assay name` |sample1_run1
+|`comment[instrument]` |TripleTOF 6600
+|`comment[data file]` |OA_3.wiff
+|`comment[file uri]` |\https://ftp.pride.ebi.ac.uk/pride/data/archive/2026/03/PXD073289/OA_3.wiff
+|`comment[associated data file]` |OA_3.wiff.scan
+|`comment[associated file uri]` |\https://ftp.pride.ebi.ac.uk/pride/data/archive/2026/03/PXD073289/OA_3.wiff.scan
+|===
+endif::[]
 
 TIP: Once repositories standardise on bundling related files into a single `.zip` or `.tar.gz` (as already done for some Bruker timsTOF deposits), `comment[data file]` and `comment[file uri]` can reference the archive directly and `comment[associated data file]` is no longer needed. See the https://github.com/PRIDE-Archive/pride-resources/blob/main/guidelines/pride-submission-formats-guidelines.md[PRIDE submission formats guidelines] for the direction of travel.
 
@@ -1065,7 +1153,7 @@ NOTE: Use `normal` (not "control") in the disease field for healthy samples. "Co
 
 In an experiment comparing tumor vs. normal tissue across different cancer stages:
 
-[%header,cols="1,1,1,1,1,1,1"]
+[%header%autowidth,cols="1,1,1,1,1,1,1"]
 |===
 |source name |... |characteristics[disease] |characteristics[disease staging] |... |factor value[disease] |factor value[disease staging]
 |tumor_sample_1 |... |breast carcinoma |stage II |... |breast carcinoma |stage II
@@ -1279,7 +1367,7 @@ This section provides the column definitions for each SDRF-Proteomics template. 
 
 Base SDRF template with infrastructure columns (identifiers, data files, versioning) inherited by all proteomics templates. This is a construction artifact and cannot be used directly.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -1354,7 +1442,7 @@ Base SDRF template with infrastructure columns (identifiers, data files, version
 
 SDRF template with shared sample metadata columns (organism, tissue, disease). This is an internal construction layer inherited by technology and organism templates - not used directly.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -1465,7 +1553,7 @@ SDRF template with shared sample metadata columns (organism, tissue, disease). T
 
 Base SDRF template for mass spectrometry-based proteomics. This is the minimum valid template for any MS experiment.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -1702,7 +1790,7 @@ Base SDRF template for mass spectrometry-based proteomics. This is the minimum v
 
 SDRF template for affinity-based proteomics experiments (Olink, SomaScan, NULISA). This is the base template for all affinity proteomics experiments.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -1777,7 +1865,7 @@ SDRF template for affinity-based proteomics experiments (Olink, SomaScan, NULISA
 
 Human SDRF template with human-specific sample metadata fields. Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -1828,7 +1916,7 @@ Human SDRF template with human-specific sample metadata fields. Must be combined
 
 SDRF template for non-human vertebrate samples (mammals, birds, fish, reptiles, amphibians). Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -1867,7 +1955,7 @@ SDRF template for non-human vertebrate samples (mammals, birds, fish, reptiles, 
 
 SDRF template for invertebrate samples (Drosophila, C. elegans, insects, etc.). Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -1906,7 +1994,7 @@ SDRF template for invertebrate samples (Drosophila, C. elegans, insects, etc.). 
 
 SDRF template for plant samples (Arabidopsis, crops, etc.). Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -1957,7 +2045,7 @@ SDRF template for plant samples (Arabidopsis, crops, etc.). Must be combined wit
 
 SDRF template for clinical study samples with treatment, demographics, and lifestyle metadata. Applicable to any organism. Combine with organism template (human, vertebrates) and technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -2068,7 +2156,7 @@ SDRF template for clinical study samples with treatment, demographics, and lifes
 
 SDRF template for cancer/oncology study samples with tumor staging, grading, and clinical outcome metadata. Extends clinical-metadata with oncology-specific columns. Combine with organism template (human, vertebrates) and technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -2185,7 +2273,7 @@ SDRF template for cancer/oncology study samples with tumor staging, grading, and
 
 SDRF template for Data-independent acquisition (DIA) experiments. Extends ms-proteomics with DIA-specific columns.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -2224,7 +2312,7 @@ SDRF template for Data-independent acquisition (DIA) experiments. Extends ms-pro
 
 SDRF template for single-cell proteomics (SCP) experiments. Works with any organism - combine with appropriate sample template (human, vertebrates, invertebrates, or plants). Aligned with Nature Methods SCP guidelines (Gatto et al., 2023).
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -2359,7 +2447,7 @@ SDRF template for single-cell proteomics (SCP) experiments. Works with any organ
 
 SDRF template for immunopeptidomics experiments (MHC-bound peptide identification). Works with any organism - combine with appropriate sample template (human for HLA typing, vertebrates for H-2/MHC typing in mouse, etc.).
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -2404,7 +2492,7 @@ SDRF template for immunopeptidomics experiments (MHC-bound peptide identificatio
 
 SDRF template for crosslinking mass spectrometry (XL-MS) experiments. Extends ms-proteomics with crosslinking-specific columns for data analysis.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -2494,7 +2582,7 @@ which generate diagnostic stub ions under specific fragmentation conditions.
 
 SDRF template for top-down and middle-down proteomics experiments, where intact proteins (proteoforms) or large protein fragments are analyzed without full tryptic digestion. Extends ms-proteomics with the approach and resolution columns and top-down guidance for cleavage agent, dissociation method and modifications.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -2569,7 +2657,7 @@ SDRF template for top-down and middle-down proteomics experiments, where intact 
 
 SDRF template for targeted proteomics experiments that spike in labelled standards (recombinant proteins or peptides) for absolute quantification. Extends ms-proteomics with the spiked-in panel, its production technique and lot.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -2620,7 +2708,7 @@ SDRF template for targeted proteomics experiments that spike in labelled standar
 
 SDRF template for cell line samples with Cellosaurus-based annotation. Cell lines can originate from any organism - combine with appropriate organism template (human for HeLa, vertebrates for NIH 3T3, invertebrates for Sf9).
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -2707,7 +2795,7 @@ SDRF template for cell line samples with Cellosaurus-based annotation. Cell line
 
 Base SDRF template for metaproteomics experiments (microbial community proteomics). Extends base directly and defines MIxS-aligned sample metadata. When combined with ms-proteomics, sample-metadata columns (organism, disease, cell type) are excluded. Use a child template (human-gut, soil, water) for environment-specific fields.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -2848,7 +2936,7 @@ Base SDRF template for metaproteomics experiments (microbial community proteomic
 
 SDRF template for human gut metaproteomics. Extends metaproteomics with host-associated columns aligned with the GSC MIxS human-gut extension (0016004). Combine with ms-proteomics for MS acquisition columns.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -3073,7 +3161,7 @@ SDRF template for human gut metaproteomics. Extends metaproteomics with host-ass
 
 SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific columns aligned with the GSC MIxS soil extension (0016012). Combine with ms-proteomics for MS acquisition columns.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -3400,7 +3488,7 @@ SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific
 
 SDRF template for aquatic metaproteomics. Extends metaproteomics with water-specific columns aligned with the GSC MIxS water extension (0016014). Combine with ms-proteomics for MS acquisition columns.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -3895,7 +3983,7 @@ SDRF template for aquatic metaproteomics. Extends metaproteomics with water-spec
 
 Base SDRF template for mass spectrometry-based metabolomics. This is the parent template for LC-MS and GC-MS metabolomics experiments.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -4066,7 +4154,7 @@ Base SDRF template for mass spectrometry-based metabolomics. This is the parent 
 
 SDRF template for LC-MS-based metabolomics experiments. Extends ms-metabolomics with chromatography-specific columns.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
@@ -4123,7 +4211,7 @@ SDRF template for LC-MS-based metabolomics experiments. Extends ms-metabolomics 
 
 SDRF template for GC-MS-based metabolomics experiments. Extends ms-metabolomics with derivatization and GC-specific columns.
 
-[cols="2,1,3,2,2", options="header"]
+[cols="4,3,6,4,4", options="header"]
 |===
 | Column Name | Req. | Description | Validators | Examples
 
