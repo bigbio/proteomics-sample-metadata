@@ -24,17 +24,15 @@ ifdef::backend-pdf[]
 :doc-s1: {docs-base}/sdrf-proteomics-S1-templates-guide-v{spec-version}.pdf
 :doc-s2: {docs-base}/sdrf-proteomics-S2-sample-guidelines-v{spec-version}.pdf
 :doc-s3: {docs-base}/sdrf-proteomics-S3-data-analysis-v{spec-version}.pdf
-:doc-s4: {docs-base}/sdrf-proteomics-S4-versioning-v{spec-version}.pdf
-:doc-s5: {docs-base}/sdrf-proteomics-S5-tool-support-v{spec-version}.pdf
-:doc-s6: {docs-base}/sdrf-proteomics-S6-quickstart-v{spec-version}.pdf
+:doc-s4: {docs-base}/sdrf-proteomics-S4-tool-support-v{spec-version}.pdf
+:doc-s5: {docs-base}/sdrf-proteomics-S5-quickstart-v{spec-version}.pdf
 endif::[]
 ifndef::backend-pdf[]
 :doc-s1: TEMPLATES.adoc
 :doc-s2: SAMPLE-GUIDELINES.adoc
 :doc-s3: DATA-ANALYSIS.adoc
-:doc-s4: VERSIONING.adoc
-:doc-s5: TOOLS.adoc
-:doc-s6: quickstart.adoc
+:doc-s4: TOOLS.adoc
+:doc-s5: quickstart.adoc
 endif::[]
 
 //GitHub specific settings
@@ -316,7 +314,7 @@ SDRF-Proteomics v1.0.0 defined three use cases: capturing the experimental desig
 |Reanalysis
 |Enough sample and acquisition metadata for software to configure a reanalysis (for example OpenMS, MaxQuant, DIA-NN or MSstats inputs)
 |1.0.0
-|link:{doc-s3}[S3], link:{doc-s5}[S5]
+|link:{doc-s3}[S3], link:{doc-s4}[S4]
 
 4+^s|Use cases added in v{spec-version}
 
@@ -398,7 +396,7 @@ SDRF-Proteomics v1.0.0 defined three use cases: capturing the experimental desig
 |Reproducible validation
 |The specification version and templates the file follows, the tool that wrote it and a validation hash, so that it validates the same way later
 |2.0.0
-|<<file-level-metadata>>, link:{doc-s4}[S4]
+|<<file-level-metadata>>, <<versioning>>
 |===
 
 [[changes-from-1-0-0]]
@@ -484,7 +482,7 @@ Version 2.0.0 is a major release: a file valid under v1.0.0 can need changes to 
 
 |Documents
 |One specification document
-|The specification and the YAML templates (normative), and six informative supplementary documents, S1 to S6 (<<documents>>)
+|The specification and the YAML templates (normative), and five informative supplementary documents, S1 to S5 (<<documents>>)
 |===
 
 == Specification structure
@@ -531,15 +529,11 @@ SDRF-Proteomics v{spec-version} consists of the documents below. Only the docume
 |Informative
 |Columns that record data analysis parameters (identification, quantification and statistical testing) for reproducible reanalysis.
 
-|link:{doc-s4}[S4. Versioning and deprecation policy]
-|Informative
-|How the specification, templates and ontology terms are versioned and deprecated.
-
-|link:{doc-s5}[S5. Tool support]
+|link:{doc-s4}[S4. Tool support]
 |Informative
 |Tools that read, write and validate SDRF-Proteomics files.
 
-|link:{doc-s6}[S6. Quick start tutorial]
+|link:{doc-s5}[S5. Quick start tutorial]
 |Informative
 |A step-by-step introduction to writing a first SDRF-Proteomics file.
 |===
@@ -607,17 +601,39 @@ The file is organized into three column sections:
 * This example shows **mass spectrometry** proteomics - see https://github.com/bigbio/sdrf-templates/tree/main/ms-proteomics[MS-Proteomics template] for full requirements.
 * For **affinity proteomics** (Olink, SomaScan), see https://github.com/bigbio/sdrf-templates/tree/main/affinity-proteomics[Affinity-Proteomics template].
 * Unknown values use <<reserved-words,reserved words>>: `not available`, `not applicable`, or `pooled`.
-* For a step-by-step tutorial, see the link:{doc-s6}[Quick Start Guide].
+* For a step-by-step tutorial, see the link:{doc-s5}[Quick Start Guide].
 ====
 
 [[versioning]]
 === Versioning
 
-The SDRF-Proteomics specification uses https://semver.org/[Semantic Versioning] (MAJOR.MINOR.PATCH). Version numbers are prefixed with "v" (e.g., v2.0.0). Changes are proposed via GitHub pull requests to the dev branch.
+The specification, each template and the validator are versioned separately, each with https://semver.org/[Semantic Versioning] (MAJOR.MINOR.PATCH). The specification version is written with a `v` prefix (`v2.0.0`); a template version is written after the template name (`human v1.1.0`).
 
-Version 2.0.0 is a major release because the template system changed: layered templates with inheritance, version-pinned `extends`, and file-level declaration of the specification version and templates. Files written for 1.x should follow <<migrating-from-1x>>.
+[cols="1,4", options="header"]
+|===
+|Level |Meaning
 
-For the complete versioning strategy — including template versioning, ontology updates, the deprecation policy, transition timelines, and migration tooling — see link:{doc-s4}[Versioning and Deprecation Policy].
+|MAJOR
+|A change that can make a valid file invalid: a column becomes required, is removed or is renamed, a reserved word or a value format changes.
+
+|MINOR
+|A backward-compatible change: a new template, a new optional or recommended column, a relaxed requirement. Files valid under the previous version remain valid.
+
+|PATCH
+|A correction that does not change validation: descriptions, examples, accessions of mistyped terms.
+|===
+
+*Templates and the specification.* The MAJOR version of the core templates (`base`, `sample-metadata`, `ms-proteomics`) equals the MAJOR version of the specification. Every other template has its own version and names the core versions it builds on in `extends`, bounded below the next MAJOR version (for example `sample-metadata@>=2.0.0,<3.0.0`). A template is part of the specification only when it is published in the https://github.com/bigbio/sdrf-templates[sdrf-templates] repository; a template under review carries the `-dev` suffix (`1.0.0-dev`).
+
+*Declaring versions.* A file SHOULD declare the specification version in `comment[sdrf version]` and each template it follows in a `comment[sdrf template]` column (<<file-level-metadata>>). A validator MUST report a warning when these declarations are absent, and then applies the latest versions it ships. How a validator of this release treats files that declare an earlier version is stated in <<migrating-from-1x>>.
+
+*Released versions do not change.* From version 2.0.0, a released template version MUST NOT be modified: a change is published as a new version, and earlier versions stay in the template repository, so the rules a file declares can always be retrieved. Validators that load the declared template version, instead of the latest one, are planned; sdrf-pipelines 2.0.0 applies the latest versions it ships.
+
+*Breaking changes.* A MAJOR change is proposed as an issue in the https://github.com/bigbio/proteomics-sample-metadata/issues[specification repository], stays open for comments for at least 60 days, and is announced in a MINOR release at least 12 months before the MAJOR release that applies it. During that period validators SHOULD report the affected columns or values with a warning. Every release records its changes, and the steps to migrate files, in the https://github.com/bigbio/proteomics-sample-metadata/blob/master/CHANGELOG.md[CHANGELOG].
+
+*Ontologies.* Ontology releases are not versions of this specification: files record term labels and accessions, not ontology versions, and validators check terms against the current ontologies. For a reproducible result, a validator can check terms against the ontology snapshot bundled with its release (`--use_ols_cache_only` in sdrf-pipelines). A validator SHOULD report a term that its ontology has made obsolete as a warning and name the replacement term when the ontology gives one.
+
+Version 2.0.0 is a major release because the template system changed: layered templates with inheritance, version-bounded `extends`, and file-level declaration of the specification version and templates. Files written for 1.x should follow <<migrating-from-1x>>.
 
 [[migrating-from-1x]]
 === Migrating from 1.x to 2.0.0
