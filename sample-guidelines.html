@@ -21,7 +21,7 @@
 <li><a href="#_best_practices">3. Best Practices</a></li>
 <li><a href="#_general_formatting_conventions">4. General Formatting Conventions</a>
 <ul class="sectlevel2">
-<li><a href="#_capitalization_rules">4.1. Capitalization Rules</a></li>
+<li><a href="#capitalization">4.1. Capitalization Rules</a></li>
 </ul>
 </li>
 <li><a href="#_organism">5. Organism</a></li>
@@ -43,7 +43,7 @@
 <li><a href="#cell-type-annotation">12. Cell Type</a></li>
 <li><a href="#_material_type">13. Material Type</a>
 <ul class="sectlevel2">
-<li><a href="#_additional_sample_related_columns">13.1. Additional Sample-Related Columns</a></li>
+<li><a href="#additional-sample-columns">13.1. Additional Sample-Related Columns</a></li>
 </ul>
 </li>
 <li><a href="#_ptm_enrichment">14. PTM Enrichment</a></li>
@@ -92,7 +92,7 @@
 <h2 id="_columns_beyond_the_yaml_templates"><a class="anchor" href="#_columns_beyond_the_yaml_templates"></a><a class="link" href="#_columns_beyond_the_yaml_templates">2. Columns Beyond the YAML Templates</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The YAML templates define the most common columns with validators and requirement levels. However, not every recognised SDRF column needs a YAML definition. The file <code>TERMS.tsv</code> serves as a broader registry of column names, ontology mappings, and allowed values. Submitters may add any term listed in <code>TERMS.tsv</code> (e.g., <code>characteristics[xenograft]</code>, <code>characteristics[mass]</code>) to their SDRF file even if no YAML template includes it. Such columns will not be subject to template-level validation but remain part of the specification.</p>
+<p>The YAML templates define the most common columns with validators and requirement levels. However, not every recognised SDRF column needs a YAML definition. The file <code>TERMS.tsv</code> (<a href="https://sdrf.quantms.org/sdrf-terms.html">SDRF Terms Reference</a>) is an informative registry of column names, ontology mappings, and allowed values; it is not one of the normative documents of the specification. Submitters may add any term listed in <code>TERMS.tsv</code> (e.g., <code>characteristics[xenograft]</code>, <code>characteristics[mass]</code>) to their SDRF file even if no YAML template includes it, following the rules for extending templates in the specification (§12.5). Such columns are not subject to template-level validation.</p>
 </div>
 </div>
 </div>
@@ -102,7 +102,7 @@
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p><strong>Use lowercase</strong> for all controlled vocabulary values (except proper nouns in disease names).</p>
+<p><strong>Write ontology values as the ontology labels them</strong> (see <a href="#capitalization">Section 4.1</a>); reserved words are always lowercase.</p>
 </li>
 <li>
 <p><strong>Use ontology terms</strong> mapped to MONDO (diseases), CL/BTO/CLO (cell types), UBERON (anatomy), PATO (phenotypes).</p>
@@ -124,33 +124,20 @@
 <h2 id="_general_formatting_conventions"><a class="anchor" href="#_general_formatting_conventions"></a><a class="link" href="#_general_formatting_conventions">4. General Formatting Conventions</a></h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="_capitalization_rules"><a class="anchor" href="#_capitalization_rules"></a><a class="link" href="#_capitalization_rules">4.1. Capitalization Rules</a></h3>
+<h3 id="capitalization"><a class="anchor" href="#capitalization"></a><a class="link" href="#capitalization">4.1. Capitalization Rules</a></h3>
 <div class="paragraph">
-<p>Most controlled vocabulary values are recommended to be <strong>lowercase</strong>:</p>
+<p>The specification sets the rule (§7.3, Format rules): cell values are compared case-insensitively, reserved words are written in lowercase, and ontology labels are written as the ontology writes them. In practice:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>Organism names: <code>homo sapiens</code>, <code>mus musculus</code></p>
+<p>Most labels are lowercase in their ontology: <code>homo sapiens</code>, <code>mus musculus</code>, <code>blood</code>, <code>liver</code>, <code>male</code>, <code>female</code>. Organism names are conventionally written in lowercase as well.</p>
 </li>
 <li>
-<p>Organism parts: <code>blood</code>, <code>liver</code>, <code>brain</code></p>
+<p>Labels with capitals keep them: ancestry categories (<code>African</code>, <code>European</code>, <code>South Asian</code>), cell line names (<code>HeLa</code>, <code>HEK293</code>, <code>K562</code>), acquisition methods (<code>Data-dependent acquisition</code>).</p>
 </li>
 <li>
-<p>Sex values: <code>male</code>, <code>female</code></p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p><strong>Exceptions</strong> (retain proper noun capitalization):</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Ancestry categories (geographic populations): <code>African</code>, <code>European</code>, <code>South Asian</code></p>
-</li>
-<li>
-<p>Cell line names: <code>HeLa</code>, <code>HEK293</code>, <code>K562</code></p>
+<p>Reserved words are always lowercase: <code>not available</code>, <code>not applicable</code>, <code>anonymized</code>, <code>pooled</code>.</p>
 </li>
 </ul>
 </div>
@@ -161,7 +148,7 @@
 <div class="title">Note</div>
 </td>
 <td class="content">
-Validators should normalize common capitalization variations (e.g., accept both <code>Homo sapiens</code> and <code>homo sapiens</code>), but submitters should use lowercase for consistency.
+Because values are compared case-insensitively, validators accept both <code>Homo sapiens</code> and <code>homo sapiens</code>. Keep one form throughout a dataset.
 </td>
 </tr>
 </table>
@@ -179,7 +166,7 @@ Validators should normalize common capitalization variations (e.g., accept both 
 <p><strong>Ontology:</strong> <a href="https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon">NCBI Taxonomy (NCBITaxon)</a></p>
 </div>
 <div class="paragraph">
-<p>Use the scientific name in lowercase. The validator will map to the correct ontology term.</p>
+<p>Use the scientific name, conventionally in lowercase. The validator maps it to the ontology term.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -219,7 +206,7 @@ Validators should normalize common capitalization variations (e.g., accept both 
 <p><strong>Ontology:</strong> <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon">UBERON</a> or <a href="https://www.ebi.ac.uk/ols4/ontologies/bto">BTO</a>.</p>
 </div>
 <div class="paragraph">
-<p>Use lowercase for all values. For cell line samples, use <code>not applicable</code> or specify the tissue of origin (e.g., <code>cervix</code> for HeLa).</p>
+<p>Use the UBERON or BTO label. For cell line samples, use <code>not applicable</code> or specify the tissue of origin (e.g., <code>uterine cervix</code> for HeLa; <code>cervix</code> is a synonym, and validators compare labels).</p>
 </div>
 <div class="paragraph">
 <p><code>characteristics[organism part]</code> should be the main normalized anatomical term in the metadata.
@@ -384,7 +371,7 @@ grouping and <code>characteristics[sampling site]</code> for finer source contex
 <p><strong>Comparison operators</strong> (e.g., <code>&gt;18Y</code>) when only bounds are known</p>
 </li>
 <li>
-<p><strong><a href="#developmental-stage">Developmental stage</a></strong> (e.g., <code>adult</code>, <code>juvenile</code>, <code>embryonic</code>) when age is unknown but developmental stage can be inferred from other metadata</p>
+<p><strong><a href="#developmental-stage">Developmental stage</a></strong> (e.g., <code>adult</code>, <code>embryo stage</code>) when age is unknown but developmental stage can be inferred from other metadata</p>
 </li>
 </ol>
 </div>
@@ -447,7 +434,7 @@ grouping and <code>characteristics[sampling site]</code> for finer source contex
 <div class="title">Note</div>
 </td>
 <td class="content">
-For cell lines, use the sex of the original donor if known (e.g., <code>female</code> for HeLa cells), otherwise use <code>not available</code>. Use <code>anonymized</code> when the information exists but has been redacted for privacy reasons (e.g., clinical studies with de-identified data).
+Besides these values, the reserved words <code>not available</code>, <code>not applicable</code>, <code>anonymized</code> and <code>pooled</code> are accepted where the template allows them; the human template allows all four (see the template definitions in the specification). For cell lines, use the sex of the original donor if known (e.g., <code>female</code> for HeLa cells), otherwise use <code>not available</code>. Use <code>anonymized</code> when the information exists but has been redacted for privacy reasons (e.g., clinical studies with de-identified data).
 </td>
 </tr>
 </table>
@@ -480,8 +467,8 @@ For cell lines, use the sex of the original donor if known (e.g., <code>female</
 <td class="tableblock halign-left valign-top"><p class="tableblock">Sexually mature organism</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">embryonic</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Pre-birth/pre-hatching</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">embryo stage</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pre-birth/pre-hatching (EFO:0007725)</p></td>
 </tr>
 </tbody>
 </table>
@@ -873,7 +860,7 @@ For animal disease models, use the human disease name to facilitate cross-specie
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">HeLa cells</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">cell line</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">cervix</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">uterine cervix</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">HeLa</p></td>
 </tr>
 <tr>
@@ -921,7 +908,7 @@ For cell line samples, use <code>cell line</code> as the material type. The spec
 </table>
 </div>
 <div class="sect2">
-<h3 id="_additional_sample_related_columns"><a class="anchor" href="#_additional_sample_related_columns"></a><a class="link" href="#_additional_sample_related_columns">13.1. Additional Sample-Related Columns</a></h3>
+<h3 id="additional-sample-columns"><a class="anchor" href="#additional-sample-columns"></a><a class="link" href="#additional-sample-columns">13.1. Additional Sample-Related Columns</a></h3>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
 <col style="width: 18.1818%;">
@@ -945,14 +932,14 @@ For cell line samples, use <code>cell line</code> as the material type. The spec
 <td class="tableblock halign-left valign-top"><p class="tableblock">Treatment applied to the sample</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">dexamethasone, vehicle control, untreated</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Drug treatment studies</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../sdrf-explorer.html?view=PXD017291">PXD017291</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://sdrf.quantms.org/sdrf-explorer.html?view=PXD017291">PXD017291</a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>characteristics[sampling time]</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Time of sample collection</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0 hour, 24 hour, 7 day</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Time-course experiments</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../sdrf-explorer.html?view=PXD007555">PXD007555</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://sdrf.quantms.org/sdrf-explorer.html?view=PXD007555">PXD007555</a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>characteristics[dose]</code></p></td>
@@ -966,7 +953,7 @@ For cell line samples, use <code>cell line</code> as the material type. The spec
 <td class="tableblock halign-left valign-top"><p class="tableblock">Body mass index (EFO:0004340). Defined in <a href="https://github.com/bigbio/sdrf-templates/tree/main/clinical-metadata">clinical-metadata</a> template.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">24.5, 31.2, 18.7</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Metabolic or obesity-related studies</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../sdrf-explorer.html?view=PXD005780">PXD005780</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://sdrf.quantms.org/sdrf-explorer.html?view=PXD005780">PXD005780</a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>characteristics[smoking status]</code></p></td>
@@ -978,7 +965,7 @@ For cell line samples, use <code>cell line</code> as the material type. The spec
 </tbody>
 </table>
 <div class="paragraph">
-<p>For additional columns, see the <a href="TERMS.tsv">SDRF Terms Reference</a> and the <a href="https://github.com/bigbio/sdrf-templates/tree/main/human">Human Template</a>.</p>
+<p>For additional columns, see the <a href="https://sdrf.quantms.org/sdrf-terms.html">SDRF Terms Reference</a> and the <a href="https://github.com/bigbio/sdrf-templates/tree/main/human">Human Template</a>.</p>
 </div>
 </div>
 </div>
@@ -1195,7 +1182,7 @@ For cell line samples, use <code>cell line</code> as the material type. The spec
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-11 22:07:09 UTC
+Last updated 2026-12-12 13:17:24 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
