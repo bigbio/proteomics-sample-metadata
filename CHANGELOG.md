@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The template tables print `50:1` and `100:1` instead of `3001` and `6001` (the generator read the YAML with YAML 1.1 rules), show the requirement and description a column inherits when a template overrides it, and list the reserved words each column accepts.
 - The supplementary documents use the commands of sdrf-pipelines 2.0.0, have no relative links that break in the PDF, and their examples declare the specification version and templates.
 - PDF footers number pages from the cover and print the page number once on even pages.
+- The specification has two new sections before the document structure: the use cases it supports, both those carried over from 1.0.0 and those added in 2.0.0, and the major changes from 1.0.0. The migration notes list the renamed columns and the new pooled-sample format.
+- The keys of `comment[modification parameters]` (`NT`, `AC`, `CF`, `MT`, `PP`, `TA`, `MM`, `TS`) are listed again in the specification, as in 1.0.0.
+- Template review fixes: S1 states that the strictest requirement wins when templates are combined (as sdrf-pipelines does) and that combinations are not checked; its study-type table, S5 and S6 always include the technology template; the `not applicable` example uses a column that accepts it; the required-columns table no longer calls the recommended technical replicate a MUST; S3 no longer calls `param2sdrf.yml` authoritative.
 
 ## [2.0.0] - 2026-12-08
 

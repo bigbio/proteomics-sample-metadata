@@ -625,7 +625,7 @@ For the complete versioning strategy — including template versioning, ontology
 Version 2.0.0 replaces the unreleased 1.1.0 draft. Files written for 1.x remain readable; to bring them to 2.0.0:
 
 - Declare `v2.0.0` in `comment[sdrf version]`. Files declaring `v1.1.0` or `v1.2.0` (pre-releases of 2.0.0) and `v1.0.x` files are validated against the 2.0.0 templates, and validators MUST report a warning that names the declared version and asks for the new one. The declared version is never checked silently as 2.0.0, and it does not select older rules: a validator of this release applies the rules of this release.
-- The core templates `base`, `sample-metadata` and `ms-proteomics` are now version 2.0.0; declare `ms-proteomics v2.0.0` in `comment[sdrf template]`. All other templates keep their own version numbers (for example `human v1.1.0`) and now build on the 2.0.0 core templates, so a file that declares `human v1.1.0` is checked against the 2.0.0 core columns. The earlier core versions (`base` 1.1.0, `sample-metadata` 1.0.0, `ms-proteomics` 1.1.0) stay in the template repository, with their columns as before, for files that declare them. The metabolomics templates are released as 1.0.0.
+- The core templates `base`, `sample-metadata` and `ms-proteomics` are now version 2.0.0; declare `ms-proteomics v2.0.0` in `comment[sdrf template]`. All other templates keep their own version numbers (for example `human v1.1.0`) and now build on the 2.0.0 core templates, so a file that declares `human v1.1.0` is checked against the 2.0.0 core columns. The earlier core versions (`base` 1.1.0, `sample-metadata` 1.0.0, `ms-proteomics` 1.1.0) stay in the template repository unchanged; as stated above, a validator of this release applies the 2.0.0 rules to files that declare them. The metabolomics templates are released as 1.0.0.
 - `characteristics[biological replicate]` and `comment[technical replicate]` are no longer required (see <<sample-technical-biological-replicates>>). Keep them when the values are real; remove them when they only contain placeholder `1` or `not available` values that do not describe the design. A replicate column that is present needs a value in every row.
 - Templates are layered: a file combines one technology template with sample and experiment templates. See <<templates>> and link:{doc-s1}[Templates].
 - Add `comment[proteomics data acquisition method]` to mass spectrometry proteomics files (<<data-acquisition-method>>).
@@ -662,8 +662,8 @@ There are general scenarios where cell values cannot be provided with actual dat
 
 |not applicable
 |Value or concept does not apply to this sample
-|characteristics[age] = not applicable
-|Synthetic peptide library has no age
+|characteristics[cell type] = not applicable
+|Synthetic peptide library has no cell type
 
 |anonymized
 |Value exists but is redacted for privacy protection
@@ -805,11 +805,28 @@ The value for each property, (e.g. characteristics, comment, factor value) corre
 
 - **Ontology url (Computer readable)**: Users can provide the corresponding URI (Uniform Resource Identifier) of the ontology/CV term as a value. This is recommended for enriched files where the user does not want to use intermediate tools to map from free text to ontology/CV terms.
 
-- **Key=value representation (Human and Computer readable)**: The current representation aims to provide a mechanism to represent the complete information of the ontology/CV term including Accession, Name and other additional properties. In the key=value pair representation, the Value of the property is represented as an Object with multiple properties, where the key is one of the properties of the object and the value is the corresponding value for the particular key. The key order MUST be `NT` (name) first, followed by `AC` (accession), then any additional keys. The `NT` value SHOULD be the term's label as written in OLS; validators compare labels, so a synonym (for example `Glu-C` for `glutamyl endopeptidase`) can be reported as not found. The `AC` value is the accession with the prefix written as in OLS, in capitals (`UNIMOD:27`, `MS:1001251`, `PRIDE:0000627`); the prefix is compared case-insensitively. An example of key value pairs is post-translational modification (see link:{doc-s1}[Protein Modifications]):
+- **Key=value representation (Human and Computer readable)**: The current representation aims to provide a mechanism to represent the complete information of the ontology/CV term including Accession, Name and other additional properties. In the key=value pair representation, the Value of the property is represented as an Object with multiple properties, where the key is one of the properties of the object and the value is the corresponding value for the particular key. The key order MUST be `NT` (name) first, followed by `AC` (accession), then any additional keys. The `NT` value SHOULD be the term's label as written in OLS; validators compare labels, so a synonym (for example `Glu-C` for `glutamyl endopeptidase`) can be reported as not found. The `AC` value is the accession with the prefix written as in OLS, in capitals (`UNIMOD:27`, `MS:1001251`, `PRIDE:0000627`); the prefix is compared case-insensitively. An example of key value pairs is post-translational modification (keys in <<modification-keys>>):
 
   NT=Glu->pyro-Glu;AC=UNIMOD:27;MT=fixed;PP=Anywhere;TA=E
 
 NOTE: Beyond these three representations, SDRF columns may accept additional structured value types such as numbers with units (`10 ppm`), accession identifiers (`SAMN12345678`), ISO 8601 dates, semantic versions, and more. Each column's YAML template definition declares exactly which value types and formats are accepted. For the complete reference of all value types, parsing rules, and their formal patterns, see link:{doc-s1}#value-types-reference[Value Types Reference in the Templates Guide].
+
+[[modification-keys]]
+The keys of `comment[modification parameters]` are the same as in version 1.0.0:
+
+[cols="2,1,2,5", options="header"]
+|===
+|Property |Key |Example |Description
+
+|Name of the modification |NT |`NT=Acetyl` |REQUIRED. The label of the Unimod or PSI-MOD term; for a modification in neither, a name chosen by the user.
+|Modification accession |AC |`AC=UNIMOD:1` |The accession in Unimod or PSI-MOD.
+|Chemical formula |CF |`CF=H(2)C(2)O` |The atoms added or removed, written as in Unimod.
+|Modification type |MT |`MT=fixed` |One of `fixed`, `variable`, `custom` or `annotated`. `annotated` searches every occurrence of the modification recorded in an annotated protein database such as UniProt XML or PEFF.
+|Position in the polypeptide |PP |`PP=Any N-term` |One of `Anywhere` (the default), `Protein N-term`, `Protein C-term`, `Any N-term` or `Any C-term`.
+|Target amino acid |TA |`TA=S,T,Y` |REQUIRED. The target residue; several residues of one modification are separated by commas.
+|Monoisotopic mass |MM |`MM=42.010565` |The exact monoisotopic mass shift, with at least five decimals. It SHOULD be used only when the chemical formula is not known.
+|Target site |TS |`TS=N[^P][ST]` |A regular expression for complex site rules.
+|===
 
 [[validation]]
 == Validating SDRF Files
@@ -942,7 +959,7 @@ Examples: `NT=beam-type collision-induced dissociation;AC=MS:1000422`, `NT=Orbit
 
 This format enables automated validation and software extraction from raw files. Sample metadata (characteristics) can use simple term names since they are typically human-annotated.
 
-The following properties MUST be provided for each data file in **mass spectrometry-based proteomics** experiments. For **affinity-based proteomics** (Olink, SomaScan), see the https://github.com/bigbio/sdrf-templates/tree/main/affinity-proteomics[Affinity-Proteomics template] for different required columns.
+The following properties are recorded for each data file in **mass spectrometry-based proteomics** experiments, at the requirement level given in the table. For **affinity-based proteomics** (Olink, SomaScan), see the https://github.com/bigbio/sdrf-templates/tree/main/affinity-proteomics[Affinity-Proteomics template] for different required columns.
 
 [cols="3,2,4,2", options="header"]
 |===
@@ -1204,7 +1221,7 @@ Templates from different layers can be freely combined. Common valid combination
 
 === Specifying Templates in SDRF Files
 
-Declare templates using `comment[sdrf template]` columns, one column per template. A file declares its technology template and each sample and experiment template it follows; templates that a declared template extends are implied and are not listed. Together with `comment[sdrf version]`, these columns state which rules the file claims to follow. Two formats are supported:
+Declare templates using `comment[sdrf template]` columns, one column per template. A file declares its technology template and each sample and experiment template it follows; the technology template is listed even when an experiment template (for example `crosslinking`) extends it, while `base` and `sample-metadata` are implied and are not listed. Together with `comment[sdrf version]`, these columns state which rules the file claims to follow. Two formats are supported:
 
 - Simple format (preferred): `template_name vX.Y.Z`
 - Key=value format: `NT=template_name;VV=vX.Y.Z`

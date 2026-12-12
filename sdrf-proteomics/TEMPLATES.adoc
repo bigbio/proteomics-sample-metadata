@@ -90,6 +90,7 @@ base (construction artifact - not user-facing)
 ----
 
 [[version-pinning-in-extends]]
+[[version-pinning]]
 === Version Pinning in `extends`
 
 The `extends` field supports an optional version constraint using the `@` separator. This controls which version of the parent template a child inherits from, preventing unintended breaking changes when parent templates are updated.
@@ -178,7 +179,7 @@ An SDRF file is built by **combining** templates:
 4. **ZERO or more clinical templates**: `clinical-metadata`, `oncology-metadata`
 5. **ZERO or one cell-lines template**: when samples are cultured cell lines
 
-When templates are combined, columns from all selected templates are merged. If the same column appears in multiple templates, the most specific definition wins (experiment > technology > sample-metadata). Templates may declare `excludes` to remove columns from other templates in the combination (see <<Column Exclusion>>).
+When templates are combined, columns from all selected templates are merged. If the same column appears in multiple templates, the strictest requirement level wins (see <<Multi-Template Combination>>). Templates may declare `excludes` to remove columns from other templates in the combination (see <<Column Exclusion>>).
 
 === Mutual Exclusivity
 
@@ -201,11 +202,11 @@ When templates are combined, columns from all selected templates are merged. If 
 | Mouse DDA proteomics | `vertebrates` + `ms-proteomics`
 | Plant stress proteomics | `plants` + `ms-proteomics`
 | Human cell line drug screen | `cell-lines` + `human` + `ms-proteomics` + `clinical-metadata`
-| Human XL-MS structural study | `crosslinking` + `human`
-| In-vitro XL-MS (purified proteins) | `crosslinking`
-| Human top-down / middle-down proteomics | `top-down` + `human`
-| Human plasma targeted proteomics with spiked-in standards | `targeted-proteomics` + `human`
-| Human immunopeptidomics / HLA ligandomics | `immunopeptidomics` + `human`
+| Human XL-MS structural study | `crosslinking` + `ms-proteomics` + `human`
+| In-vitro XL-MS (purified proteins) | `crosslinking` + `ms-proteomics`
+| Human top-down / middle-down proteomics | `top-down` + `ms-proteomics` + `human`
+| Human plasma targeted proteomics with spiked-in standards | `targeted-proteomics` + `ms-proteomics` + `human`
+| Human immunopeptidomics / HLA ligandomics | `immunopeptidomics` + `ms-proteomics` + `human`
 | Mouse immunopeptidomics / H-2 ligandomics | `immunopeptidomics` + `vertebrates`
 | Human DIA proteomics | `dia-acquisition` + `human`
 | Mouse DIA proteomics | `dia-acquisition` + `vertebrates`
@@ -508,7 +509,7 @@ columns:
 | `extends`
 | No
 | string
-| Parent template name with optional version constraint. Supports: `name` (latest version), `name@2.0.0` (exact version), `name@>=2.0.0` (lower bound), or `name@>=2.0.0,<3.0.0` (range). See <<Version Pinning in extends>>.
+| Parent template name with optional version constraint. Supports: `name` (latest version), `name@2.0.0` (exact version), `name@>=2.0.0` (lower bound), or `name@>=2.0.0,<3.0.0` (range). See <<version-pinning,Version Pinning in `extends`>>.
 
 | `usable_alone`
 | No
@@ -1084,7 +1085,7 @@ When multiple templates are combined:
 1. All columns from all templates are included
 2. If the same column appears in multiple templates, the **strictest requirement** wins
 3. Validators are merged (all validators apply)
-4. Mutual exclusivity is checked first
+4. The combination itself should follow the Template Combination Rules of the specification (§12.2); sdrf-pipelines 2.0.0 does not check whether the templates may be combined
 
 **Example valid combination:**
 [source]
@@ -1308,7 +1309,7 @@ Once reviewed and merged, the template appears in the `templates.yaml` manifest 
 | Use `X.Y.Z-dev` for new templates. Remove `-dev` after community review.
 
 | `extends`
-| Must be an existing template name with a version constraint (e.g., `ms-proteomics@>=2.0.0,<3.0.0`). Give a minimum version and bound it below the next major version. See <<Version Pinning in extends>>.
+| Must be an existing template name with a version constraint (e.g., `ms-proteomics@>=2.0.0,<3.0.0`). Give a minimum version and bound it below the next major version. See <<version-pinning,Version Pinning in `extends`>>.
 
 | `layer`
 | One of: `technology`, `sample`, `experiment`.
