@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The keys of `comment[modification parameters]` (`NT`, `AC`, `CF`, `MT`, `PP`, `TA`, `MM`, `TS`) are listed again in the specification, as in 1.0.0.
 - Template review fixes: S1 states that the strictest requirement wins when templates are combined (as sdrf-pipelines does) and that combinations are not checked; its study-type table, S4 and S5 always include the technology template; the `not applicable` example uses a column that accepts it; the required-columns table no longer calls the recommended technical replicate a MUST; S3 no longer calls `param2sdrf.yml` authoritative.
 - Statements aligned with sdrf-pipelines 2.0.0 and the templates: installation uses the `[ontology]` extra, which the ontology checks need; the ontology cache is downloaded with `parse_sdrf download-cache`; the `NT`-then-`AC` key order is a SHOULD (the validator warns, and template examples use another order); `TA` is not required for a terminal modification on any residue; the lists of templates that require disease and of disease ontologies are complete; the assay-name rule matches the uniqueness checks; obsolete-term reporting is described as planned; references to sections use links instead of section numbers.
+- Website: the data analysis guide (S3) is published as `data-analysis.html` and listed on the home page and in search; the search index reads the column terms from `TERMS.tsv`; the quick start installs the `[ontology]` extra; a missing favicon link and steps for the removed `metadata-guidelines` folder are dropped.
+- The index of the v2.0.0 PDFs lists the current supplements, and a release replaces the PDFs of its version instead of only adding files.
 
 ## [2.0.0] - 2026-12-08
 

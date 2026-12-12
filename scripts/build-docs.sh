@@ -91,7 +91,6 @@ mkdir -p "$OUTPUT_DIR/css"
 mkdir -p "$OUTPUT_DIR/js"
 mkdir -p "$OUTPUT_DIR/images"
 mkdir -p "$OUTPUT_DIR/templates"
-mkdir -p "$OUTPUT_DIR/metadata-guidelines"
 
 # Common Asciidoctor options
 ASCIIDOCTOR_OPTS="-a stylesheet=css/style.css -a linkcss -a toc=left -a toclevels=3 -a sectanchors -a sectlinks -a source-highlighter=highlight.js --backend=html5"
@@ -130,22 +129,13 @@ if [ -f "sdrf-proteomics/TEMPLATES.adoc" ]; then
         sdrf-proteomics/TEMPLATES.adoc
 fi
 
-# Build data analysis metadata guide
-if [ -f "sdrf-proteomics/metadata-guidelines/data-analysis-metadata.adoc" ]; then
-    echo "Building data analysis metadata guide..."
-    asciidoctor \
-        -D "$OUTPUT_DIR/metadata-guidelines" \
-        -a stylesheet=../css/style.css \
-        -a linkcss \
-        -a toc=left \
-        -a toclevels=3 \
-        -a sectanchors \
-        -a sectlinks \
-        -a source-highlighter=highlight.js \
-        --backend=html5 \
-        -o data-analysis-metadata.html \
-        sdrf-proteomics/metadata-guidelines/data-analysis-metadata.adoc
-fi
+# Build data analysis guide (supplement S3)
+echo "Building data analysis guide..."
+asciidoctor \
+    -D "$OUTPUT_DIR" \
+    $ASCIIDOCTOR_OPTS \
+    -o data-analysis.html \
+    sdrf-proteomics/DATA-ANALYSIS.adoc
 
 # Build template pages from YAML definitions
 echo "Building template pages from YAML..."
@@ -176,8 +166,7 @@ cp site/sdrf-explorer.html "$OUTPUT_DIR/"
 cp site/sdrf-editor.html "$OUTPUT_DIR/"
 cp site/sdrf-builder.html "$OUTPUT_DIR/"
 
-# Copy SDRF terms TSV (if present) — also create TERMS.tsv alias for AsciiDoc links
-cp sdrf-proteomics/metadata-guidelines/sdrf-terms.tsv "$OUTPUT_DIR/" 2>/dev/null || true
+# Copy the SDRF terms TSV, which the documents link to
 cp sdrf-proteomics/TERMS.tsv "$OUTPUT_DIR/TERMS.tsv" 2>/dev/null || true
 
 # Publish the PDFs of the specification: GitHub serves repository files as downloads, so links

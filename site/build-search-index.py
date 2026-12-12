@@ -4,6 +4,7 @@ Build search index for SDRF-Proteomics documentation site.
 Extracts content from AsciiDoc files and creates a JSON index for Lunr.js
 """
 
+import csv
 import json
 import os
 import re
@@ -110,48 +111,24 @@ def extract_keywords(content):
 
 
 def parse_sdrf_terms_tsv(filepath):
-    """Parse sdrf-terms.tsv and return searchable entries."""
+    """Parse TERMS.tsv and return searchable entries."""
     entries = []
-
     with open(filepath, 'r', encoding='utf-8') as f:
-        lines = f.readlines()
-
-    # Skip header
-    header = lines[0].strip().split('\t') if lines else []
-
-    for line in lines[1:]:
-        parts = line.strip().split('\t')
-        if len(parts) >= 3:
-            column_name = parts[0] if len(parts) > 0 else ''
-            template = parts[1] if len(parts) > 1 else ''
-            required = parts[2] if len(parts) > 2 else ''
-            ontology = parts[3] if len(parts) > 3 else ''
-            description = parts[4] if len(parts) > 4 else ''
-
-            # Create searchable content
-            content = f"{column_name} {template} {ontology} {description}"
-
-            # Build keywords from column name and ontology
-            keywords = [column_name]
-            if ontology:
-                keywords.append(ontology)
-            # Extract ontology terms from the ontology field
-            ontology_terms = re.findall(r'\b([A-Z]{2,}:\d{4,})\b', ontology)
-            keywords.extend(ontology_terms)
-            # Extract ontology prefixes
-            ontology_prefixes = re.findall(r'\b([A-Z]{2,})\b', ontology)
-            keywords.extend(ontology_prefixes)
-
+        for row in csv.DictReader(f, delimiter='\t'):
+            term = row.get('term', '')
+            if not term:
+                continue
+            accession = row.get('ontology_term_accession', '')
+            content = f"{term} {row.get('type', '')} {accession} {row.get('usage', '')} {row.get('description', '')}"
+            keywords = [term, accession, accession.split(':')[0]]
             entries.append({
-                'title': f"Column: {column_name}",
+                'title': f"Column: {term}",
                 'content': content,
-                'url': f"./sdrf-terms.html#{slugify(column_name)}",
+                'url': './sdrf-terms.html',
                 'section': 'SDRF Terms Reference',
-                'keywords': ' '.join(keywords)
+                'keywords': ' '.join(k for k in keywords if k)
             })
-
     return entries
-
 
 def _index_yaml_templates(docs_dir):
     """Index YAML template definitions for search.
@@ -247,17 +224,12 @@ def build_index(docs_dir, output_file):
             'url': './sample-guidelines.html',
             'section': 'Sample Metadata Guidelines'
         },
+        {
+            'file': 'sdrf-proteomics/DATA-ANALYSIS.adoc',
+            'url': './data-analysis.html',
+            'section': 'Data Analysis Metadata Guidelines'
+        },
     ]
-
-    # Add metadata-guidelines .adoc files if they exist
-    mg_dir = Path(docs_dir) / 'sdrf-proteomics' / 'metadata-guidelines'
-    if mg_dir.exists():
-        for adoc_file in sorted(mg_dir.glob('*.adoc')):
-            documents.append({
-                'file': str(adoc_file.relative_to(docs_dir)),
-                'url': f'./metadata-guidelines/{adoc_file.stem}.html',
-                'section': adoc_file.stem.replace('-', ' ').title()
-            })
 
     # Process AsciiDoc documents
     for doc in documents:
@@ -280,10 +252,10 @@ def build_index(docs_dir, output_file):
     # Index YAML-generated template pages
     index.extend(_index_yaml_templates(docs_dir))
 
-    # Index sdrf-terms.tsv for column definitions and ontology mappings
-    sdrf_terms_path = Path(docs_dir) / 'sdrf-proteomics' / 'metadata-guidelines' / 'sdrf-terms.tsv'
+    # Index TERMS.tsv for column definitions and ontology mappings
+    sdrf_terms_path = Path(docs_dir) / 'sdrf-proteomics' / 'TERMS.tsv'
     if sdrf_terms_path.exists():
-        print(f"Indexing: sdrf-terms.tsv")
+        print("Indexing: TERMS.tsv")
         sdrf_entries = parse_sdrf_terms_tsv(sdrf_terms_path)
         index.extend(sdrf_entries)
         print(f"  Added {len(sdrf_entries)} SDRF term entries")
