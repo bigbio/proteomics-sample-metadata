@@ -1379,6 +1379,2988 @@ NT=ms-proteomics;VV=v2.0.0    NT=human;VV=v1.1.0
 
 Multiple template columns supported for combined templates.
 
+// AUTO-GENERATED: Template Definitions (do not edit below this line)
+
+[[template-definitions]]
+== Template Definitions
+
+This section provides the column definitions for each SDRF-Proteomics template, generated from the normative YAML templates; where they differ, the YAML templates prevail. Each template shows only its *own* columns (not inherited ones). See the "Extends" field to identify which parent template's columns are also included.
+
+[[template-base]]
+=== base
+
+**Version:** 2.0.0 (Released) | **Layer:** internal | **Extends:** none | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/base/2.0.0/base.yaml[base/2.0.0/base.yaml] | **All versions:** 2.0.0, 1.1.0
+
+Base SDRF template with infrastructure columns (identifiers, data files, versioning) inherited by all proteomics templates. This is a construction artifact and cannot be used directly.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `source name`
+| required
+| Unique identifier for the biological sample
+|
+|
+
+| `characteristics[sample type]`
+| recommended
+| Role of the sample in the assay. Distinguishes study samples from controls and reference materials for assay interpretation and quality control.
+| ontology: pride
+| study sample, negative control sample, positive control sample, calibration sample, ...
+
+| `assay name`
+| required
+| Unique identifier for the data acquisition run
+|
+|
+
+| `technology type`
+| required
+| Type of technology used
+| single value only; values: proteomic profiling by mass spectrometry, protein expression profiling by antibody array, protein expression profiling by aptamer array
+|
+
+| `comment[technical replicate]`
+| recommended
+| Identifier for the technical replicate (integer starting from 1). RECOMMENDED: annotate whenever the same sample was acquired more than once. Leave the column out when unknown; do not fill 1 as a placeholder. When absent, tools must not infer technical replicates.
+|
+|
+
+| `comment[data file]`
+| required
+| Name of the raw data file
+|
+|
+
+| `comment[sdrf version]`
+| recommended
+| Version of the SDRF-Proteomics specification used to annotate this file
+| semver
+| v2.0.0
+
+| `comment[sdrf template]`
+| optional
+| Template name and version used for annotation. Two formats are supported - key=value format (NT=template_name;VV=vX.Y.Z) or simple format (template_name vX.Y.Z). Multiple templates can be specified using multiple columns.
+| pattern: Template can be specified as 'NT=name;VV=vX.Y.Z' or 'name vX.Y.Z'; reserved words: not available
+| NT=human;VV=v1.1.0, human v1.1.0, NT=ms-proteomics;VV=v2.0.0, ms-proteomics v2.0.0
+
+| `comment[sdrf annotation tool]`
+| optional
+| Software tool or method used to generate or annotate the SDRF file. Two formats are supported - key=value format (NT=tool_name;VV=vX.Y.Z) or simple format (tool_name vX.Y.Z).
+| pattern: Annotation tool can be specified as 'NT=name;VV=vX.Y.Z' or 'name vX.Y.Z' or 'manual curation'; reserved words: not available
+| NT=lesSDRF;VV=v0.1.0, lesSDRF v0.1.0, NT=sdrf-pipelines;VV=v1.0.0, sdrf-pipelines v1.0.0, ...
+
+| `comment[sdrf validation hash]`
+| optional
+| Hash value for SDRF validation integrity checking
+| pattern: Validation hash string; reserved words: not available, not applicable
+|
+
+|===
+
+[[template-sample-metadata]]
+=== sample-metadata
+
+**Version:** 2.0.0 (Released) | **Layer:** internal | **Extends:** base | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/sample-metadata/2.0.0/sample-metadata.yaml[sample-metadata/2.0.0/sample-metadata.yaml] | **All versions:** 2.0.0, 1.0.0
+
+SDRF template with shared sample metadata columns (organism, tissue, disease). This is an internal construction layer inherited by technology and organism templates - not used directly.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[organism]`
+| required
+| Species of the sample using NCBI Taxonomy
+| ontology: ncbitaxon; reserved words: not applicable
+| homo sapiens, mus musculus, rattus norvegicus, saccharomyces cerevisiae
+
+| `characteristics[organism part]`
+| required
+| Main normalized anatomical term for the sample
+| ontology: uberon, bto; reserved words: not available, not applicable
+| liver, brain, heart, blood
+
+| `characteristics[tissue supergroup]`
+| optional
+| Broader anatomical grouping or system-level bucket for the sample, used alongside the organism part for higher-level grouping
+| ontology: uberon, bto; reserved words: not available, not applicable
+| heart, liver, brain, gastrointestinal tract
+
+| `characteristics[cell type]`
+| recommended
+| Cell type of the sample
+| ontology: cl, bto, clo; reserved words: not available, not applicable
+| hepatocyte, neuron, fibroblast, T cell
+
+| `characteristics[biological replicate]`
+| recommended
+| Identifier for the biological replicate (integer starting from 1, or 'pooled' for pooled samples). RECOMMENDED: annotate whenever known. Leave the column out when unknown; do not fill 1 as a placeholder. When absent, each distinct source name is a distinct biological sample.
+| pattern: Biological replicate should be an integer or 'pooled' for pooled reference samples; reserved words: pooled
+| 1, 2, pooled
+
+| `characteristics[pooled sample]`
+| optional
+| Whether the sample is a pooled sample combining material from multiple biological sources. Use 'not pooled' for individual samples, 'pooled' when sources are unknown, or 'SN=sample1;SN=sample2' to list source names.
+| values: not pooled, pooled; pattern: Use 'not pooled', 'pooled', or list sample IDs with SN= prefix; reserved words: not available, not applicable
+| SN=sample1;SN=sample2
+
+| `characteristics[sample type]`
+| optional
+| Classification of the sample role in the experiment. Distinguishes study samples under investigation from controls, references, and other roles in multiplexed or plate-based experiments. _(Overrides the parent column: ontology_accession, description, requirement, allow_not_applicable, allow_not_available, validators.)_
+| ontology: pride; reserved words: not available, not applicable
+| study sample, single cell, environmental sample, reference, ...
+
+| `characteristics[disease]`
+| recommended
+| Disease state of the sample
+| ontology: mondo, efo, doid, ncit, pato; reserved words: not available, not applicable
+| normal, breast cancer, infection, metabolic disease
+
+| `characteristics[material type]`
+| optional
+| Type of biological material being analyzed
+| values: tissue, cell, cell line, organism part, ...; reserved words: not available, not applicable
+|
+
+| `characteristics[tissue mass]`
+| optional
+| Mass of tissue used for extraction
+| number with unit (mg, g, ug); reserved words: not available, not applicable
+| 50 mg, 1 g, 500 ug
+
+| `characteristics[biosample accession number]`
+| optional
+| BioSample accession number for the sample (e.g., SAMN or SAMEA identifiers)
+| accession: biosample; reserved words: not available, not applicable
+| SAMN12345678, SAMEA12345678, SAMD1234567
+
+| `characteristics[sampling time]`
+| optional
+| Time at which the sample was collected (for longitudinal or time-course studies)
+| number with unit (hour, day, minute, week, month, year); reserved words: not available, not applicable
+| 0 hour, 24 hour, 7 day, 3 month
+
+| `characteristics[treatment]`
+| optional
+| Treatment or perturbation applied to the sample (drug, stimulus, environmental stress)
+| ontology: ncit, efo; reserved words: not available, not applicable
+| untreated, LPS stimulation, doxorubicin treatment, drought stress, ...
+
+| `characteristics[synthetic peptide]`
+| optional
+| Whether the sample is a synthetic peptide library or biological material
+| values: synthetic, not synthetic; reserved words: not applicable
+|
+
+| `characteristics[spiked compound]`
+| optional
+| Spiked-in compound details using key-value format (CT=compound type, QY=quantity, PS=peptide sequence, AC=UniProt accession, CN=compound name, CV=vendor)
+| pattern: Key-value format for spiked compound details (CT=type, SP=species, QY=quantity, PS=sequence, AC=accession, CN=name, CV=vendor); reserved words: not available, not applicable
+| CT=peptide;PS=PEPTIDESEQ;QY=10 fmol, CT=protein;AC=A9WZ33;QY=20 nmol, CT=protein;SP=Homo sapiens;QY=1 pmol;AC=P37840, CT=mixture;CN=iRT mixture;CV=Biognosys;QY=1 pmol
+
+| `characteristics[enrichment process]`
+| optional
+| Enrichment strategy applied to the sample (e.g., phosphopeptide enrichment, crosslinked peptide enrichment, glycopeptide enrichment)
+| ontology: pride, efo; reserved words: not available, not applicable
+| enrichment of cross-linked peptides, enrichment of phosphorylated protein, enrichment of glycopeptides, enrichment of ubiquitinated proteins
+
+|===
+
+[[template-ms-proteomics]]
+=== ms-proteomics
+
+**Version:** 2.0.0 (Released) | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/ms-proteomics/2.0.0/ms-proteomics.yaml[ms-proteomics/2.0.0/ms-proteomics.yaml] | **All versions:** 2.0.0, 1.1.0
+
+Base SDRF template for mass spectrometry-based proteomics. This is the minimum valid template for any MS experiment.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `comment[proteomics data acquisition method]`
+| required
+| Mass spectrometry acquisition method. Values MUST be descendants of PRIDE:0000659. Recommended form is NT+AC using the OLS label as written (e.g. NT=Data-dependent acquisition;AC=PRIDE:0000627); plain free-text OLS labels are also allowed.
+| ontology: pride
+| NT=Data-dependent acquisition;AC=PRIDE:0000627, NT=Data-independent acquisition;AC=PRIDE:0000450, NT=Parallel reaction monitoring;AC=PRIDE:0000629, NT=Selected reaction monitoring;AC=PRIDE:0000630, ...
+
+| `comment[instrument]`
+| required
+| Mass spectrometer instrument used
+| ontology: ms, pride
+| LTQ Orbitrap, Q Exactive, Orbitrap Fusion Lumos, timsTOF Pro
+
+| `comment[cleavage agent details]`
+| required
+| Enzyme or chemical used for protein digestion
+| ontology: ms; reserved words: not applicable
+| NT=Trypsin;AC=MS:1001251, NT=Lys-C;AC=MS:1001309, NT=Chymotrypsin;AC=MS:1001306
+
+| `comment[label]`
+| required
+| Labeling strategy used for quantification
+| ontology: pride
+| label free sample, SILAC light, SILAC heavy, TMT126, ...
+
+| `comment[fraction identifier]`
+| required
+| Fraction number for fractionated samples (integer, use 1 for non-fractionated). In MS proteomics, this identifies the chromatographic or electrophoretic fraction (e.g., SCX, hpHRP, SEC fractions). Each fraction maps to one data file.
+|
+|
+
+| `comment[dissociation method]`
+| recommended
+| Fragmentation method used in MS/MS
+| ontology: ms, pride; reserved words: not available, not applicable
+| HCD, CID, ETD, EThcD
+
+| `comment[fractionation method]`
+| optional
+| Peptide fractionation method used before MS analysis
+| ontology: pride; reserved words: not available, not applicable
+| High-pH reversed-phase chromatography (hpHRP), Strong cation-exchange chromatography (SCX), Strong anion-exchange chromatography (SAX), Size-exclusion chromatography (SEC)
+
+| `comment[collision energy]`
+| optional
+| Collision energy used for fragmentation
+| pattern: Collision energy format: {value} {unit} where unit is NCE or eV. For multiple values, use semicolon-separated entries.; reserved words: not available, not applicable
+| 30 NCE, 30% NCE, 27 eV, 25 NCE;27 NCE;30 NCE
+
+| `comment[precursor mass tolerance]`
+| recommended
+| Precursor mass tolerance for database search
+| number with unit (ppm, Da, mmu); reserved words: not available, not applicable
+| 10 ppm, 20 ppm, 0.5 Da, 20 mmu
+
+| `comment[fragment mass tolerance]`
+| recommended
+| Fragment mass tolerance for database search
+| number with unit (ppm, Da, mmu); reserved words: not available, not applicable
+| 0.02 Da, 20 ppm, 50 mmu
+
+| `comment[reduction reagent]`
+| optional
+| Chemical reagent used for disulfide bond reduction
+| ontology: pride, ms; reserved words: not available, not applicable
+| dithiothreitol, tris(2-carboxyethyl)phosphine
+
+| `comment[alkylation reagent]`
+| optional
+| Chemical reagent used for cysteine alkylation
+| ontology: pride, ms; reserved words: not available, not applicable
+| iodoacetamide, chloroacetamide
+
+| `characteristics[depletion]`
+| optional
+| Whether abundant protein depletion was performed
+| values: no depletion, depletion; reserved words: not available, not applicable
+|
+
+| `comment[modification parameters]`
+| recommended
+| Post-translational modifications searched
+| ontology: unimod, mod; reserved words: not available, not applicable
+| NT=Oxidation;MT=Variable;TA=M;AC=Unimod:35, NT=Carbamidomethyl;TA=C;MT=fixed;AC=UNIMOD:4
+
+| `comment[ms2 mass analyzer]`
+| optional
+| Mass analyzer used for MS2 acquisition
+| ontology: ms; reserved words: not available, not applicable
+| orbitrap, ion trap, TOF
+
+| `comment[sample preparation batch]`
+| optional
+| Batch identifier for sample preparation (plate, chip, processing batch). Useful for batch effect correction in multi-batch experiments.
+| pattern: Sample preparation batch identifier; reserved words: not available, not applicable
+| plate1, batch_20220601, prep_A
+
+| `comment[lc batch]`
+| optional
+| Liquid chromatography batch identifier for batch effect tracking (e.g., column changes, LC system swaps)
+| pattern: LC batch identifier; reserved words: not available, not applicable
+| LC1, column_A
+
+| `comment[acquisition date]`
+| optional
+| Date of MS data acquisition (ISO 8601 format recommended). Useful for tracking instrument drift and batch effects.
+| pattern: Acquisition date/time; reserved words: not available, not applicable
+| 2022-06-01, 2022-06-01T18:28:37
+
+| `comment[number of MS1 spectra]`
+| optional
+| Number of observed MS1 spectra in this raw data file, including empty scans. This is a per-run measurement, not a search parameter, identified-spectrum count, or cohort estimate. Nonnegative integer; implicit count unit UO:0000189.
+| pattern: Observed MS1 scan count must be a nonnegative integer, including zero.; reserved words: not available
+| 0, 1803
+
+| `comment[number of MS2 spectra]`
+| optional
+| Number of observed MS2 spectra in this raw data file, including empty scans. This is a per-run measurement, not a search parameter, identified-spectrum count, or cohort estimate. Nonnegative integer; implicit count unit UO:0000189.
+| pattern: Observed MS2 scan count must be a nonnegative integer, including zero.; reserved words: not available
+| 0, 13776
+
+| `comment[chromatography duration]`
+| optional
+| Observed run duration in seconds: maximum minus minimum finite spectrum retention time across all MS levels. This is not the chromatography method's programmed gradient duration. Use 'not available' when no finite RT exists. Explicit second unit UO:0000010 is serialized with suffix ' s'.
+| pattern: Finite nonnegative measured duration followed by the unit 's'.; reserved words: not available
+| 0 s, 3600 s, 3600.5 s
+
+| `comment[ms min mz]`
+| optional
+| MS method-defined minimum precursor (MS1) m/z setting used to acquire the data
+| m/z value; reserved words: not available, not applicable
+| 100m/z, 200m/z, 350.5m/z
+
+| `comment[ms max mz]`
+| optional
+| MS method-defined maximum precursor (MS1) m/z setting used to acquire the data
+| m/z value; reserved words: not available, not applicable
+| 1200m/z, 1600m/z, 2000m/z
+
+| `comment[ms min charge]`
+| optional
+| MS method-defined minimum precursor charge state setting used to acquire the data
+| pattern: Integer charge state; reserved words: not available, not applicable
+| 1, 2
+
+| `comment[ms max charge]`
+| optional
+| MS method-defined maximum precursor charge state setting used to acquire the data
+| pattern: Integer charge state; reserved words: not available, not applicable
+| 6, 7, 8
+
+| `comment[ms min rt]`
+| optional
+| LC method-defined minimum retention time setting used to acquire the data (in minutes)
+| pattern: Numeric retention time in minutes; reserved words: not available, not applicable
+| 0, 5, 10.5
+
+| `comment[ms max rt]`
+| optional
+| LC method-defined maximum retention time setting used to acquire the data (in minutes)
+| pattern: Numeric retention time in minutes; reserved words: not available, not applicable
+| 60, 90, 120
+
+| `comment[ms min im]`
+| optional
+| MS method-defined minimum ion mobility setting used to acquire the data (1/K0 or Vs/cm2)
+| pattern: Numeric ion mobility value; reserved words: not available, not applicable
+| 0.6, 0.7
+
+| `comment[ms max im]`
+| optional
+| MS method-defined maximum ion mobility setting used to acquire the data (1/K0 or Vs/cm2)
+| pattern: Numeric ion mobility value; reserved words: not available, not applicable
+| 1.3, 1.4, 1.6
+
+| `comment[ms2 min mz]`
+| optional
+| MS method-defined minimum product ion (MS2) m/z setting used to acquire the data
+| m/z value; reserved words: not available, not applicable
+| 100m/z, 200m/z
+
+| `comment[ms2 max mz]`
+| optional
+| MS method-defined maximum product ion (MS2) m/z setting used to acquire the data
+| m/z value; reserved words: not available, not applicable
+| 1800m/z, 2000m/z
+
+| `comment[ms3 min mz]`
+| optional
+| MS method-defined minimum product ion (MS3) m/z setting used to acquire the data
+| m/z value; reserved words: not available, not applicable
+| 100m/z, 200m/z
+
+| `comment[ms3 max mz]`
+| optional
+| MS method-defined maximum product ion (MS3) m/z setting used to acquire the data
+| m/z value; reserved words: not available, not applicable
+| 1500m/z, 2000m/z
+
+| `comment[ms1 scan range]`
+| optional
+| m/z scan range for MS1 spectra as an interval. Alternative to separate ms min mz / ms max mz columns
+| m/z range interval; reserved words: not available, not applicable
+| 400m/z-1200m/z, 350m/z-1600m/z
+
+| `comment[ms2 scan range]`
+| optional
+| m/z scan range for MS2 spectra as an interval. Alternative to separate ms2 min mz / ms2 max mz columns
+| m/z range interval; reserved words: not available, not applicable
+| 100m/z-2000m/z, 200m/z-1800m/z
+
+| `comment[ms3 scan range]`
+| optional
+| m/z scan range for MS3 spectra as an interval. Alternative to separate ms3 min mz / ms3 max mz columns
+| m/z range interval; reserved words: not available, not applicable
+| 100m/z-1500m/z, 200m/z-2000m/z
+
+| `comment[elution conditions]`
+| optional
+| Conditions used for peptide/protein elution
+| pattern: Free-text elution conditions; reserved words: not available, not applicable
+| 0.1% TFA in water, 80% acetonitrile, gradient 5-35% ACN in 60 min
+
+|===
+
+[[template-affinity-proteomics]]
+=== affinity-proteomics
+
+**Version:** 1.0.0 (Released) | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/affinity-proteomics/1.0.0/affinity-proteomics.yaml[affinity-proteomics/1.0.0/affinity-proteomics.yaml] | **All versions:** 1.0.0
+
+SDRF template for affinity-based proteomics experiments (Olink, SomaScan, NULISA). This is the base template for all affinity proteomics experiments.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[sample type]`
+| required
+| Role of the sample in the assay. Distinguishes study samples from controls and reference materials for assay interpretation and quality control. _(Overrides the parent column: ontology_accession, description, requirement, default, allow_not_applicable, allow_not_available, validators.)_
+| ontology: pride
+| study sample, negative control, positive control, calibrator, ...
+
+| `comment[platform]`
+| required
+| Affinity proteomics platform used (e.g. Olink Explore HT, SomaScan Assay 7K, NULISAseq)
+| single value only; ontology: pride
+| Olink Explore HT, Olink Target 96, SomaScan Assay 11K, NULISAseq
+
+| `comment[instrument]`
+| optional
+| Instrument used for data acquisition (e.g. sequencer, qPCR machine, microarray reader)
+| ontology: ms, pride; reserved words: not available, not applicable
+| Illumina NovaSeq X, Illumina NextSeq 2000, Agilent SureScan Microarray Scanner, Alamar ARGO HT System
+
+| `comment[panel name]`
+| recommended
+| Commercial panel/menu identifier within the platform. RECOMMENDED, but MUST be provided when not uniquely inferable from comment[platform].
+| pattern: Panel/menu identifier; reserved words: not available, not applicable
+| Target 96 Inflammation, Explore 1536, SomaScan 7K, SomaScan 11K, ...
+
+| `comment[quantification unit]`
+| optional
+| Unit of quantification for the assay (platform-specific)
+| values: NPX, RFU, NPQ; reserved words: not available, not applicable
+|
+
+| `comment[plate]`
+| optional
+| Plate identifier for batch effect analysis
+| pattern: Plate identifier; reserved words: not available, not applicable
+| 1, 2
+
+| `characteristics[sample matrix]`
+| recommended
+| Type of biological matrix used as input (e.g. serum, plasma, CSF, urine)
+| ontology: uberon, bto; reserved words: not available, not applicable
+| serum, plasma, cerebrospinal fluid, urine, ...
+
+| `comment[normalization method]`
+| recommended
+| Normalization method applied to quantification values
+| pattern: Normalization method; reserved words: not available, not applicable
+| plate control normalized, bridge normalized, median normalization, not normalized
+
+| `comment[dilution]`
+| recommended
+| Sample dilution factor used (commonly used for SomaScan workflows)
+| pattern: Dilution factor; SomaScan commonly uses 0.005%, 0.5%, 20%, 40%; reserved words: not available, not applicable
+| 0.005%, 0.5%, 20%, 40%, ...
+
+| `comment[lot number]`
+| optional
+| Reagent lot number for traceability
+| pattern: Lot number; reserved words: not available, not applicable
+| SS-2023-001, lot_12345
+
+|===
+
+[[template-human]]
+=== human
+
+**Version:** 1.1.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/human/1.1.0/human.yaml[human/1.1.0/human.yaml] | **All versions:** 1.1.0
+
+Human SDRF template with human-specific sample metadata fields. Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[disease]`
+| required
+| Disease state of the sample _(Overrides the parent column: ontology_accession, requirement.)_
+| ontology: mondo, efo, doid, ncit, pato; reserved words: not available, not applicable
+| normal, breast cancer, infection, metabolic disease
+
+| `characteristics[ancestry category]`
+| recommended
+| Ancestry or ethnic background of the donor
+| ontology: hancestro; reserved words: not available, not applicable
+| European, African, Asian, Hispanic or Latin American
+
+| `characteristics[age]`
+| required
+| Age of the donor at sample collection
+| pattern: Age format: 45Y, 6M, 30Y6M (Y>M>W>D order), ranges like 40Y-50Y, or comparison operators like >18Y, >=21Y, <65Y. Use "not available" if unknown, "anonymized" if redacted, or "pooled" for pooled samples.; reserved words: not available, anonymized, pooled
+| 45Y, 6M, 30Y6M, 30Y6M2W, ...
+
+| `characteristics[sex]`
+| required
+| Biological sex of the donor
+| values: male, female, intersex; reserved words: not available, not applicable, anonymized, pooled
+|
+
+| `characteristics[developmental stage]`
+| optional
+| Developmental stage of the donor
+| ontology: efo; reserved words: not available, not applicable
+| adult, embryonic stage, fetal stage, infant stage
+
+| `characteristics[individual]`
+| recommended
+| Unique identifier for the donor individual
+| identifier; reserved words: not available, not applicable, anonymized, pooled
+| patient_001, donor-A1, subject_12, anonymized, ...
+
+|===
+
+[[template-vertebrates]]
+=== vertebrates
+
+**Version:** 1.1.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/vertebrates/1.1.0/vertebrates.yaml[vertebrates/1.1.0/vertebrates.yaml] | **All versions:** 1.1.0
+
+SDRF template for non-human vertebrate samples (mammals, birds, fish, reptiles, amphibians). Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[disease]`
+| required
+| Disease state of the sample _(Overrides the parent column: ontology_accession, requirement.)_
+| ontology: mondo, efo, doid, ncit, pato; reserved words: not available, not applicable
+| normal, breast cancer, infection, metabolic disease
+
+| `characteristics[developmental stage]`
+| required
+| Developmental stage of the organism
+| ontology: efo; reserved words: not available, not applicable
+| adult, embryo, juvenile, larval stage
+
+| `characteristics[strain or breed]`
+| recommended
+| Strain or breed of the organism
+| ontology: ncbitaxon; reserved words: not available, not applicable
+| C57BL/6, Sprague-Dawley, BALB/c, Wistar
+
+| `characteristics[sex]`
+| recommended
+| Biological sex of the organism
+| values: male, female, hermaphrodite; reserved words: not available, not applicable
+|
+
+|===
+
+[[template-invertebrates]]
+=== invertebrates
+
+**Version:** 1.1.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/invertebrates/1.1.0/invertebrates.yaml[invertebrates/1.1.0/invertebrates.yaml] | **All versions:** 1.1.0
+
+SDRF template for invertebrate samples (Drosophila, C. elegans, insects, etc.). Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[disease]`
+| required
+| Disease state of the sample _(Overrides the parent column: ontology_accession, requirement.)_
+| ontology: mondo, efo, doid, ncit, pato; reserved words: not available, not applicable
+| normal, breast cancer, infection, metabolic disease
+
+| `characteristics[developmental stage]`
+| required
+| Developmental stage of the organism
+| ontology: efo; reserved words: not available, not applicable
+| adult stage, larval stage, pupal stage, embryonic stage
+
+| `characteristics[strain or breed]`
+| required
+| Strain of the organism
+| ontology: ncbitaxon; reserved words: not available, not applicable
+| Oregon-R, w1118, N2, Canton-S
+
+| `characteristics[genotype]`
+| optional
+| Genotype of the organism
+| pattern: Genotype notation following standard conventions; reserved words: not available, not applicable
+| wild type, daf-2(e1370), w[*]; P{GAL4}
+
+|===
+
+[[template-plants]]
+=== plants
+
+**Version:** 1.1.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/plants/1.1.0/plants.yaml[plants/1.1.0/plants.yaml] | **All versions:** 1.1.0
+
+SDRF template for plant samples (Arabidopsis, crops, etc.). Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[organism part]`
+| required
+| Main normalized anatomical term for the sample _(Overrides the parent column: ontology_accession, validators.)_
+| ontology: uberon, bto, po; reserved words: not available, not applicable
+| flower bud, leaf, root, seed
+
+| `characteristics[disease]`
+| required
+| Disease state of the sample _(Overrides the parent column: ontology_accession, requirement.)_
+| ontology: mondo, efo, doid, ncit, pato; reserved words: not available, not applicable
+| normal, breast cancer, infection, metabolic disease
+
+| `characteristics[developmental stage]`
+| required
+| Developmental stage of the plant
+| ontology: efo; reserved words: not available, not applicable
+| seedling stage, flowering stage, rosette growth stage, senescent stage
+
+| `characteristics[strain or breed]`
+| recommended
+| Cultivar, ecotype, or accession of the plant
+| pattern: Plant cultivar or ecotype name; reserved words: not available, not applicable
+| Col-0, Ler-0, Nipponbare, B73
+
+| `characteristics[growth condition]`
+| recommended
+| Growth conditions for the plant
+| pattern: Description of growth conditions; reserved words: not available, not applicable
+| long day (16h light/8h dark), short day (8h light/16h dark), continuous light, greenhouse
+
+| `characteristics[treatment]`
+| recommended
+| Treatment or perturbation applied to the sample (drug, stimulus, environmental stress) _(Overrides the parent column: requirement.)_
+| ontology: ncit, efo; reserved words: not available, not applicable
+| untreated, LPS stimulation, doxorubicin treatment, drought stress, ...
+
+|===
+
+[[template-clinical-metadata]]
+=== clinical-metadata
+
+**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/clinical-metadata/1.0.0/clinical-metadata.yaml[clinical-metadata/1.0.0/clinical-metadata.yaml] | **All versions:** 1.0.0
+
+SDRF template for clinical study samples with treatment, demographics, and lifestyle metadata. Applicable to any organism. Combine with organism template (human, vertebrates) and technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[disease]`
+| required
+| Disease state of the sample _(Overrides the parent column: requirement.)_
+| ontology: mondo, efo, doid, ncit, pato; reserved words: not available, not applicable
+| normal, breast cancer, infection, metabolic disease
+
+| `characteristics[compound]`
+| optional
+| Chemical compound or drug applied to sample
+| ontology: chebi, ncit, efo; reserved words: not available, not applicable
+| doxorubicin, cisplatin, tamoxifen, metformin
+
+| `characteristics[dose]`
+| optional
+| Dose or concentration of compound treatment
+| number with unit (mg/kg, uM, nM, mg, ug, mg/mL, ug/mL, mM); reserved words: not available, not applicable
+| 10 mg/kg, 50 uM, 100 nM, 5 mg
+
+| `characteristics[exposure duration]`
+| optional
+| Duration of treatment exposure
+| number with unit (hour, day, minute, week, month); reserved words: not available, not applicable
+| 24 hour, 5 day, 30 minute, 2 week
+
+| `characteristics[treatment status]`
+| optional
+| Treatment status at time of sampling
+| values: pre-treatment, on treatment, post-treatment, treatment naive; reserved words: not available, not applicable
+|
+
+| `characteristics[treatment response]`
+| optional
+| Response to treatment (for studies measuring therapeutic outcomes)
+| ontology: ncit; reserved words: not available, not applicable
+| complete response, partial response, progressive disease, stable disease
+
+| `characteristics[pre-existing condition]`
+| optional
+| Pre-existing medical conditions or comorbidities
+| ontology: mondo, efo, doid; reserved words: not available, not applicable, pooled
+| diabetes mellitus, hypertension, obesity
+
+| `characteristics[body mass index]`
+| optional
+| Body mass index (BMI) in kg/m^2
+| pattern: Numeric BMI value; reserved words: not available, not applicable
+| 24.5, 31.2, 18.7
+
+| `characteristics[smoking status]`
+| optional
+| Patient smoking status
+| ontology: ncit; reserved words: not available, not applicable
+| never smoker, former smoker, current smoker
+
+| `characteristics[menopausal status]`
+| optional
+| Menopausal status for female patients
+| values: pre-menopausal, peri-menopausal, post-menopausal; reserved words: not available, not applicable
+|
+
+| `characteristics[genetic modification]`
+| optional
+| Method of genetic modification (knockout, knockdown, overexpression, transduction)
+| ontology: efo; reserved words: not available, not applicable
+| knockout, knockdown, overexpression, transduction, ...
+
+| `characteristics[phenotype]`
+| optional
+| Observable characteristics or traits (drug sensitivity, molecular markers, expression phenotypes)
+| ontology: pato, efo; reserved words: not available, not applicable
+| drug resistant, HER2-positive, high expresser, wild-type phenotype
+
+| `characteristics[weight]`
+| optional
+| Body weight of the subject
+| number with unit (kg, g, lb); reserved words: not available, not applicable
+| 70 kg, 55 kg, 154 lb
+
+| `characteristics[height]`
+| optional
+| Height of the subject
+| number with unit (cm, m); reserved words: not available, not applicable
+| 175 cm, 1.75 m, 160 cm
+
+| `characteristics[sampling site]`
+| optional
+| Specific anatomical location or context of sampling within the organism part
+| ontology: uberon, bto; reserved words: not available, not applicable
+| tumor, normal tissue adjacent to tumor, left ventricle, frontal cortex
+
+| `characteristics[genotype]`
+| optional
+| Known genetic variant, mutation, or genotype of the subject
+| pattern: Genotype as free text (gene name + variant); reserved words: not available, not applicable
+| BRCA1 mutation carrier, KRAS G12D mutant, wild type, TP53 R175H
+
+|===
+
+[[template-oncology-metadata]]
+=== oncology-metadata
+
+**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** clinical-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/oncology-metadata/1.0.0/oncology-metadata.yaml[oncology-metadata/1.0.0/oncology-metadata.yaml] | **All versions:** 1.0.0
+
+SDRF template for cancer/oncology study samples with tumor staging, grading, and clinical outcome metadata. Extends clinical-metadata with oncology-specific columns. Combine with organism template (human, vertebrates) and technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[disease staging]`
+| optional
+| Disease progression stage (stage I-IV, chronic phase, end stage)
+| ontology: ncit, efo; reserved words: not available, not applicable
+| stage I, stage II, stage III, stage IV, ...
+
+| `characteristics[tumor grading]`
+| optional
+| Histological tumor grade (describes how abnormal cells look)
+| ontology: ncit; reserved words: not available, not applicable
+| grade 1, grade 2, grade 3, grade 4, ...
+
+| `characteristics[tumor stage]`
+| optional
+| TNM staging notation (describes extent of cancer spread)
+| ontology: ncit; reserved words: not available, not applicable
+| T2N1M0, T3N0M0, T1N0M0, T4N2M1
+
+| `characteristics[tumor size]`
+| optional
+| Tumor size measurement
+| number with unit (cm, mm); reserved words: not available, not applicable
+| 2.5 cm, 15 mm, 0.8 cm
+
+| `characteristics[tumor mass]`
+| optional
+| Tumor mass/weight measurement
+| number with unit (g, mg); reserved words: not available, not applicable
+| 15 g, 250 mg
+
+| `characteristics[histologic subtype]`
+| optional
+| Cancer molecular or histologic subtype
+| ontology: ncit; reserved words: not available, not applicable
+| luminal A, luminal B, HER2-enriched, triple-negative, ...
+
+| `characteristics[metastasis site]`
+| optional
+| Location where cancer has spread from primary site
+| ontology: uberon, bto; reserved words: not available, not applicable
+| liver, lung, bone, brain
+
+| `characteristics[biopsy site]`
+| optional
+| Specific anatomical location of biopsy
+| ontology: uberon, bto; reserved words: not available, not applicable
+| breast, colon, prostate, lung
+
+| `characteristics[clinical data]`
+| optional
+| Free-text clinical details (receptor status, treatment history, surgical details)
+| pattern: Free-text clinical data; reserved words: not available, not applicable
+| ER+/PR+/HER2-, prior chemotherapy with doxorubicin, surgical resection performed
+
+| `characteristics[clinical history]`
+| optional
+| Relevant medical history information for the patient
+| pattern: Free-text clinical history; reserved words: not available, not applicable
+| family history of breast cancer, previous radiation therapy, no significant medical history
+
+| `characteristics[survival time]`
+| optional
+| Patient survival time for survival analysis studies
+| number with unit (month, year, day, week); reserved words: not available, not applicable
+| 24 month, 3 year, 180 day
+
+| `characteristics[last follow up]`
+| optional
+| Time of last clinical follow-up for longitudinal studies
+| number with unit (month, year, day, week); reserved words: not available, not applicable
+| 36 month, 5 year, 365 day
+
+| `characteristics[mitotic rate]`
+| optional
+| Number of mitoses per high-power field (indicator of tumor proliferation)
+| pattern: Mitotic rate as count or count per HPF; reserved words: not available, not applicable
+| 5, 12/10 HPF, 3/10 HPF
+
+| `characteristics[dukes stage]`
+| optional
+| Dukes staging for colorectal cancer (A, B, C, D)
+| values: A, B, C, D; reserved words: not available, not applicable
+|
+
+| `characteristics[ann arbor stage]`
+| optional
+| Ann Arbor staging for lymphoma (I, II, III, IV with optional A/B suffix)
+| pattern: Ann Arbor stage (I-IV with optional A/B suffix for symptoms, E for extranodal, S for spleen); reserved words: not available, not applicable
+| IA, IIB, IIIA, IVB, ...
+
+| `characteristics[gleason score]`
+| optional
+| Gleason score for prostate cancer grading (sum of two pattern grades, range 2-10)
+| pattern: Gleason score as sum (e.g., 7) or component pattern (e.g., 3+4); reserved words: not available, not applicable
+| 7, 3+4, 4+3, 9, ...
+
+| `characteristics[weiss grade]`
+| optional
+| Weiss scoring system for adrenal cortical carcinoma (low or high)
+| values: low, high; reserved words: not available, not applicable
+|
+
+|===
+
+[[template-dia-acquisition]]
+=== dia-acquisition
+
+**Version:** 1.1.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/dia-acquisition/1.1.0/dia-acquisition.yaml[dia-acquisition/1.1.0/dia-acquisition.yaml] | **All versions:** 1.1.0
+
+SDRF template for Data-independent acquisition (DIA) experiments. Extends ms-proteomics with DIA-specific columns.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `comment[proteomics data acquisition method]`
+| required
+| Mass spectrometry acquisition method restricted to DIA or a DIA descendant under PRIDE:0000659. Prefer NT=Data-independent acquisition;AC=PRIDE:0000450; plain free-text labels are allowed. _(Overrides the parent column: ontology_accession, description, requirement, allow_not_applicable, allow_not_available, validators.)_
+| single value only; ontology: pride; values: Data-independent acquisition, NT=Data-independent acquisition;AC=PRIDE:0000450, diaPASEF, NT=diaPASEF;AC=PRIDE:0000650, ...
+| NT=Data-independent acquisition;AC=PRIDE:0000450, Data-independent acquisition, NT=diaPASEF;AC=PRIDE:0000650, NT=SWATH MS;AC=PRIDE:0000447
+
+| `comment[scan window lower limit]`
+| recommended
+| Lower m/z limit of the DIA scan window
+| pattern: m/z value as a number; reserved words: not available, not applicable
+| 400, 350.5
+
+| `comment[scan window upper limit]`
+| recommended
+| Upper m/z limit of the DIA scan window
+| pattern: m/z value as a number; reserved words: not available, not applicable
+| 1200, 1000
+
+| `comment[isolation window width]`
+| recommended
+| Width of the isolation window in m/z units
+| pattern: Width in m/z; reserved words: not available, not applicable
+| 25, 8, 4
+
+|===
+
+[[template-single-cell]]
+=== single-cell
+
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/single-cell/1.0.0/single-cell.yaml[single-cell/1.0.0/single-cell.yaml] | **All versions:** 1.0.0
+
+SDRF template for single-cell proteomics (SCP) experiments. Works with any organism - combine with appropriate sample template (human, vertebrates, invertebrates, or plants). Aligned with Nature Methods SCP guidelines (Gatto et al., 2023).
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[sample type]`
+| recommended
+| Classification of the sample role in the experiment. Distinguishes study samples under investigation from controls, references, and other roles in multiplexed or plate-based experiments. _(Overrides the parent column: ontology_accession, requirement.)_
+| ontology: pride; reserved words: not available, not applicable
+| study sample, single cell, environmental sample, reference, ...
+
+| `characteristics[single cell isolation protocol]`
+| required
+| Method used to isolate single cells (FACS, cellenONE, LCM, etc.)
+| values: FACS, cellenONE, microfluidics, laser capture microdissection, ...; reserved words: not applicable
+|
+
+| `characteristics[cell identifier]`
+| required
+| Unique identifier for each single cell within the experiment. Required per SCP guidelines for tracking cells through analysis.
+| identifier; reserved words: not applicable
+| cell_001, SC_A1, well_B3, barcode_ATCGATCG, ...
+
+| `comment[sample preparation batch]`
+| recommended
+| Batch identifier for sample preparation (plate, chip, processing batch). Critical for batch effect correction. _(Overrides the parent column: description, requirement.)_
+| pattern: Sample preparation batch identifier; reserved words: not available, not applicable
+| plate1, batch_20220601, prep_A
+
+| `characteristics[cells per well]`
+| recommended
+| Number of cells per well/reaction. Use 1 for true single cells, higher numbers for small pools.
+| pattern: Number of cells; reserved words: not available, not applicable
+| 1, 5, 10, 100
+
+| `comment[carrier channel]`
+| recommended
+| TMT/TMTpro channel used for the carrier proteome
+| pattern: TMT channel label for carrier; reserved words: not available, not applicable
+| TMT131C, TMTpro134N, TMT126
+
+| `comment[reference channel]`
+| recommended
+| TMT/TMTpro channel used for the reference sample (for normalization across sets)
+| pattern: TMT channel label for reference; reserved words: not available, not applicable
+| TMT131N, TMTpro133C, TMT127N
+
+| `characteristics[forward scatter]`
+| optional
+| Forward scatter (FSC) value from flow cytometry - proxy for cell size
+| pattern: FSC value (numeric); reserved words: not available, not applicable
+| 316.0, 250
+
+| `characteristics[side scatter]`
+| optional
+| Side scatter (SSC) value from flow cytometry - proxy for cell granularity/complexity
+| pattern: SSC value (numeric); reserved words: not available, not applicable
+| 301.0, 184
+
+| `characteristics[enrichment marker]`
+| optional
+| Markers used for cell sorting/enrichment with optional intensity values
+| pattern: Enrichment marker(s) and optional intensity; reserved words: not available, not applicable
+| CD45+, GFP+, CD3+CD4+, CD34:APC-Cy7-A=276.0, ...
+
+| `characteristics[cell viability]`
+| optional
+| Viability status of the cell at isolation
+| values: live, viable, dead, unknown; reserved words: not available, not applicable
+|
+
+| `characteristics[cell cycle phase]`
+| optional
+| Cell cycle phase if determined (e.g., by FACS or computational inference)
+| values: G1, S, G2, G2/M, ...; reserved words: not available, not applicable
+|
+
+| `characteristics[cell diameter]`
+| optional
+| Physical diameter of the isolated cell if measured (in micrometers)
+| number with unit (um, μm); reserved words: not available, not applicable
+| 15 um, 20.5 um, 12 μm
+
+| `characteristics[spatial coordinates]`
+| optional
+| X,Y coordinates if cells were isolated from a spatial context (e.g., LCM from tissue)
+| pattern: Spatial coordinates; reserved words: not available, not applicable
+| X=100;Y=250, X=50.5;Y=120.3
+
+| `comment[tissue section]`
+| optional
+| Tissue section identifier for spatially resolved single-cell proteomics
+| pattern: Tissue section identifier; reserved words: not available, not applicable
+| section_001, slide_A_section_3
+
+| `comment[facs nozzle size]`
+| optional
+| Nozzle diameter used for FACS-based single cell isolation (in micrometers)
+| number with unit (um, μm); reserved words: not available, not applicable
+| 70 um, 100 um, 130 μm
+
+| `comment[facs sorting mode]`
+| optional
+| Sorting mode used during FACS isolation
+| values: single cell, purity, yield, 4-way purity; reserved words: not available, not applicable
+|
+
+| `comment[microfluidics chip type]`
+| optional
+| Type and manufacturer of the microfluidics chip used for single cell isolation
+| pattern: Chip type/manufacturer identifier; reserved words: not available, not applicable
+| Fluidigm C1, Cellenion cellenCHIP, nanowell chip
+
+| `comment[lcm microscope model]`
+| optional
+| Model of the laser capture microdissection microscope used for cell isolation
+| pattern: LCM microscope model name; reserved words: not available, not applicable
+| Leica LMD7, Zeiss PALM MicroBeam, Thermo LCM
+
+| `comment[nanopots chip version]`
+| optional
+| Version of the nanoPOTS chip used for single cell sample preparation
+| pattern: nanoPOTS chip version identifier; reserved words: not available, not applicable
+| nanoPOTS v1, nanoPOTS v2, 9-well chip
+
+|===
+
+[[template-immunopeptidomics]]
+=== immunopeptidomics
+
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/immunopeptidomics/1.0.0/immunopeptidomics.yaml[immunopeptidomics/1.0.0/immunopeptidomics.yaml] | **All versions:** 1.0.0
+
+SDRF template for immunopeptidomics experiments (MHC-bound peptide identification). Works with any organism - combine with appropriate sample template (human for HLA typing, vertebrates for H-2/MHC typing in mouse, etc.).
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[mhc protein complex]`
+| required
+| MHC protein complex targeted for immunopeptidome enrichment (GO:0042611)
+| values: MHC class I protein complex, MHC class II protein complex, non-classical MHC protein complex, mutant MHC protein complex, MHC protein complex with serotype
+|
+
+| `characteristics[immunopeptidome enrichment method]`
+| required
+| Method used to enrich MHC-bound peptides
+| values: immunoaffinity purification, immunoaffinity purification (iodoacetamide), mild acid elution, detergent lysis
+|
+
+| `characteristics[mhc typing]`
+| recommended
+| MHC alleles expressed by the sample (PRIDE:0000893) following IPD-MHC nomenclature (https://www.ebi.ac.uk/ipd/mhc/). Use IPD-IMGT/HLA notation for human (HLA-A*02:01), H-2 notation for mouse (H-2Kb, H-2Db), or appropriate IPD-MHC notation for other species. Multiple alleles can be separated by semicolons.
+| pattern: MHC allele notation (HLA for human, H-2 for mouse). Supports multi-allele (semicolon-separated), 2-4 field resolution.; reserved words: not available, not applicable
+| HLA-A*02:01, HLA-B*07:02, HLA-A*02:01;HLA-B*07:02;HLA-C*07:02, HLA-A*02:01:01, ...
+
+| `characteristics[mhc typing method]`
+| optional
+| MHC typing method used (PRIDE:0000894). Values mapped to NCIT where available: NGS-based typing (NCIT:C101293), sequence-based typing (NCIT:C130180), PCR-SSO (NCIT:C130181), PCR-SSP (NCIT:C130179), PCR-based genotyping (NCIT:C17003)
+| values: NGS-based typing, sequence-based typing, PCR-SSO, PCR-SSP, ...; reserved words: not available, not applicable
+|
+
+| `characteristics[antibody enrichment]`
+| recommended
+| Antibody clone used for MHC immunoprecipitation
+| pattern: Antibody clone name; reserved words: not available, not applicable
+| W6/32, BB7.2
+
+|===
+
+[[template-crosslinking]]
+=== crosslinking
+
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/crosslinking/1.0.0/crosslinking.yaml[crosslinking/1.0.0/crosslinking.yaml] | **All versions:** 1.0.0
+
+SDRF template for crosslinking mass spectrometry (XL-MS) experiments. Extends ms-proteomics with crosslinking-specific columns for data analysis.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `comment[chemical cross-linking coupled with ms]`
+| recommended
+| MS-based cross-linking methodology used to identify this as a crosslinking dataset
+| values: cross-linking mass spectrometry
+|
+
+| `characteristics[enrichment process]`
+| recommended
+| Enrichment strategy applied to the sample (e.g., phosphopeptide enrichment, crosslinked peptide enrichment, glycopeptide enrichment) _(Overrides the parent column: requirement.)_
+| ontology: pride, efo; reserved words: not available, not applicable
+| enrichment of cross-linked peptides, enrichment of phosphorylated protein, enrichment of glycopeptides, enrichment of ubiquitinated proteins
+
+| `comment[cross-linker]`
+| required
+| Cross-linker compound with structured properties for analysis tools.
+Format: NT=name;AC=accession;CL=cleavable;TA=targets;MH/ML=stub masses
+Uses XLMOD ontology (parent term XLMOD:00004).
+| structured_kv
+| NT=DSS;AC=XLMOD:02001, NT=BS3;AC=XLMOD:02000, NT=DSSO;AC=XLMOD:02126;CL=yes;TA=K,S,T,Y,nterm;MH=54.01;ML=85.98, NT=EDC;AC=XLMOD:02010;CL=no;TA=K,D,E
+
+| `comment[dissociation method]`
+| required
+| Fragmentation method used in MS2. Critical for cleavable crosslinkers (DSSO, DSBU)
+which generate diagnostic stub ions under specific fragmentation conditions. _(Overrides the parent column: ontology_accession, description, requirement, allow_not_applicable, allow_not_available, validators.)_
+| ontology: ms, pride
+| HCD, CID, ETD, EThcD, ...
+
+| `comment[collision energy]`
+| recommended
+| Collision energy used for fragmentation. Important for cleavable crosslinker analysis. _(Overrides the parent column: ontology_accession, description, requirement, allow_not_applicable, allow_not_available, validators.)_
+| pattern: Collision energy format: {value} {unit} where unit is NCE or eV. For stepped collision energies, use semicolon-separated values or 'stepped' prefix.; reserved words: not available, not applicable
+| 30 NCE, 30% NCE, 27 eV, 25 NCE;27 NCE;30 NCE, ...
+
+| `comment[crosslink enrichment method]`
+| recommended
+| Method used to enrich crosslinked peptides before MS analysis
+| ontology: pride, ms; reserved words: not available, not applicable
+| size exclusion chromatography, strong cation exchange chromatography, high-pH reversed-phase chromatography, FAIMS
+
+| `characteristics[crosslink distance]`
+| optional
+| Maximum Cα-Cα distance constraint provided by the crosslinker (for structural interpretation)
+| number with unit (Å); reserved words: not available, not applicable
+| 30 Å, 26.4 Å, 11.4 Å
+
+| `comment[crosslinker concentration]`
+| optional
+| Concentration of crosslinking reagent used
+| number with unit (mM, uM, µM); reserved words: not available, not applicable
+| 2 mM, 500 uM, 1 mM
+
+| `characteristics[crosslinking reaction time]`
+| optional
+| Duration of the crosslinking reaction
+| number with unit (min, h, s); reserved words: not available, not applicable
+| 30 min, 1 h, 45 min
+
+| `characteristics[crosslinking temperature]`
+| optional
+| Temperature at which crosslinking was performed
+| number with unit (°C); reserved words: not available, not applicable
+| 25°C, 4°C, 37°C, room temperature
+
+| `comment[crosslinker to protein ratio]`
+| optional
+| Molar ratio of crosslinker to protein
+| pattern: Ratio format (e.g., 50:1 or 1:1 w/w); reserved words: not available, not applicable
+| 50:1, 100:1, 1:1 w/w
+
+| `comment[quenching reagent]`
+| optional
+| Reagent used to quench the crosslinking reaction
+| pattern: Chemical name of quenching reagent; reserved words: not available, not applicable
+| Tris-HCl, ammonium bicarbonate, glycine
+
+|===
+
+[[template-top-down]]
+=== top-down
+
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/top-down/1.0.0/top-down.yaml[top-down/1.0.0/top-down.yaml] | **All versions:** 1.0.0
+
+SDRF template for top-down and middle-down proteomics experiments, where intact proteins (proteoforms) or large protein fragments are analyzed without full tryptic digestion. Extends ms-proteomics with the approach and resolution columns and top-down guidance for cleavage agent, dissociation method and modifications.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `comment[top-down approach]`
+| required
+| Top-down family of the experiment: top-down (MS:1003351), native top-down (MS:1003352), non-native top-down (MS:1003353), middle-down (MS:1003354) or targeted top-down. PSI-MS has no term for targeted top-down yet, so it is accepted as free text.
+| values: top-down proteomics, native top-down proteomics, non-native top-down proteomics, middle-down proteomics, ...
+| NT=top-down proteomics;AC=MS:1003351, NT=middle-down proteomics;AC=MS:1003354, targeted top-down proteomics
+
+| `comment[cleavage agent details]`
+| required
+| Enzyme or chemical used for protein cleavage. Use `not applicable` for intact-protein (top-down) experiments; middle-down experiments use a restricted enzyme such as Glu-C, Asp-N, Lys-C or Arg-C. _(Overrides the parent column: description, requirement, allow_not_applicable, allow_not_available, validators.)_
+| ontology: ms; reserved words: not applicable
+| not applicable, NT=Glu-C;AC=MS:1001917, NT=Asp-N;AC=MS:1001304
+
+| `comment[dissociation method]`
+| required
+| Fragmentation method used in MS2 (ETD, ECD, EThcD, HCD, CID, UVPD). A run that combines several methods repeats the column, one column per method. _(Overrides the parent column: ontology_accession, description, requirement, cardinality, allow_not_applicable, allow_not_available, validators.)_
+| ontology: ms, pride; reserved words: not available
+| NT=electron transfer dissociation;AC=MS:1000598, NT=beam-type collision-induced dissociation;AC=MS:1000422, NT=collision-induced dissociation;AC=MS:1000133, NT=ultraviolet photodissociation;AC=MS:1003246, ...
+
+| `comment[fractionation method]`
+| optional
+| Fractionation of intact proteins before MS analysis (GELFrEE, ion exchange, RPLC, SEC, CZE) _(Overrides the parent column: ontology_accession, description, requirement, allow_not_applicable, allow_not_available, validators.)_
+| ontology: pride, ms; reserved words: not available, not applicable
+| Ion-exchange chromatography, Size-exclusion chromatography (SEC), GELFrEE
+
+| `comment[ms1 resolution]`
+| recommended
+| Mass resolving power of the MS1 scans, optionally with the m/z it is specified at. Isotopically unresolved MS1 ("medium/high" data) changes how the data must be searched.
+| pattern: Resolving power, optionally followed by ' at <m/z>m/z'; reserved words: not available
+| 120000, 120000 at 200m/z, 60000 at 400m/z
+
+| `comment[ms2 resolution]`
+| recommended
+| Mass resolving power of the MS2 (fragment) scans, optionally with the m/z it is specified at
+| pattern: Resolving power, optionally followed by ' at <m/z>m/z'; reserved words: not available
+| 60000, 60000 at 200m/z, 30000 at 400m/z
+
+| `comment[modification parameters]`
+| recommended
+| Modifications known or expected to be present in the sample, at least the common ones (N-terminal and lysine acetylation, methylation, phosphorylation), one column per modification, for example `NT=Acetyl;AC=UNIMOD:1;PP=Protein N-term;MT=Variable`. Unlike in ms-proteomics, where the column lists the modifications set in the search, here it describes the sample, because intact proteins carry their modifications. _(Overrides the parent column: description, requirement, cardinality, allow_not_applicable, allow_not_available.)_
+| ontology: unimod, mod; reserved words: not available, not applicable
+| NT=Oxidation;MT=Variable;TA=M;AC=Unimod:35, NT=Carbamidomethyl;TA=C;MT=fixed;AC=UNIMOD:4
+
+| `comment[separation method]`
+| recommended
+| Online separation of the proteins before MS, for example reversed-phase liquid chromatography or capillary zone electrophoresis. Offline fractionation goes in comment[fractionation method].
+| pattern: Separation method as a CHMO (or PSI-MS) term (NT=...;AC=CHMO:NNNNNNN) or one of the common names; reserved words: not available, not applicable
+| NT=reversed-phase chromatography;AC=CHMO:0002302, NT=capillary electrophoresis;AC=CHMO:0001024, capillary zone electrophoresis
+
+| `comment[isolation window width]`
+| optional
+| Width of the precursor isolation window in m/z units
+| pattern: Width in m/z; reserved words: not available, not applicable
+| 3, 15
+
+| `comment[faims compensation voltage]`
+| optional
+| FAIMS compensation voltage(s) in V. Several voltages used in the same run are separated by semicolons.
+| pattern: Compensation voltage in V, several values separated by semicolons; reserved words: not available, not applicable
+| -50, -40;-60;-80, -45 V
+
+|===
+
+[[template-targeted-proteomics]]
+=== targeted-proteomics
+
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/targeted-proteomics/1.0.0/targeted-proteomics.yaml[targeted-proteomics/1.0.0/targeted-proteomics.yaml] | **All versions:** 1.0.0
+
+SDRF template for targeted proteomics experiments that spike in labelled standards (recombinant proteins or peptides) for absolute quantification. Extends ms-proteomics with the spiked-in panel, its production technique and lot.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[spiked compound]`
+| recommended
+| Spiked-in standards, in the key-value format of sample-metadata (CT=compound type, CN=compound name, CV=vendor, QY=quantity, AC=UniProt accession, PS=peptide sequence). Describe the panel as a mixture, for example CT=mixture;CN=ApoEdge;CV=ProteomEdge;QY=1 pmol. _(Overrides the parent column: description, requirement.)_
+| pattern: Key-value format for spiked compound details (CT=type, SP=species, QY=quantity, PS=sequence, AC=accession, CN=name, CV=vendor); reserved words: not available, not applicable
+| CT=peptide;PS=PEPTIDESEQ;QY=10 fmol, CT=protein;AC=A9WZ33;QY=20 nmol, CT=protein;SP=Homo sapiens;QY=1 pmol;AC=P37840, CT=mixture;CN=iRT mixture;CV=Biognosys;QY=1 pmol
+
+| `comment[targeted technique]`
+| required
+| Technique used to produce the labelled recombinant proteins or peptides of the spiked-in panel. It defines the structure of the standards and which part of each target they cover.
+| pattern: Technique used to produce the spiked-in standards; reserved words: not available
+| SIS-PrEST, AQUA, FLEXIQuant, PSAQ
+
+| `comment[panel name]`
+| required
+| Name of the spiked-in panel, which identifies its list of target proteins or peptides
+| pattern: Panel name; reserved words: not available
+| ApoEdge, ComplemEdge, LiverEdge
+
+| `comment[lot number]`
+| recommended
+| Lot number of the spiked-in panel used in the experiment, for traceability
+| pattern: Lot number; reserved words: not available, not applicable
+| 24001, lot_12345
+
+| `characteristics[sample matrix]`
+| recommended
+| Type of biological matrix used as input (e.g. serum, plasma, CSF, urine)
+| ontology: uberon, bto; reserved words: not available, not applicable
+| blood serum, blood plasma, cerebrospinal fluid, urine
+
+| `comment[plate]`
+| optional
+| Plate identifier for batch effect analysis
+| pattern: Plate identifier; reserved words: not available, not applicable
+| 1, 2
+
+|===
+
+[[template-cell-lines]]
+=== cell-lines
+
+**Version:** 1.1.0 (Released) | **Layer:** experiment | **Extends:** sample-metadata | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/cell-lines/1.1.0/cell-lines.yaml[cell-lines/1.1.0/cell-lines.yaml] | **All versions:** 1.1.0
+
+SDRF template for cell line samples with Cellosaurus-based annotation. Cell lines can originate from any organism - combine with appropriate organism template (human for HeLa, vertebrates for NIH 3T3, invertebrates for Sf9).
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[cell line]`
+| required
+| Name of the cell line
+| ontology: clo, bto, efo
+| HeLa, HEK293, MCF7, A549
+
+| `characteristics[disease]`
+| required
+| Disease state of the donor tissue from which the cell line was established _(Overrides the parent column: ontology_accession, description, requirement.)_
+| ontology: mondo, efo, doid, ncit, pato; reserved words: not available, not applicable
+| normal, breast cancer, infection, metabolic disease
+
+| `characteristics[cellosaurus accession]`
+| required
+| Cellosaurus accession number for the cell line
+| accession: cellosaurus; reserved words: not available
+| CVCL_0030, CVCL_0004
+
+| `characteristics[cellosaurus name]`
+| recommended
+| Official Cellosaurus name for the cell line
+| reserved words: not available
+|
+
+| `characteristics[sampling site]`
+| optional
+| Original source term, local provenance, or finer tissue-of-origin context for the cell line
+| ontology: uberon, bto; reserved words: not available, not applicable
+| cervix, kidney, breast
+
+| `characteristics[passage number]`
+| recommended
+| Passage number of the cell line used in the experiment
+| pattern: Passage number should be an integer or range; reserved words: not available, not applicable
+| 10, 15-20, 5
+
+| `characteristics[biorepository]`
+| optional
+| BioBank or source from which the cell line was obtained
+| pattern: Source of the cell line; reserved words: not available, not applicable
+| ATCC, DSMZ, ECACC, Sigma-Aldrich
+
+| `characteristics[cell line authentication]`
+| optional
+| Method used to authenticate the cell line identity
+| pattern: Authentication method used; reserved words: not available, not applicable
+| STR profiling, SNP fingerprinting, cytogenetic analysis
+
+| `characteristics[culture medium]`
+| recommended
+| Culture medium used to grow the cell line
+| ontology: ncit; reserved words: not available, not applicable
+| DMEM, RPMI 1640, MEM, Ham's F-12
+
+| `characteristics[developmental stage]`
+| optional
+| Developmental stage of the donor from which the cell line was derived
+| ontology: efo; reserved words: not available, not applicable
+| adult, embryonic, fetal, neonatal
+
+| `characteristics[ancestry category]`
+| optional
+| Ancestry category of the cell line donor (if known)
+| ontology: hancestro; reserved words: not available, not applicable
+| European, African, East Asian, South Asian
+
+| `characteristics[sample storage temperature]`
+| recommended
+| Storage temperature of the cell line (in Celsius)
+| number with unit (°C); reserved words: not available, not applicable
+| -80 °C, -20 °C, 4 °C
+
+|===
+
+[[template-metaproteomics]]
+=== metaproteomics
+
+**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** base | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/metaproteomics/1.0.0/metaproteomics.yaml[metaproteomics/1.0.0/metaproteomics.yaml] | **All versions:** 1.0.0
+
+Base SDRF template for metaproteomics experiments (microbial community proteomics). Extends base directly and defines MIxS-aligned sample metadata. When combined with ms-proteomics, sample-metadata columns (organism, disease, cell type) are excluded. Use a child template (human-gut, soil, water) for environment-specific fields.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[sample name]`
+| required
+| Identifier of the sample, provided for backward compatibility with MIxS samp_name (MIXS:0001107). May be identical to `source name` (defined in base); use this column when preserving the original MIxS sample label is required.
+| identifier; reserved words: not available, not applicable
+| Sample_1, Sample_2
+
+| `characteristics[environmental medium]`
+| required
+| Environmental material from which the sample was obtained (ENVO term). Corresponds to MIxS env_medium (MIXS:0000014).
+| ontology: envo; reserved words: not available, not applicable
+| soil, seawater, freshwater, feces, ...
+
+| `characteristics[project name]`
+| recommended
+| Name of the project within which the sequencing was organized (MIXS:0000092).
+| identifier; reserved words: not applicable
+| Bermuda_Atlantic_Time-series_Study, Metaproteomes_of_Seawater_Microbial_Communities
+
+| `characteristics[geographic location]`
+| recommended
+| Geographic location where sample was collected (GAZ term or coordinates). Corresponds to MIxS geo_loc_name (MIXS:0000010).
+| ontology: gaz; reserved words: not available, not applicable
+| Pacific Ocean, Amazon rainforest, 47.6062 N, 122.3321 W
+
+| `characteristics[collection date]`
+| optional
+| Date when sample was collected (ISO 8601)
+| date; reserved words: not available, not applicable
+| 2024, 2024-01, 2024-01-15
+
+| `characteristics[sample collection method]`
+| optional
+| Method used to collect the environmental sample
+| pattern: Collection method description; reserved words: not available, not applicable
+| grab sample, core sample, swab, filtration
+
+| `characteristics[depth]`
+| optional
+| Depth at which sample was collected. Corresponds to MIxS depth (MIXS:0000018).
+| number with unit (m, cm, mm); reserved words: not available, not applicable
+| 10 m, 50 cm, 100 m
+
+| `characteristics[altitude]`
+| optional
+| Altitude or elevation of sampling site. Corresponds to MIxS elevation (MIXS:0000093).
+| number with unit (m); reserved words: not available, not applicable
+| 500 m, 1200 m, 0 m
+
+| `characteristics[temperature]`
+| optional
+| Temperature at sampling location. Corresponds to MIxS temperature (MIXS:0000113).
+| number with unit (°C); reserved words: not available, not applicable
+| 25 °C, 4 °C, -20 °C
+
+| `characteristics[ph]`
+| optional
+| pH at sampling location
+| pattern: pH value; reserved words: not available, not applicable
+| 7.0, 5.5, 8.2
+
+| `characteristics[broad-scale environmental context]`
+| optional
+| Report the major environmental system the sample or specimen came from. This term describes the broad ecological context or biome and is typically represented using controlled vocabulary terms such as ENVO.
+| pattern: Broad environmental context or biome; reserved words: not available, not applicable
+| temperate forest biome, marine pelagic biome, agricultural field, desert biome
+
+| `characteristics[local environmental context]`
+| optional
+| Report the specific environmental setting or feature surrounding the sample within the broader ecosystem. This term provides finer-scale environmental context and is typically represented using controlled vocabulary terms such as ENVO.
+| pattern: Local environmental context; reserved words: not available, not applicable
+| rhizosphere, estuarine sediment, leaf litter, coral reef
+
+| `characteristics[sample storage]`
+| optional
+| Storage conditions for the sample before analysis
+| pattern: Storage conditions; reserved words: not available, not applicable
+| -80C, liquid nitrogen, 4C
+
+| `comment[metagenome accession]`
+| optional
+| Accession number for matched metagenome data
+| accession: ; reserved words: not available, not applicable
+| MGYA00001234, SRP123456
+
+| `characteristics[microbiome source]`
+| optional
+| Source of the microbiome being studied (e.g., gut microbiome, rhizosphere microbiome)
+| pattern: Microbiome source description; reserved words: not available, not applicable
+| gut microbiome, rhizosphere microbiome, oral microbiome, skin microbiome
+
+| `characteristics[biomass estimation]`
+| optional
+| Estimated microbial biomass in the sample
+| pattern: Biomass estimation; reserved words: not available, not applicable
+| 1e9 cells/g, high biomass, low biomass
+
+| `characteristics[host contamination]`
+| optional
+| Level of host protein contamination if known
+| pattern: Host contamination level; reserved words: not available, not applicable
+| low (<5%), moderate (5-20%), high (>20%)
+
+| `comment[contaminant database]`
+| optional
+| Contaminant database(s) used in database search
+| pattern: Contaminant database name(s); reserved words: not available, not applicable
+| cRAP, MaxQuant contaminants, cRAP;MaxQuant contaminants
+
+| `characteristics[mock community]`
+| optional
+| Identifier or name of mock community standard used
+| pattern: Mock community identifier; reserved words: not available, not applicable
+| ZymoBIOMICS Microbial Community Standard, ATCC MSA-1000
+
+| `characteristics[mock community composition]`
+| optional
+| Description of mock community composition (species and ratios)
+| pattern: Community composition description; reserved words: not available, not applicable
+| 8 bacteria + 2 yeasts at defined ratios, even mix of 10 species
+
+| `comment[expected organism list]`
+| optional
+| Semicolon-separated list of organisms expected in mock community
+| pattern: Semicolon-separated organism list; reserved words: not available, not applicable
+| E. coli;B. subtilis;S. cerevisiae;L. fermentum, Bacillus subtilis;Staphylococcus aureus
+
+|===
+
+[[template-human-gut]]
+=== human-gut
+
+**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** metaproteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/human-gut/1.0.0/human-gut.yaml[human-gut/1.0.0/human-gut.yaml] | **All versions:** 1.0.0
+
+SDRF template for human gut metaproteomics. Extends metaproteomics with host-associated columns aligned with the GSC MIxS human-gut extension (0016004). Combine with ms-proteomics for MS acquisition columns.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[host organism]`
+| required
+| Host organism for host-associated microbiome samples
+| ontology: ncbitaxon; reserved words: not applicable
+| Homo sapiens
+
+| `characteristics[host subject id]`
+| recommended
+| De-identified unique identifier for the host subject. Corresponds to MIxS host_subject_id (MIXS:0000861).
+| identifier; reserved words: not available, not applicable
+| subject_001, patient_A, anonymized
+
+| `characteristics[host disease status]`
+| recommended
+| Host disease diagnoses. Corresponds to MIxS host_disease_stat (MIXS:0000031).
+| ontology: mondo, doid; reserved words: not available, not applicable
+| inflammatory bowel disease, colorectal cancer, healthy
+
+| `characteristics[host body site]`
+| recommended
+| Body site where sample was obtained. Corresponds to MIxS host_body_site (MIXS:0000867).
+| ontology: uberon, bto; reserved words: not available, not applicable
+| stool, oral cavity, colon
+
+| `characteristics[host genotype]`
+| recommended
+| Observed genotype MIXS:0000365.
+| ontology: efo, gene; reserved words: not available, not applicable
+| homozygous, heterozygous
+
+| `characteristics[host phenotype]`
+| recommended
+| Phenotype of human or other host MIXS:0000274.
+| ontology: pato, hp; reserved words: not available, not applicable
+| polydactyly, arachnodactyly
+
+| `characteristics[host age]`
+| optional
+| Age of host at the time of sampling. Corresponds to MIxS host_age (MIXS:0000255).
+| pattern: Age in standard format (Y=year, M=month, W=week, D=day, H=hour); reserved words: not available, not applicable
+| 45Y, 8W, 3M
+
+| `characteristics[host sex]`
+| optional
+| Sex of the host organism. Corresponds to MIxS host_sex (MIXS:0000811).
+| values: male, female, intersex; reserved words: not available, not applicable
+|
+
+| `characteristics[host body-mass index]`
+| optional
+| Body mass index (weight/height^2). Corresponds to MIxS host_body_mass_index (MIXS:0000317).
+| pattern: BMI numeric value; reserved words: not available, not applicable
+| 22.5, 30.1, 18.5
+
+| `characteristics[host height]`
+| optional
+| Height of the host. Corresponds to MIxS host_height (MIXS:0000264).
+| number with unit (cm, m); reserved words: not available, not applicable
+| 175 cm, 1.75 m
+
+| `characteristics[host total mass]`
+| optional
+| Total mass of the host. Corresponds to MIxS host_tot_mass (MIXS:0000263).
+| number with unit (kg, g); reserved words: not available, not applicable
+| 70 kg, 85 kg
+
+| `characteristics[ethnicity]`
+| optional
+| Ethnicity of the host. Corresponds to MIxS ethnicity (MIXS:0000895).
+| pattern: Ethnicity description; reserved words: not available, not applicable
+| European, East Asian, African
+
+| `characteristics[host diet]`
+| optional
+| Diet type of the host. Corresponds to MIxS host_diet (MIXS:0000869).
+| pattern: Diet description; reserved words: not available, not applicable
+| omnivore, vegan, western diet, high-fiber
+
+| `characteristics[special diet]`
+| optional
+| Special dietary restrictions. Corresponds to MIxS special_diet (MIXS:0000905).
+| pattern: Special diet description; reserved words: not available, not applicable
+| gluten-free, low FODMAP, ketogenic
+
+| `characteristics[host last meal]`
+| optional
+| Content of last meal and time since feeding. Corresponds to MIxS host_last_meal (MIXS:0000870).
+| pattern: Last meal description; reserved words: not available, not applicable
+| breakfast 4 hours prior, fasting 12 hours
+
+| `characteristics[host family relationship]`
+| optional
+| Relationships to other hosts in the same study; can include multiple relationships MIXS:0000872.
+| pattern: family relationship description; reserved words: not available, not applicable
+| father, daughter
+
+| `characteristics[host occupation]`
+| optional
+| Most frequent job performed by subject MIXS:0000896.
+| pattern: occupation description; reserved words: not available, not applicable
+| teacher, engineer
+
+| `characteristics[gastrointestinal tract disorder]`
+| optional
+| History of GI tract disorders. Corresponds to MIxS gastroint_disord (MIXS:0000280).
+| pattern: GI disorder description; reserved words: not available, not applicable
+| Crohn's disease, ulcerative colitis, irritable bowel syndrome, none
+
+| `characteristics[liver disorder]`
+| optional
+| History of liver disorders. Corresponds to MIxS liver_disord (MIXS:0000282).
+| pattern: Liver disorder description; reserved words: not available, not applicable
+| none, fatty liver disease, hepatitis
+
+| `characteristics[antibiotic treatment]`
+| optional
+| Recent antibiotic exposure of the host
+| pattern: Antibiotic treatment description; reserved words: not available, not applicable
+| none, amoxicillin 7 days prior, broad-spectrum
+
+| `characteristics[ihmc medication code]`
+| optional
+| Medication codes (IHMC). Corresponds to MIxS ihmc_medication_code (MIXS:0000884).
+| pattern: Medication code(s); reserved words: not available, not applicable
+| none, A02BC01, N02BE01
+
+| `characteristics[host body product]`
+| optional
+| Substance produced by the body where sample was obtained. Corresponds to MIxS host_body_product (MIXS:0000888).
+| pattern: Body product description; reserved words: not available, not applicable
+| stool, mucus, saliva
+
+| `characteristics[host body temperature]`
+| optional
+| Core body temperature at sample collection. Corresponds to MIxS host_body_temp (MIXS:0000874).
+| number with unit (°C); reserved words: not available, not applicable
+| 36.6 °C, 37.2 °C
+
+| `characteristics[perturbation]`
+| optional
+| Type of perturbation applied. Corresponds to MIxS perturbation (MIXS:0000754).
+| pattern: Perturbation description; reserved words: not available, not applicable
+| antibiotic administration, dietary intervention, none
+
+| `characteristics[chemical administration]`
+| optional
+| Chemical compounds administered to the host. Corresponds to MIxS chem_administration (MIXS:0000751).
+| pattern: Chemical administration description; reserved words: not available, not applicable
+| metformin 500mg daily, probiotics
+
+| `characteristics[host pulse]`
+| optional
+| Resting pulse, measured as beats per minutes (MIXS:0000333).
+| number with unit (bpm); reserved words: not available, not applicable
+| 65 bpm, 72 bpm, 85 bpm
+
+| `characteristics[observed host symbionts]`
+| optional
+| The taxonomic name of the organism(s) found living in mutualistic, commensalistic, or parasitic symbiosis with the specific host (MIXS:0001298).
+| ontology: ncbitaxon; reserved words: not applicable
+| Bifidobacterium, Lactobacillus
+
+| `characteristics[medical history performed]`
+| optional
+| Whether full medical history was collected (MIXS:0000897).
+| pattern: Medical history performed description; reserved words: not available, not applicable
+| 45 year old male with a 2 week history of stomach pain.
+
+| `comment[sample storage temperature]`
+| optional
+| Temperature at which sample was stored (MIXS:0000110).
+| number with unit (°C); reserved words: not available, not applicable
+| -80 °C, -20 °C
+
+| `comment[sample storage location]`
+| optional
+| Location at which sample was stored (MIXS:0000755).
+| pattern: storage location description; reserved words: not available, not applicable
+| freezer, room
+
+| `comment[sample storage duration]`
+| optional
+| Duration for which the sample was stored (MIXS:0000116).
+| pattern: storage duration description; reserved words: not available, not applicable
+| 40 days, 6 months
+
+| `comment[sample volume or weight for DNA extraction]`
+| optional
+| Volume (ml) or mass (g) of total collected sample processed for DNA extraction (MIXS:0000111).
+| number with unit (ml,g); reserved words: not available, not applicable
+| 1 ml, 2 g
+
+| `comment[organism count]`
+| optional
+| Total cell count of any organism per gram, volume, or area of sample, including count (MIXS:0000103).
+| number with unit (CFU/ml); reserved words: not available, not applicable
+| 500 CFU/ml, 2000 CFU/ml
+
+| `comment[oxygenation status of sample]`
+| optional
+| Oxygenation status of sample (MIXS:0000753).
+| number with unit (mmHg); reserved words: not available, not applicable
+| 80 mmHg, 100 mmHg
+
+| `comment[miscellaneous parameter]`
+| optional
+| Any other measurement performed or parameter collected, that is not listed here (MIXS:0000752).
+| pattern: miscellaneous parameter description; reserved words: not available, not applicable
+| none
+
+|===
+
+[[template-soil]]
+=== soil
+
+**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** metaproteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/soil/1.0.0/soil.yaml[soil/1.0.0/soil.yaml] | **All versions:** 1.0.0
+
+SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific columns aligned with the GSC MIxS soil extension (0016012). Combine with ms-proteomics for MS acquisition columns.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[soil type]`
+| recommended
+| Soil classification type (ENVO term)
+| ontology: envo; reserved words: not available, not applicable
+| sandy loam, clay, peat, silt
+
+| `characteristics[elevation]`
+| optional
+| Height of the sampling site above mean sea level.
+| values: 10 feet, 30 feet, 2 cm; reserved words: not available, not applicable
+|
+
+| `characteristics[slope gradient]`
+| optional
+| The angle between ground surface and a horizontal line (MIxS:0000646).
+| values: 10 %, 30 %; reserved words: not available, not applicable
+|
+
+| `characteristics[slope aspect]`
+| optional
+| The direction a slope faces (MIxS:0000647).
+| values: 300 degrees, north west, south; reserved words: not available, not applicable
+|
+
+| `characteristics[profile position]`
+| optional
+| Cross-sectional position in the hillslope where sample was collected (MIxS:0001084).
+| values: summit, shoulder, backslope; reserved words: not available, not applicable
+|
+
+| `characteristics[drainage classification]`
+| optional
+| Drainage classification from a standard system such as the USDA system (MIxS:0001085).
+| values: well drained, poorly drained, very poorly drained; reserved words: not available, not applicable
+|
+
+| `characteristics[soil type method]`
+| optional
+| Method used to determine or classify soil type, including the classification system, field assessment protocol, or laboratory procedure applied (MIXS:0000334).
+| pattern: Description of the soil type determination or classification method; reserved words: not available, not applicable
+| USDA Soil Taxonomy classification, WRB soil classification system, Field assessment according to FAO Guidelines for Soil Description, National Soil Resources Institute classification protocol
+
+| `characteristics[current land use]`
+| optional
+| Present state of sample site (MIXS:0001080).
+| pattern: Land use type; reserved words: not available, not applicable
+| agricultural, forest, urban, grassland, ...
+
+| `characteristics[current vegetation]`
+| optional
+| Current vegetation type at sampling site. Corresponds to MIxS cur_vegetation (MIXS:0000312).
+| ontology: envo; reserved words: not available, not applicable
+| grassland, deciduous forest, cropland
+
+| `comment[current vegetation method]`
+| optional
+| method used in vegetation classification (MIXS:0000314).
+| values: vegetation survey, quadrant sampling; reserved words: not available, not applicable
+|
+
+| `characteristics[history of previous land use]`
+| optional
+| Previous land use and dates (MIXS:0000315).
+| values: agricultural land 15 years, grassland forest 5 years; reserved words: not available, not applicable
+|
+
+| `comment[history of previous land use method]`
+| optional
+| Reference or method used in determining previous land use (MIXS:0000316).
+| values: land registry records, historical archives; reserved words: not available, not applicable
+|
+
+| `characteristics[crop rotation]`
+| optional
+| Crop rotation history. Corresponds to MIxS crop_rotation (MIXS:0000318).
+| pattern: Crop rotation description; reserved words: not available, not applicable
+| corn-soybean rotation, wheat-fallow, continuous corn
+
+| `characteristics[history of agrochemical additions]`
+| optional
+| Addition of fertilizers, pesticides, etc. - amount and time of applications (MIXS:0000639).
+| values: urea 2mg/L, 2020-01-01, superphosphate 5mg/L, 2019-02-19; reserved words: not available, not applicable
+|
+
+| `characteristics[history of tillage]`
+| optional
+| tilling methods (MIXS:0001081).
+| values: chisel, digging spade; reserved words: not available, not applicable
+|
+
+| `characteristics[history of fire]`
+| optional
+| evidence of fire (MIXS:0001086).
+| date; reserved words: not available, not applicable
+| 09-10-2025, 10-02-2002
+
+| `characteristics[history of flooding]`
+| optional
+| evidence of flooding (MIXS:0000319).
+| date; reserved words: not available, not applicable
+| 09-10-2025, 10-02-2002
+
+| `characteristics[history of extreme event]`
+| optional
+| events that may have affected microbial populations (MIXS:0000320).
+| date; reserved words: not available, not applicable
+| 09-10-2025, 10-02-2002
+
+| `characteristics[soil horizon]`
+| optional
+| Soil horizon from which sample was collected
+| values: O horizon, A horizon, B horizon, C horizon, ...; reserved words: not available, not applicable
+|
+
+| `comment[horizon method]`
+| optional
+| method used in determining the horizon (MIXS:0000321).
+| pattern: Horizon method description; reserved words: not available, not applicable
+| USDA Field Book, FAO Guidelines for Soil Profile Description, none
+
+| `characteristics[soil taxonomic of FAO classification]`
+| optional
+| Soil classification from the FAO World soil distribution (MIxS:0001083)
+| values: acrisols, calcisols, durisols, gleysols; reserved words: not available, not applicable
+|
+
+| `characteristics[link classification information]`
+| optional
+| Link to digitized soil maps or other soil classification information (MIXS:0000329).
+| pattern: URL, DOI, or PMID linking to classification information; reserved words: not available, not applicable
+| https://example.com/soil-map, doi:10.1000/xyz123, PMID:12345678
+
+| `characteristics[soil taxonomic local classification]`
+| optional
+| Soil classification based on local soil classification system (MIXS:0000330).
+| pattern: Local soil classification term or description; reserved words: not available, not applicable
+| Chernozem, Podzol, Local classification type A
+
+| `characteristics[soil local classification method]`
+| optional
+| Method used for local soil classification, including reference to the classification system or methodology applied (MIXS:0000331).
+| pattern: Description or reference to the local soil classification method; reserved words: not available, not applicable
+| FAO soil classification guidelines, USDA Soil Taxonomy methodology, National soil classification system (UK)
+
+| `characteristics[soil texture]`
+| optional
+| The relative proportion of different grain sizes of mineral particles in a soil, expressed as percentages of sand, silt, and clay, optionally including a textural class (MIXS:0000335).
+| pattern: Soil texture expressed as percentages and/or textural class; reserved words: not available, not applicable
+| 40% sand 40% silt 20% clay, 30-50 silty clay loam, silty clay loam
+
+| `characteristics[soil texture method]`
+| optional
+| Method used to determine soil texture, including reference to the analytical or classification approach applied.(MIXS:0000336)
+| pattern: Description or reference to the soil texture determination method; reserved words: not available, not applicable
+| Hydrometer method, Laser diffraction particle size analysis, Pipette method
+
+| `characteristics[link climate information]`
+| optional
+| Link to climate resource associated with the sampling site. (MIXS:0000328)
+| pattern: URL, DOI, or PMID linking to climate information; reserved words: not available, not applicable
+| https://climate-data.org/location123, doi:10.1000/climate456, PMID:98765432
+
+| `characteristics[mean annual temperature]`
+| optional
+| Mean annual temperature at the sampling site, typically expressed in degrees Celsius.(MIXS:0000135)
+| values: ; reserved words: not available, not applicable
+| 12.5 oC, 25 oC
+
+| `characteristics[mean seasonal temperature]`
+| optional
+| Mean seasonal temperature range or average during a defined season at the sampling site. (MIXS:0000136)
+| pattern: Seasonal temperature description or value; reserved words: not available, not applicable
+| summer 18°C, winter -2 to 5°C
+
+| `characteristics[mean annual precipitation]`
+| optional
+| Total annual precipitation at the sampling site, typically measured in millimeters per year.(MIXS:0000140)
+| number with unit (mm/year); reserved words: not available, not applicable
+| 800/year, 1200.5/year
+
+| `characteristics[mean seasonal precipitation]`
+| optional
+| Precipitation amount during a defined season at the sampling site. (MIXS:0000141)
+| pattern: Seasonal precipitation description or value; reserved words: not available, not applicable
+| summer 120 mm, winter 300 mm
+
+| `characteristics[pH method]`
+| optional
+| Method used to determine pH in the sample.(MIXS:0001106)
+| pattern: Description of pH measurement method; reserved words: not available, not applicable
+| pH measured in water (1:2.5 soil:solution ratio), pH measured in CaCl2 solution
+
+| `characteristics[organic matter]`
+| optional
+| Organic matter content of the sample.(MIXS:0000204)
+| number with unit (%); reserved words: not available, not applicable
+| 5.2 %, 12 %
+
+| `characteristics[total organic carbon]`
+| optional
+| Total organic carbon content. Corresponds to MIxS tot_org_carb (MIXS:0000533).
+| pattern: Total organic carbon with unit; reserved words: not available, not applicable
+| 15.2 g/kg, 2.5 %
+
+| `characteristics[total organic carbon method]`
+| optional
+| Method used to determine total organic carbon.(MIXS:0000337)
+| pattern: Description of TOC measurement method; reserved words: not available, not applicable
+| dry combustion method, Walkley-Black method
+
+| `characteristics[organic nitrogen]`
+| optional
+| Organic nitrogen content of the sample.(MIXS:0000205)
+| number with unit (%); reserved words: not available, not applicable
+| 0.2 %, 1.5 %
+
+| `characteristics[total nitrogen content]`
+| optional
+| Total nitrogen content of the sample.(MIXS:0000530)
+| number with unit (%); reserved words: not available, not applicable
+| 0.5 %, 2.1 %
+
+| `characteristics[total nitrogen content method]`
+| optional
+| Method used to determine total nitrogen content.(MIXS:0000338)
+| pattern: Description of nitrogen measurement method; reserved words: not available, not applicable
+| Kjeldahl method, Dumas combustion method
+
+| `characteristics[water content]`
+| optional
+| Water content of soil sample. Corresponds to MIxS water_content (MIXS:0000185).
+| pattern: Water content with unit; reserved words: not available, not applicable
+| 25 %, 0.25 g/g
+
+| `characteristics[soil water content method]`
+| optional
+| Method used to determine soil water content.(MIXS:0000323)
+| pattern: Description of water content measurement method; reserved words: not available, not applicable
+| gravimetric method, time-domain reflectometry
+
+| `comment[microbial biomass]`
+| optional
+| Microbial biomass present in the sample.(MIXS:0000650)
+| number with unit (mg/kg); reserved words: not available, not applicable
+| 250 mg/kg, 1200 mg/kg
+
+| `comment[microbial biomass method]`
+| optional
+| Method used to determine microbial biomass.(MIXS:0000339)
+| pattern: Description of microbial biomass measurement method; reserved words: not available, not applicable
+| chloroform fumigation extraction, substrate-induced respiration
+
+| `characteristics[extreme unusual properties of heavy metals]`
+| optional
+| Concentration of heavy metals in the sample, including elements such as lead, cadmium, mercury, and others.(MIXS:0000652)
+| pattern: Heavy metal concentrations with units or description; reserved words: not available, not applicable
+| Pb 50 mg/kg; Cd 2 mg/kg, Hg 0.5 mg/kg
+
+| `characteristics[extreme unusual properties of heavy metals method]`
+| optional
+| Method used to determine heavy metal concentrations in the sample.(MIXS:0000343)
+| pattern: Description of heavy metal measurement method; reserved words: not available, not applicable
+| ICP-MS analysis, Atomic absorption spectroscopy
+
+| `characteristics[aluminum saturation]`
+| optional
+| Aluminum saturation of the soil, typically expressed as a percentage of cation exchange capacity occupied by aluminum.(MIXS:0000607)
+| number with unit (%); reserved words: not available, not applicable
+| 15 %, 45.5 %
+
+| `characteristics[aluminum saturation method]`
+| optional
+| Method used to determine aluminum saturation in the sample.(MIXS:0000324)
+| pattern: Description of aluminum saturation measurement method; reserved words: not available, not applicable
+| KCl extraction followed by titration, ICP-OES after extraction
+
+| `characteristics[sieving]`
+| optional
+| Size of mesh used to sieve the sample prior to analysis.(MIXS:0000322)
+| pattern: Sieve size or description; reserved words: not available, not applicable
+| 2 mm mesh, 500 µm sieve
+
+| `comment[sample volume or weight for DNA extraction]`
+| optional
+| Volume or weight of sample used for DNA extraction.(MIXS:0000111)
+| pattern: Sample amount with unit; reserved words: not available, not applicable
+| 0.5 g, 10 mL
+
+| `characteristics[pooling of DNA extracts]`
+| optional
+| Whether multiple DNA extracts were pooled prior to sequencing.(MIXS:0000325)
+| pattern: Indication of DNA extract pooling; reserved words: not available, not applicable
+| yes, pooled from 3 replicates, no
+
+| `comment[storage conditions]`
+| optional
+| Storage conditions of the sample prior to analysis, including temperature and duration if known.(MIXS:0000327)
+| pattern: Storage condition description; reserved words: not available, not applicable
+| -80°C for 6 months, 4°C short-term storage, room temperature
+
+| `comment[link to additional analysis]`
+| optional
+| Link to additional analysis results or external resources related to the sample.(MIXS:0000340)
+| pattern: URL, DOI, or PMID linking to additional analysis; reserved words: not available, not applicable
+| https://example.com/analysis-results, doi:10.1000/analysis123, PMID:12345678
+
+| `comment[miscellaneous parameter]`
+| optional
+| Any additional parameter not captured by other fields; should include a name and value.(MIXS:0000752)
+| pattern: Parameter name and value in key:value format; reserved words: not available, not applicable
+| enzyme_activity: high, soil_color: dark brown
+
+|===
+
+[[template-water]]
+=== water
+
+**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** metaproteomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/water/1.0.0/water.yaml[water/1.0.0/water.yaml] | **All versions:** 1.0.0
+
+SDRF template for aquatic metaproteomics. Extends metaproteomics with water-specific columns aligned with the GSC MIxS water extension (0016014). Combine with ms-proteomics for MS acquisition columns.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `characteristics[water body type]`
+| required
+| Type of water body from which the sample was collected. Use ocean or ocean water for ocean samples; this value selects which sampling and chemistry columns are required.
+| values: ocean, ocean water, lake, river, ...; reserved words: not available, not applicable
+|
+
+| `characteristics[filter type]`
+| optional
+| The material and format of the filter used to retain the sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| pattern: Filter membrane or device; reserved words: not available, not applicable
+| polycarbonate, glass fiber, PES, cellulose nitrate
+
+| `characteristics[filter size]`
+| optional
+| The pore size of the filter used to collect particulate material from a sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (um); reserved words: not available, not applicable
+| 0.22 um, 0.7 um
+
+| `characteristics[prefilter type]`
+| optional
+| The material and format of each upstream filter used before the collection filter. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| pattern: Prefilter type; reserved words: not available, not applicable
+| nylon mesh, 200 um mesh, none
+
+| `characteristics[sample collection time]`
+| optional
+| The time the sample was collected. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies. Date is recorded in characteristics[collection date].
+| pattern: Collection time as HH:MM or HH:MM:SS, optional timezone; reserved words: not available, not applicable
+| 13:33, 08:15:00, 14:05:00Z
+
+| `characteristics[sampling depth zone]`
+| recommended
+| Ecological depth zone of the sampling site
+| values: epipelagic, mesopelagic, bathypelagic, abyssopelagic, ...; reserved words: not available, not applicable
+|
+
+| `characteristics[elevation]`
+| recommended
+| Height of the sampling site above mean sea level.
+| number with unit (feet, cm); reserved words: not available, not applicable
+| 10 feet, 30 feet, 2 cm
+
+| `characteristics[tidal stage]`
+| recommended
+| Stage of tide (MIXS:0000750).
+| values: high tide, low tide; reserved words: not available, not applicable
+|
+
+| `characteristics[total depth of water volume]`
+| recommended
+| Measurement of total depth of water column (MIXS:0000634).
+| number with unit (m); reserved words: not available, not applicable
+| 35 m, 10 m, 200 m
+
+| `characteristics[water current]`
+| recommended
+| Measured speed and direction of water flow
+| number with unit (m/s); reserved words: not available, not applicable
+| 0.35 m/s, 0.10 m/s
+
+| `characteristics[mean friction velocity]`
+| recommended
+| Measurement of mean friction velocity (MIXS:0000498).
+| number with unit (m/s); reserved words: not available, not applicable
+| 0.035 m/s, 0.010 m/s
+
+| `characteristics[mean peak friction velocity]`
+| recommended
+| Measurement of mean peak friction velocity (MIXS:0000502).
+| number with unit (m/s); reserved words: not available, not applicable
+| 0.015 m/s, 0.045 m/s
+
+| `characteristics[pressure]`
+| recommended
+| Pressure to which the sample is subject to, in atmospheres (MIXS:0000412)
+| number with unit (dbar); reserved words: not available, not applicable
+| 15 dbar, 25 dbar
+
+| `characteristics[salinity]`
+| optional
+| Salinity measurement. Corresponds to MIxS salinity (MIXS:0000183).
+| pattern: Salinity value with unit or descriptive term; reserved words: not available, not applicable
+| 35 PSU, freshwater, brackish
+
+| `characteristics[conductivity]`
+| optional
+| Electrical conductivity of water sample. Corresponds to MIxS conduc (MIXS:0000544).
+| pattern: Conductivity with unit; reserved words: not available, not applicable
+| 450 uS/cm, 1.2 mS/cm
+
+| `characteristics[density]`
+| optional
+| Density of the sample, which is its mass per unit volume (aka volumetric mass density) (MIXS:0000435).
+| number with unit (kg/m3); reserved words: not available, not applicable
+| 1022 kg/m3, 1050 kg/m3
+
+| `characteristics[redox potential]`
+| optional
+| Redox potential, measured relative to a hydrogen cell, indicating oxidation or reduction potential (MIXS:0000182).
+| number with unit (V); reserved words: not available, not applicable
+| 1.2 V, 0.80 V
+
+| `characteristics[fluorescence]`
+| optional
+| Raw or converted fluorescence of water (MIXS:0000704).
+| number with unit (RFU); reserved words: not available, not applicable
+| 1.2 RFU, 3.8 RFU
+
+| `characteristics[light intensity]`
+| optional
+| Light intensity at sampling depth. Corresponds to MIxS light_intensity (MIXS:0000706).
+| pattern: Light intensity with unit; reserved words: not available, not applicable
+| 500 lux, 100 umol/m2/s
+
+| `characteristics[turbidity]`
+| optional
+| Turbidity measurement. Corresponds to MIxS turbidity (MIXS:0000191).
+| pattern: Turbidity with unit; reserved words: not available, not applicable
+| 5.2 NTU, 12 FNU
+
+| `characteristics[downward PAR]`
+| optional
+| Visible waveband radiance and irradiance measurements in the water column (MIXS:0000703).
+| number with unit (µmol); reserved words: not available, not applicable
+| 120 µmol, 15 µmol
+
+| `characteristics[photon flux]`
+| optional
+| Measurement of photon flux (MIXS:0000725).
+| number with unit (µmol); reserved words: not available, not applicable
+| 120 µmol, 15 µmol
+
+| `characteristics[nitrate]`
+| optional
+| Nitrate concentration. Corresponds to MIxS nitrate (MIXS:0000425).
+| number with unit (mg/L, umol/L); reserved words: not available, not applicable
+| 0.5 mg/L, 10 umol/L
+
+| `characteristics[nitrite]`
+| optional
+| Nitrite concentration. Corresponds to MIxS nitrite (MIXS:0000426).
+| number with unit (mg/L); reserved words: not available, not applicable
+| 0.5 mg/L, 1 mg/L
+
+| `characteristics[nitrogen]`
+| optional
+| Nitrogen concentration. Corresponds to MIxS nitrogen (MIXS:0000504).
+| number with unit (mg/L); reserved words: not available, not applicable
+| 10 mg/L, 15 mg/L
+
+| `characteristics[ammonium]`
+| optional
+| Ammonium concentration. Corresponds to MIxS ammonium (MIXS:0000427).
+| number with unit (mg/L); reserved words: not available, not applicable
+| 1 mg/L, 1.5 mg/L
+
+| `characteristics[phosphate]`
+| optional
+| Phosphate concentration. Corresponds to MIxS phosphate (MIXS:0000505).
+| number with unit (mg/L, umol/L); reserved words: not available, not applicable
+| 0.1 mg/L, 1.5 umol/L
+
+| `characteristics[dissolved inorganic nitrogen]`
+| optional
+| Dissolved inorganic nitrogen concentration (MIXS:0000698).
+| number with unit (mmol/L); reserved words: not available, not applicable
+| 761 mmol/L, 500 mmol/L
+
+| `characteristics[total inorganic nitrogen]`
+| optional
+| total inorganic nitrogen concentration (MIXS:0000745).
+| number with unit (mg/L); reserved words: not available, not applicable
+| 76 mg/L, 40 mg/L
+
+| `characteristics[total dissolved nitrogen]`
+| optional
+| total dissolved nitrogen concentration (MIXS:0000744).
+| number with unit (mg/L); reserved words: not available, not applicable
+| 76 mg/L, 40 mg/L
+
+| `characteristics[dissolved inorganic phosphorus]`
+| optional
+| Dissolved inorganic phosphorus concentration (MIXS:0000106).
+| number with unit (mmol/L); reserved words: not available, not applicable
+| 76 mmol/L, 56 mmol/L
+
+| `characteristics[total nitrogen concentration]`
+| optional
+| total nitrogen concentration (MIXS:0000102).
+| number with unit (mmol/L); reserved words: not available, not applicable
+| 76 mmol/L, 56 mmol/L
+
+| `characteristics[total phosphorus]`
+| optional
+| total phosphorus concentration. Corresponds to MIxS total phosphorus (MIXS:0000117).
+| number with unit (mg/L); reserved words: not available, not applicable
+| 0.03 mg/L, 0.05mg/L
+
+| `characteristics[soluble reactive phosphorus]`
+| optional
+| soluble reactive phosphorus concentration (MIXS:0000738).
+| number with unit (mg/L); reserved words: not available, not applicable
+| 0.1 mg/L, 0.2 mg/L
+
+| `characteristics[silicate]`
+| optional
+| ssilicate concentration. Corresponds to MIxS(MIXS:0000184).
+| number with unit (mmol/L); reserved words: not available, not applicable
+| 0.05 mmol/L, 0.08 mmol/L
+
+| `characteristics[alkalinity]`
+| optional
+| Alkalinity measurement. Corresponds to MIxS alkalinity (MIXS:0000421).
+| number with unit (mg/L, meq/L); reserved words: not available, not applicable
+| 120 mg/L, 2.5 meq/L
+
+| `characteristics[alkalinity method]`
+| optional
+| Method used for alkalinity measurement (MIXS:0000298).
+| identifier; reserved words: not applicable
+| titration
+
+| `characteristics[calcium]`
+| optional
+| Calcium concentration. Corresponds to MIxS:0000432.
+| number with unit (mmol/L); reserved words: not available, not applicable
+| 0.2 mmol/L, 2.5 mmol/L
+
+| `characteristics[magnesium]`
+| optional
+| Magnesium concentration. Corresponds to MIxS:0000431.
+| number with unit (mmol/kg); reserved words: not available, not applicable
+| 25 mmol/kg, 52.8 mmol/kg
+
+| `characteristics[potassium]`
+| optional
+| Potassium concentration. Corresponds to MIxS(MIXS:0000430).
+| number with unit (mg/L); reserved words: not available, not applicable
+| 463 mg/L, 300 mg/L
+
+| `characteristics[sodium]`
+| optional
+| Sodium concentration. Corresponds to MIxS(MIXS:0000428).
+| number with unit (mg/L); reserved words: not available, not applicable
+| 10.5 mg/L, 12 mg/L
+
+| `characteristics[chloride]`
+| optional
+| Sodium concentration. Corresponds to MIxS(MIXS:0000429).
+| number with unit (mg/L); reserved words: not available, not applicable
+| 5000 mg/L, 3500 mg/L
+
+| `characteristics[sulfate]`
+| optional
+| Sulfate concentration. Corresponds to MIxS(MIXS:0000423).
+| number with unit (mmol/L); reserved words: not available, not applicable
+| 5 mmol/L, 3.5 mmol/L
+
+| `characteristics[sulfide]`
+| optional
+| Sulfide concentration. Corresponds to MIxS(MIXS:0000424).
+| number with unit (mmol/L); reserved words: not available, not applicable
+| 2 mmol/L, 1.5 mmol/L
+
+| `characteristics[bromide]`
+| optional
+| Bromide concentration. Corresponds to MIxS(MIXS:0000176).
+| number with unit (ppm); reserved words: not available, not applicable
+| 0.05 ppm, 0.01 ppm
+
+| `characteristics[total dissolved iron concentration]`
+| optional
+| Concentration of iron (Fe) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L); reserved words: not available, not applicable
+| 0.5 nmol/L, 1.2 nmol/L
+
+| `characteristics[total dissolved zinc concentration]`
+| optional
+| Concentration of zinc (Zn) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L); reserved words: not available, not applicable
+| 5 nmol/L, 2.3 nmol/L
+
+| `characteristics[total dissolved cobalt concentration]`
+| optional
+| Concentration of cobalt (Co) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L); reserved words: not available, not applicable
+| 0.03 nmol/L, 0.05 nmol/L
+
+| `characteristics[total dissolved cadmium concentration]`
+| optional
+| Concentration of cadmium (Cd) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L); reserved words: not available, not applicable
+| 0.6 nmol/L, 0.2 nmol/L
+
+| `characteristics[total dissolved copper concentration]`
+| optional
+| Concentration of copper (Cu) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L); reserved words: not available, not applicable
+| 1.2 nmol/L, 0.8 nmol/L
+
+| `characteristics[total dissolved nickel concentration]`
+| optional
+| Concentration of nickel (Ni) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L); reserved words: not available, not applicable
+| 4 nmol/L, 2 nmol/L
+
+| `characteristics[total dissolved manganese concentration]`
+| optional
+| Concentration of manganese (Mn) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (nmol/L, umol/L); reserved words: not available, not applicable
+| 0.4 nmol/L, 2.5 nmol/L
+
+| `characteristics[atmospheric data]`
+| optional
+| Measurement of atmospheric data; can include multiple data (MIXS:0001097).
+| pattern: Diet description; reserved words: not available, not applicable
+| wind speed; 9 knots, humidity; 75%
+
+| `characteristics[dissolved organic carbon]`
+| optional
+| Dissolved organic carbon concentration. Corresponds to MIxS (MIXS:0000433)
+| number with unit (mmol/L); reserved words: not available, not applicable
+| 197 mmol/L, 75 mmol/L
+
+| `characteristics[dissolved inorganic carbon]`
+| optional
+| Dissolved inorganic carbon concentration. Corresponds to MIxS (MIXS:0000434)
+| number with unit (mmol/kg); reserved words: not available, not applicable
+| 2059 mmol/kg, 1075 mmol/kg
+
+| `characteristics[dissolved carbon dioxide]`
+| optional
+| Dissolved carbon dioxide concentration. Corresponds to MIxS (MIXS:0000436)
+| number with unit (mg/L); reserved words: not available, not applicable
+| 5 mg/L, 10 mg/L
+
+| `characteristics[dissolved oxygen]`
+| optional
+| Dissolved oxygen concentration. Corresponds to MIxS diss_oxygen (MIXS:0000119). Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| pattern: Dissolved oxygen with unit or descriptive term; reserved words: not available, not applicable
+| 8.5 mg/L, hypoxic, anoxic
+
+| `characteristics[dissolved hydrogen]`
+| optional
+| Dissolved hydrogen concentration. Corresponds to MIxS (MIXS:0000179).
+| number with unit (mmol/L); reserved words: not available, not applicable
+| 0.3 mmol/L, 0.5 mmol/L
+
+| `characteristics[dissolved organic nitrogen]`
+| optional
+| Dissolved organic nitrogen concentration. Corresponds to MIxS (MIXS:0000162).
+| number with unit (mmol/L); reserved words: not available, not applicable
+| 0.04 mmol/L, 0.05 mmol/L
+
+| `characteristics[organic carbon]`
+| optional
+| Organic carbon concentration. Corresponds to MIxS (MIXS:0000508).
+| number with unit (ug/L); reserved words: not available, not applicable
+| 1.5 ug/L, 1 ug/L
+
+| `characteristics[organic matter]`
+| optional
+| Organic matter concentration. Corresponds to MIxS (MIXS:0000204).
+| number with unit (ug/L); reserved words: not available, not applicable
+| 1.75 ug/L, 1 ug/L
+
+| `characteristics[organic nitrogen]`
+| optional
+| Organic nitrogen concentration. Corresponds to MIxS (MIXS:0000205).
+| number with unit (umol/L); reserved words: not available, not applicable
+| 4 umol/L, 1 umol/L
+
+| `characteristics[particulate organic carbon]`
+| optional
+| Particulate organic carbon concentration. Corresponds to MIxS (MIXS:0000515).
+| number with unit (umol/L); reserved words: not available, not applicable
+| 1.92 umol/L, 1 umol/L
+
+| `characteristics[particulate organic nitrogen]`
+| optional
+| Particulate organic nitrogen concentration. Corresponds to MIxS (MIXS:0000719).
+| number with unit (umol/L); reserved words: not available, not applicable
+| 0.3 umol/L, 0.5 umol/L
+
+| `characteristics[total particulate carbon]`
+| optional
+| Total particulate carbon content. Corresponds to MIxS (MIXS:0000747).
+| number with unit (umol/L, ug/L); reserved words: not available, not applicable
+| 35 umol/L, 5 ug/L
+
+| `characteristics[carbon nitrogen ratio]`
+| optional
+| Carbon to nitrogen concentration. Corresponds to MIxS (MIXS:0000310).
+| pattern: carbon nitrogen measurement value; reserved words: not available, not applicable
+| 0.475, 0.34576
+
+| `characteristics[suspended particulate matter]`
+| optional
+| Suspended particulate matter concentration. Corresponds to MIxS (MIXS:0000741).
+| number with unit (mg/L); reserved words: not available, not applicable
+| 0.5 mg/L, 1 mg/L
+
+| `characteristics[n-alkanes]`
+| optional
+| Concentration or composition of n-alkanes present in the sample. n-Alkanes are straight-chain saturated hydrocarbons that can be used as indicators of organic matter sources and environmental conditions.
+| pattern: n-alkane concentration, composition, or distribution; reserved words: not available, not applicable
+| C15-C35 n-alkane profile determined by GC-MS, Total n-alkanes 150 µg/g dry weight
+
+| `characteristics[chlorophyll]`
+| optional
+| Chlorophyll concentration (MIXS:0000177). Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
+| number with unit (ug/L, mg/L); reserved words: not available, not applicable
+| 2.5 ug/L, 0.1 mg/L
+
+| `characteristics[primary production]`
+| optional
+| Primary production measurement
+| number with unit (mg/m3/day, g/m2/day); reserved words: not available, not applicable
+| 100 mg/m3/day, 10 g/m2/day
+
+| `comment[bacterial production]`
+| optional
+| bacterial production measurement (MIXS:0000683)
+| number with unit (mg/m3/day); reserved words: not available, not applicable
+| 5 mg/m3/day, 10 mg/m3/day
+
+| `characteristics[bacterial respiration]`
+| optional
+| bacterial respiration measurement (MIXS:0000684)
+| number with unit (ug/m3/day, umolO2/L/hr); reserved words: not available, not applicable
+| 300 umolO2/L/hr, 100 umolO2/L/hr
+
+| `characteristics[bacterial carbon production]`
+| optional
+| bacterial carbon production measurement (MIXS:0000173)
+| number with unit (ug/L/hr); reserved words: not available, not applicable
+| 2.53 ug/L/hr, 1.23 ug/L/hr
+
+| `characteristics[aminopeptidase activity]`
+| optional
+| Aminopeptidase activity measurement (MIXS:0000172)
+| number with unit (mol/L/hr); reserved words: not available, not applicable
+| 0.253 mol/L/hr, 0.123 mol/L/hr
+
+| `characteristics[glucosidase activity]`
+| optional
+| glucosidase activity measurement (MIXS:0000137)
+| number with unit (mol/L/hr); reserved words: not available, not applicable
+| 5 mol/L/hr, 3 mol/L/hr
+
+| `characteristics[phaeopigments]`
+| optional
+| phaeopigments concentration (MIXS:0000180)
+| number with unit (mg/m3); reserved words: not available, not applicable
+| 2.5 mg/m3, 3 mg/m3
+
+| `characteristics[biomass]`
+| optional
+| Total cell count of any organism (MIXS:0000174)
+| number with unit (ton, kg, g); reserved words: not available, not applicable
+| 25 g, 3 kg
+
+| `comment[organism count]`
+| optional
+| phaeopigments concentration (MIXS:0000103)
+| number with unit (CFU/ml); reserved words: not available, not applicable
+| 500 CFU/ml, 2000 CFU/ml
+
+| `comment[oxygenation status of sample]`
+| optional
+| Oxygenation status of sample (MIXS:0000753).
+| number with unit (mmHg); reserved words: not available, not applicable
+| 80 mmHg, 100 mmHg
+
+| `characteristics[alkyl diethers]`
+| optional
+| Alkyl diethers concentration (MIXS:0000490).
+| number with unit (mol/L); reserved words: not available, not applicable
+| 0.005 mol/L, 0.003 mol/L
+
+| `characteristics[diether lipids]`
+| optional
+| Diether lipids concentration (MIXS:0000178).
+| number with unit (ng/L); reserved words: not available, not applicable
+| 0.5 ng/L, 0.3 ng/L
+
+| `characteristics[bishomohopanol]`
+| optional
+| Bishomohopanol concentration (MIXS:0000175).
+| number with unit (ug/L, ug/g); reserved words: not available, not applicable
+| 14 ug/L, 4 ug/g
+
+| `characteristics[phospholipid fatty acid]`
+| optional
+| Phospholipid fatty acid concentration (MIXS:0000181).
+| pattern: Phospholipid fatty acid name and measurement value; reserved words: not available, not applicable
+| Linoleic acid; 2.8 mg/L, Palmitic acid; 1.5 mg/L
+
+| `characteristics[petroleum hydrocarbon]`
+| optional
+| Petroleum hydrocarbon concentration (MIXS:0000516).
+| number with unit (umol/L); reserved words: not available, not applicable
+| 0.05 umol/L, 0.02 umol/L
+
+| `comment[sample storage temperature]`
+| optional
+| Temperature at which sample was stored (MIXS:0000110).
+| number with unit (°C)
+| -80 °C, -20 °C
+
+| `comment[sample storage location]`
+| optional
+| Location at which sample was stored (MIXS:0000755).
+| pattern: storage location description; reserved words: not available, not applicable
+| freezer, room
+
+| `comment[sample storage duration]`
+| optional
+| Duration for which the sample was stored (MIXS:0000116).
+| pattern: storage duration description; reserved words: not available, not applicable
+| 40 days, 6 months
+
+| `comment[sample volume or weight for DNA extraction]`
+| optional
+| Volume or weight of sample used for DNA extraction.(MIXS:0000111)
+| pattern: Sample amount with unit; reserved words: not available, not applicable
+| 0.5 g, 10 mL
+
+| `comment[size-fraction lower threshold]`
+| optional
+| mesh/pore size used to pre-filter/pre-sort the sample (MIXS:0000735).
+| number with unit (um); reserved words: not available, not applicable
+| 0.1 um, 0.2 um
+
+| `comment[size-fraction upper threshold]`
+| optional
+| Mesh or pore size of the device used to retain the sample (MIXS:0000736).
+| number with unit (um); reserved words: not available, not applicable
+| 10 um, 20 um
+
+| `characteristics[perturbation]`
+| optional
+| Type of perturbation applied. Corresponds to MIxS perturbation (MIXS:0000754).
+| pattern: Perturbation description; reserved words: not available, not applicable
+| antibiotic administration, dietary intervention, none
+
+| `comment[miscellaneous parameter]`
+| optional
+| Any additional parameter not captured by other fields; should include a name and value.(MIXS:0000752)
+| pattern: Parameter name and value in key:value format; reserved words: not available, not applicable
+| enzyme_activity: high, soil_color: dark brown
+
+|===
+
+[[template-ms-metabolomics]]
+=== ms-metabolomics
+
+**Version:** 1.0.0 (Released) | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/ms-metabolomics/1.0.0/ms-metabolomics.yaml[ms-metabolomics/1.0.0/ms-metabolomics.yaml] | **All versions:** 1.0.0
+
+Base SDRF template for mass spectrometry-based metabolomics. This is the parent template for LC-MS and GC-MS metabolomics experiments.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `technology type`
+| required
+| Type of technology used _(Overrides the parent column: ontology_accession, description, requirement, allow_not_applicable, allow_not_available, validators.)_
+| single value only; values: metabolite profiling by mass spectrometry, LC-MS-based metabolomics, GC-MS-based metabolomics
+|
+
+| `comment[instrument]`
+| required
+| Mass spectrometer instrument used
+| ontology: psi-ms, pride
+| Q Exactive, Xevo G2-S QTof, Orbitrap Fusion Lumos, timsTOF Pro
+
+| `comment[ion source]`
+| required
+| Ion source used for ionization (e.g. ESI, APCI, EI, MALDI). Should be a child of MS:1000008.
+| ontology: psi-ms
+| electrospray ionization, atmospheric pressure chemical ionization, electron ionization, matrix-assisted laser desorption ionization
+
+| `comment[scan polarity]`
+| required
+| Scan polarity (positive scan, negative scan, or polarity switching). Polarity switching is reserved for true in-method switching producing a single file; otherwise use two rows per sample (one per polarity).
+| values: positive scan, negative scan, polarity switching
+|
+
+| `comment[acquisition method]`
+| required
+| Mass spectrometry acquisition method (DDA, DIA, SIM, MRM, full scan)
+| ontology: pride
+| data-dependent acquisition, data-independent acquisition, selected reaction monitoring, parallel reaction monitoring, ...
+
+| `comment[metabolite assignment file]`
+| recommended
+| Pointer to the metabolite assignment file (MAF) for this assay. Per-assay constant — the same value is repeated across all rows of the same assay. Mirrors the MetaboBank semantics of Comment[Metabolite Assignment File].
+| pattern: Path or filename of the MAF file; reserved words: not available, not applicable
+| m_MTBLS1129_LC-MS_positive_reverse-phase_metabolite_profiling_v2_maf.tsv, maf_pos_lipidomics.tsv
+
+| `comment[extraction method]`
+| recommended
+| Sample extraction method used to obtain the metabolite fraction
+| pattern: Free-text extraction method, optionally CHMO-style NT=...;AC=CHMO:NNNNNNN; reserved words: not available, not applicable
+| methanol-water extraction, MTBE extraction, Bligh-Dyer extraction, Folch extraction, ...
+
+| `comment[extraction solvent]`
+| optional
+| Solvent or solvent mixture used for metabolite extraction
+| ontology: chebi; reserved words: not available, not applicable
+| methanol, chloroform, methyl tert-butyl ether, acetonitrile
+
+| `characteristics[analyte class]`
+| recommended
+| Class of metabolites targeted by the extraction and acquisition method
+| values: polar metabolites, lipids, amino acids, fatty acids, ...; reserved words: not available, not applicable
+|
+
+| `comment[internal standard]`
+| optional
+| Internal standard(s) spiked into the sample for normalization or retention-time calibration
+| ontology: chebi; reserved words: not available, not applicable
+| caffeine-d9, L-tryptophan-d5, palmitic acid-d31
+
+| `characteristics[sample matrix]`
+| recommended
+| Type of biological matrix used as input (e.g. serum, plasma, CSF, urine, tissue extract)
+| ontology: uberon, bto; reserved words: not available, not applicable
+| serum, plasma, cerebrospinal fluid, urine, ...
+
+| `comment[sample preparation batch]`
+| optional
+| Batch identifier for sample preparation (plate, chip, processing batch). Useful for batch-effect correction.
+| pattern: Sample preparation batch identifier; reserved words: not available, not applicable
+| plate1, batch_20220601, prep_A
+
+| `comment[lc batch]`
+| optional
+| Liquid chromatography batch identifier for batch-effect tracking (e.g. column changes, LC system swaps)
+| pattern: LC batch identifier; reserved words: not available, not applicable
+| LC1, column_A
+
+| `comment[acquisition date]`
+| optional
+| Date of MS data acquisition (ISO 8601 format recommended). Useful for tracking instrument drift and batch effects.
+| pattern: Acquisition date/time; reserved words: not available, not applicable
+| 2022-06-01, 2022-06-01T18:28:37
+
+| `comment[ms2 mass analyzer]`
+| optional
+| Mass analyzer used for MS2 acquisition
+| ontology: psi-ms; reserved words: not available, not applicable
+| orbitrap, ion trap, TOF
+
+| `comment[ms min mz]`
+| optional
+| MS method-defined minimum precursor (MS1) m/z setting used to acquire the data
+| m/z value; reserved words: not available, not applicable
+| 100m/z, 200m/z
+
+| `comment[ms max mz]`
+| optional
+| MS method-defined maximum precursor (MS1) m/z setting used to acquire the data
+| m/z value; reserved words: not available, not applicable
+| 1200m/z, 1600m/z
+
+| `comment[ms1 scan range]`
+| optional
+| m/z scan range for MS1 spectra as an interval. Alternative to separate ms min mz / ms max mz columns.
+| m/z range interval; reserved words: not available, not applicable
+| 70m/z-1000m/z, 100m/z-1500m/z
+
+| `comment[ms2 scan range]`
+| optional
+| m/z scan range for MS2 spectra as an interval. Alternative to separate ms2 min mz / ms2 max mz columns.
+| m/z range interval; reserved words: not available, not applicable
+| 50m/z-1000m/z, 100m/z-1500m/z
+
+| `comment[precursor mass tolerance]`
+| optional
+| Precursor mass tolerance for feature detection / database search
+| number with unit (ppm, Da, mmu); reserved words: not available, not applicable
+| 5 ppm, 10 ppm, 0.01 Da
+
+| `comment[fragment mass tolerance]`
+| optional
+| Fragment mass tolerance for feature detection / database search
+| number with unit (ppm, Da, mmu); reserved words: not available, not applicable
+| 0.02 Da, 20 ppm
+
+| `comment[collision energy]`
+| optional
+| Collision energy used for fragmentation
+| pattern: Collision energy format: {value} {unit} where unit is NCE or eV. For multiple values, use semicolon-separated entries.; reserved words: not available, not applicable
+| 30 NCE, 25 eV, 25 NCE;27 NCE;30 NCE
+
+| `comment[raw data file md5]`
+| optional
+| MD5 integrity hash for the raw data file referenced in comment[data file]. Mirrors MetaboBank Comment[Raw Data File md5].
+| pattern: 32-character hex MD5 hash; reserved words: not available, not applicable
+| d41d8cd98f00b204e9800998ecf8427e, 9e107d9d372bb6826bd81d3542a419d6
+
+| `comment[processed data file]`
+| optional
+| Pointer to the processed data file (e.g. peak table, feature matrix). Mirrors MetaboBank Comment[Processed Data File].
+| pattern: Path or filename of the processed data file; reserved words: not available, not applicable
+| features_pos.tsv, peak_table_lipidomics.csv
+
+| `comment[processed data file md5]`
+| optional
+| MD5 integrity hash for the processed data file. Mirrors MetaboBank Comment[Processed Data File md5].
+| pattern: 32-character hex MD5 hash; reserved words: not available, not applicable
+| d41d8cd98f00b204e9800998ecf8427e
+
+| `comment[metabolite assignment file md5]`
+| optional
+| MD5 integrity hash for the metabolite assignment file. Mirrors MetaboBank Comment[Metabolite Assignment File md5].
+| pattern: 32-character hex MD5 hash; reserved words: not available, not applicable
+| d41d8cd98f00b204e9800998ecf8427e
+
+|===
+
+[[template-lc-ms-metabolomics]]
+=== lc-ms-metabolomics
+
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-metabolomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/lc-ms-metabolomics/1.0.0/lc-ms-metabolomics.yaml[lc-ms-metabolomics/1.0.0/lc-ms-metabolomics.yaml] | **All versions:** 1.0.0
+
+SDRF template for LC-MS-based metabolomics experiments. Extends ms-metabolomics with chromatography-specific columns.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `technology type`
+| required
+| Type of technology used _(Overrides the parent column: requirement, validators.)_
+| single value only; values: LC-MS-based metabolomics
+|
+
+| `comment[chromatography type]`
+| required
+| Chromatography mode used for separation. Should be a CHMO term (e.g. CHMO:0002302 reversed-phase chromatography, CHMO:0001025 hydrophilic interaction chromatography).
+| pattern: Chromatography type as a CHMO-style ontology term (NT=...;AC=CHMO:NNNNNNN) or one of the common short names. Strict CHMO ontology validation is a follow-up.
+| NT=reversed-phase chromatography;AC=CHMO:0002302, NT=hydrophilic interaction chromatography;AC=CHMO:0001025, reversed-phase chromatography, hydrophilic interaction chromatography
+
+| `comment[chromatography column]`
+| recommended
+| LC column used for separation, including manufacturer, model, and dimensions
+| pattern: Free-text chromatography column description; reserved words: not available, not applicable
+| Waters ACQUITY HSS T3 100 x 2.1 mm 1.8 um, Phenomenex Kinetex C18 150 x 2.1 mm 2.6 um, SeQuant ZIC-pHILIC 150 x 2.1 mm 5 um
+
+| `comment[mobile phase a]`
+| optional
+| Composition of mobile phase A
+| pattern: Free-text composition of mobile phase A; reserved words: not available, not applicable
+| 0.1% formic acid in water, 10 mM ammonium acetate in water pH 9.0, 5 mM ammonium formate in water
+
+| `comment[mobile phase b]`
+| optional
+| Composition of mobile phase B
+| pattern: Free-text composition of mobile phase B; reserved words: not available, not applicable
+| 0.1% formic acid in acetonitrile, 10 mM ammonium acetate in 90% acetonitrile pH 9.0, methanol
+
+| `comment[gradient]`
+| optional
+| Free-text description of the chromatographic gradient program
+| pattern: Free-text gradient description; reserved words: not available, not applicable
+| 5% B 0-1 min, ramp to 95% B at 15 min, hold 3 min, re-equilibrate, isocratic 50% B for 10 min, 0-100% B in 30 min
+
+| `comment[flow rate]`
+| optional
+| Mobile-phase flow rate
+| number with unit (nL/min, uL/min, mL/min); reserved words: not available, not applicable
+| 300 nL/min, 250 uL/min, 0.4 mL/min
+
+|===
+
+[[template-gc-ms-metabolomics]]
+=== gc-ms-metabolomics
+
+**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-metabolomics | **Usable alone:** No
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/gc-ms-metabolomics/1.0.0/gc-ms-metabolomics.yaml[gc-ms-metabolomics/1.0.0/gc-ms-metabolomics.yaml] | **All versions:** 1.0.0
+
+SDRF template for GC-MS-based metabolomics experiments. Extends ms-metabolomics with derivatization and GC-specific columns.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `technology type`
+| required
+| Type of technology used _(Overrides the parent column: requirement, validators.)_
+| single value only; values: GC-MS-based metabolomics
+|
+
+| `comment[ion source]`
+| required
+| Ion source used for ionization (e.g. ESI, APCI, EI, MALDI). Should be a child of MS:1000008. _(Overrides the parent column: requirement, validators.)_
+| values: electron ionization, chemical ionization, electron impact ionization
+|
+
+| `comment[derivatization]`
+| required
+| Derivatization protocol applied to the sample prior to GC injection. Use `none` if no derivatization was performed (e.g. volatiles analysis).
+| pattern: Free-text derivatization protocol
+| MSTFA, MOX + MSTFA, BSTFA, methoximation followed by trimethylsilylation, ...
+
+| `comment[derivatization agent]`
+| recommended
+| Chemical reagent(s) used for derivatization
+| ontology: chebi; reserved words: not available, not applicable
+| N-methyl-N-(trimethylsilyl)trifluoroacetamide, N,O-bis(trimethylsilyl)trifluoroacetamide, methoxyamine hydrochloride
+
+| `comment[gc column]`
+| recommended
+| GC column used for separation, including stationary phase and dimensions
+| pattern: Free-text GC column description; reserved words: not available, not applicable
+| DB-5MS 30 m x 0.25 mm x 0.25 um, HP-5MS 30 m x 0.25 mm x 0.25 um, Rxi-5Sil MS 30 m x 0.25 mm x 0.25 um
+
+| `comment[carrier gas]`
+| optional
+| Carrier gas used in the GC system
+| values: helium, hydrogen, nitrogen; reserved words: not available, not applicable
+|
+
+| `comment[oven program]`
+| optional
+| Free-text description of the GC oven temperature program
+| pattern: Free-text oven program description; reserved words: not available, not applicable
+| 60C 1 min, ramp 10C/min to 300C, hold 5 min, 70C 2 min, ramp 5C/min to 320C, hold 10 min
+
+|===
+
+// AUTO-GENERATED: End of Template Definitions
+
 == References
 
 * https://github.com/bigbio/sdrf-pipelines[sdrf-pipelines] - SDRF validation tool

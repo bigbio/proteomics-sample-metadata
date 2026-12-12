@@ -6,7 +6,7 @@ section directly into README.adoc, before the "Intellectual Property Statement"
 section. This keeps the PDF in sync with YAML templates without a separate file.
 
 Usage:
-    python scripts/generate_templates_appendix.py [--templates-dir PATH] [--readme PATH]
+    python scripts/generate_templates_appendix.py [--templates-dir PATH] [--readme PATH] [--definitions PATH]
 """
 
 from __future__ import annotations
@@ -27,9 +27,6 @@ from resolve_templates import load_manifest, load_template_yaml, resolve_templat
 # Marker used to identify the injected section
 MARKER_START = "// AUTO-GENERATED: Template Definitions (do not edit below this line)"
 MARKER_END = "// AUTO-GENERATED: End of Template Definitions"
-
-# Injection point: insert before this heading
-INJECT_BEFORE = "== Intellectual Property Statement"
 
 # Template catalogue (Templates section) and authors (from sdrf-proteomics/authors.yaml).
 # These blocks must already exist in README.adoc; their content is replaced on each run.
@@ -219,7 +216,7 @@ def generate_catalogue(templates_dir: Path) -> str:
     lines = [CATALOGUE_START, "", "[[available-templates]]", "=== Available Templates", ""]
     lines.append(
         f"The tables below are generated from {source}. Each template links to its column "
-        "definitions in <<template-definitions>> and to its YAML file. A released template version "
+        "definitions in link:{doc-s1}#template-definitions[S1, Template Definitions] and to its YAML file. A released template version "
         "is never changed; a version with a pre-release suffix (for example `1.0.0-dev`) is a *Draft* "
         "and may still change."
     )
@@ -239,7 +236,7 @@ def generate_catalogue(templates_dir: Path) -> str:
             tpl = load_template_yaml(templates_dir, name, version)
             exclusive = ", ".join(tpl.get("mutually_exclusive_with") or []) or "-"
             cells = (
-                f"<<template-{name},{name}>>",
+                f"link:{{doc-s1}}#template-{name}[{name}]",
                 f"{_yaml_url(name, version)}[{version}]",
                 _status(version),
                 _format_extends(entry.get("extends")),
@@ -460,7 +457,8 @@ def generate_appendix(templates_dir: Path) -> str:
     lines.append("== Template Definitions")
     lines.append("")
     lines.append(
-        "This section provides the column definitions for each SDRF-Proteomics template. "
+        "This section provides the column definitions for each SDRF-Proteomics template, generated from the "
+        "normative YAML templates; where they differ, the YAML templates prevail. "
         "Each template shows only its *own* columns (not inherited ones). "
         'See the "Extends" field to identify which parent template\'s columns are also included.'
     )
@@ -484,34 +482,6 @@ def generate_appendix(templates_dir: Path) -> str:
     return "\n".join(lines)
 
 
-def inject_into_readme(readme_path: Path, appendix_content: str) -> None:
-    """Inject template definitions into README.adoc.
-
-    If markers from a previous run exist, replace that section.
-    Otherwise, insert before the 'Intellectual Property Statement' heading.
-    """
-    readme_text = readme_path.read_text()
-
-    # Check if markers from a previous run exist
-    if MARKER_START in readme_text:
-        # Replace existing auto-generated section
-        pattern = re.escape(MARKER_START) + r".*?" + re.escape(MARKER_END)
-        readme_text = re.sub(pattern, appendix_content, readme_text, flags=re.DOTALL)
-    else:
-        # Insert before the injection point
-        if INJECT_BEFORE not in readme_text:
-            raise ValueError(
-                f"Could not find '{INJECT_BEFORE}' in {readme_path}. "
-                "Cannot determine where to inject template definitions."
-            )
-        readme_text = readme_text.replace(
-            INJECT_BEFORE,
-            appendix_content + "\n\n" + INJECT_BEFORE,
-        )
-
-    readme_path.write_text(readme_text)
-
-
 def replace_block(readme_path: Path, start: str, end: str, content: str) -> None:
     """Replace an existing START...END block in README.adoc with new content."""
     readme_text = readme_path.read_text()
@@ -523,7 +493,7 @@ def replace_block(readme_path: Path, start: str, end: str, content: str) -> None
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Generate and inject template definitions into README.adoc."
+        description="Generate the template definitions (in S1) and the template catalogue and authors (in README.adoc)."
     )
     parser.add_argument(
         "--templates-dir",
@@ -538,6 +508,12 @@ def main() -> None:
         help="Path to authors.yaml (default: authors.yaml next to README.adoc)",
     )
     parser.add_argument(
+        "--definitions",
+        type=Path,
+        default=None,
+        help="Path to the document that holds the template definitions (default: TEMPLATES.adoc next to README.adoc)",
+    )
+    parser.add_argument(
         "--readme",
         type=Path,
         default=Path(__file__).parent.parent / "sdrf-proteomics" / "README.adoc",
@@ -546,11 +522,12 @@ def main() -> None:
     args = parser.parse_args()
 
     appendix_content = generate_appendix(args.templates_dir)
-    inject_into_readme(args.readme, appendix_content)
+    definitions_file = args.definitions or args.readme.parent / "TEMPLATES.adoc"
+    replace_block(definitions_file, MARKER_START, MARKER_END, appendix_content)
     replace_block(args.readme, CATALOGUE_START, CATALOGUE_END, generate_catalogue(args.templates_dir))
     authors_file = args.authors or args.readme.parent / "authors.yaml"
     replace_block(args.readme, AUTHORS_START, AUTHORS_END, generate_authors(authors_file, args.templates_dir))
-    print(f"Injected template definitions into {args.readme} ({len(appendix_content)} bytes)")
+    print(f"Wrote template definitions to {definitions_file} and the catalogue and authors to {args.readme}")
 
 
 if __name__ == "__main__":
