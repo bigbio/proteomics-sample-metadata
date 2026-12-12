@@ -288,3 +288,16 @@ def test_appendix_omits_trailing_whitespace_in_empty_cells():
     }
     appendix = generate_template_section("example", template, {})
     assert "| optional\n| Example column\n|\n|\n" in appendix
+
+
+def test_ratio_examples_stay_strings():
+    """YAML 1.1 reads unquoted 50:1 as the base-60 integer 3001; template values must stay as written."""
+    from resolve_templates import load_yaml
+
+    assert load_yaml("examples: [50:1, 100:1, 09, 1.1.0, 3, 2.5]") == {
+        "examples": ["50:1", "100:1", "09", "1.1.0", 3, 2.5]
+    }
+    crosslinking = load_template_yaml(TEMPLATES_DIR, "crosslinking", "1.0.0")
+    column = next(c for c in crosslinking["columns"] if c["name"] == "comment[crosslinker to protein ratio]")
+    examples = column["validators"][0]["params"]["examples"]
+    assert examples[:2] == ["50:1", "100:1"]

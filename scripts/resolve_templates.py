@@ -8,10 +8,44 @@ and produces resolved template dicts with own, inherited, and merged columns.
 from __future__ import annotations
 
 import copy
+import re
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+
+class TemplateLoader(yaml.SafeLoader):  # pylint: disable=too-many-ancestors
+    """Safe YAML loader that reads plain numbers the YAML 1.2 way.
+
+    PyYAML follows YAML 1.1, where ``50:1`` is a base-60 integer (3001). Template values such as
+    cross-linker ratios must stay strings, so only decimal, octal (0o) and hex (0x) integers and
+    plain decimal floats are read as numbers. This matches the loader of sdrf-pipelines.
+    """
+
+
+_INT = "tag:yaml.org,2002:int"
+_FLOAT = "tag:yaml.org,2002:float"
+TemplateLoader.yaml_implicit_resolvers = {
+    first: [(tag, regexp) for tag, regexp in resolvers if tag not in (_INT, _FLOAT)]
+    for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+TemplateLoader.add_implicit_resolver(
+    _INT, re.compile(r"^(?:[-+]?(?:0|[1-9][0-9]*)|0o[0-7]+|0x[0-9a-fA-F]+)$"), list("-+0123456789")
+)
+TemplateLoader.add_implicit_resolver(
+    _FLOAT,
+    re.compile(
+        r"^(?:[-+]?(?:\.[0-9]+|[0-9]+\.[0-9]*)(?:[eE][-+]?[0-9]+)?|[-+]?[0-9]+[eE][-+]?[0-9]+"
+        r"|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$"
+    ),
+    list("-+0123456789."),
+)
+
+
+def load_yaml(stream: Any) -> Any:
+    """Load template YAML with :class:`TemplateLoader`."""
+    return yaml.load(stream, Loader=TemplateLoader)  # noqa: S506 - TemplateLoader is a SafeLoader
 
 
 def load_manifest(templates_dir: Path) -> dict[str, dict]:
@@ -25,7 +59,7 @@ def load_manifest(templates_dir: Path) -> dict[str, dict]:
     """
     manifest_path = templates_dir / "templates.yaml"
     with open(manifest_path) as f:
-        data = yaml.safe_load(f)
+        data = load_yaml(f)
     return data["templates"]
 
 
@@ -44,7 +78,7 @@ def load_template_yaml(
     """
     yaml_path = templates_dir / name / version / f"{name}.yaml"
     with open(yaml_path) as f:
-        return yaml.safe_load(f)
+        return load_yaml(f)
 
 
 def _parse_extends(extends_str: str | None) -> str | None:
