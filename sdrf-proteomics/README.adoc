@@ -247,6 +247,246 @@ image::images/sample-metadata.png[SDRF-Proteomics overview]
 
 The format is fully compatible with the SDRF of https://www.ebi.ac.uk/arrayexpress/help/magetab_spec.html[MAGE-TAB] <<ref3>>, the sample-to-data model that the related ISA-Tab framework also uses <<ref2>>, enabling integration with transcriptomics metadata standards.
 
+[[use-cases]]
+== Use cases
+
+SDRF-Proteomics v1.0.0 defined three use cases: capturing the experimental design (which sample was measured in which data file), capturing the sample metadata, and describing how each data file was acquired. Version {spec-version} keeps them and the conventions that supported them, and adds use cases that the template system makes possible. The table lists all of them, with the version that introduced each and where it is specified.
+
+[cols="3,5,1,3", options="header"]
+|===
+|Use case |What the file records |Since |Specified in
+
+4+^s|Use cases of v1.0.0, kept in v{spec-version}
+
+|Experimental design
+|The relationship between samples and data files: one row per sample and data file, with assay name, fraction and label
+|1.0.0
+|<<quick-start>>, <<from-sample-data>>
+
+|Sample metadata
+|Organism, organism part, disease, cell type and other characteristics of each sample, including treatments that affect the analysis
+|1.0.0
+|<<from-sample-metadata>>, `sample-metadata` template
+
+|Data acquisition metadata
+|Instrument, label, cleavage agent, modifications, mass tolerances, fractionation and dissociation method of each data file
+|1.0.0
+|<<from-sample-data>>, `ms-proteomics` template
+
+|Organism-specific annotation
+|Human, vertebrate, invertebrate and plant samples, and cell lines, each with its own columns (age, sex, strain, cultivar, cell line)
+|1.0.0
+|`human`, `vertebrates`, `invertebrates`, `plants` and `cell-lines` templates
+
+|Technical and biological replicates
+|Which data files are repeated measurements of one sample, and which samples are independent biological replicates
+|1.0.0
+|<<sample-technical-biological-replicates>>
+
+|Multiplexed labelling (TMT, iTRAQ, SILAC)
+|One row per sample and label channel of a shared data file
+|1.0.0
+|<<row-uniqueness>>, `comment[label]`
+
+|Pooled samples and reference channels
+|Samples pooled from other samples, with the source names they contain
+|1.0.0
+|<<pooled-samples>>
+
+|PTM-enriched studies
+|The enrichment process applied to the sample (phosphorylation, glycosylation and others)
+|1.0.0
+|`characteristics[enrichment process]`
+
+|Synthetic peptide libraries
+|Samples that are synthetic peptide libraries rather than biological material
+|1.0.0
+|`characteristics[synthetic peptide]`
+
+|Healthy and control samples
+|Healthy material as `normal` (PATO:0000461), separate from the role of a sample in the design
+|1.0.0
+|<<from-sample-metadata>>, link:{doc-s2}#disease-annotation[S2]
+
+|Variables under study
+|The sample or data file properties the experiment compares
+|1.0.0
+|<<study-variables>>
+
+|Reanalysis
+|Enough sample and acquisition metadata for software to configure a reanalysis (for example OpenMS, MaxQuant, DIA-NN or MSstats inputs)
+|1.0.0
+|link:{doc-s3}[S3], link:{doc-s5}[S5]
+
+4+^s|Use cases added in v{spec-version}
+
+|Affinity proteomics
+|Olink, SomaScan and other affinity platforms: platform, panel, plate, sample matrix, normalization and sample roles (study sample, control, calibrator)
+|2.0.0
+|`affinity-proteomics` template
+
+|Mass spectrometry metabolomics
+|LC-MS and GC-MS metabolomics: ion source, scan polarity, acquisition method, extraction, LC chromatography, and GC derivatization and oven program
+|2.0.0
+|`ms-metabolomics`, `lc-ms-metabolomics`, `gc-ms-metabolomics` templates
+
+|Acquisition method
+|DDA, DIA, PRM, SRM and their variants (for example diaPASEF), recorded for every MS data file, and DIA scan windows
+|2.0.0
+|<<data-acquisition-method>>, `dia-acquisition` template
+
+|Single-cell proteomics
+|Cells per well, cell isolation protocol, carrier and reference channels, cell viability and sorting parameters
+|2.0.0
+|`single-cell` template
+
+|Immunopeptidomics
+|The MHC protein complex, the MHC typing of the sample and how the immunopeptidome was enriched
+|2.0.0
+|`immunopeptidomics` template
+
+|Cross-linking MS
+|Cross-linker, its concentration and ratio to protein, quenching and cross-link enrichment
+|2.0.0
+|`crosslinking` template
+
+|Top-down and middle-down proteomics
+|Top-down approach, separation method, MS1 and MS2 resolution and FAIMS settings
+|2.0.0
+|`top-down` template
+
+|Targeted proteomics with spiked-in standards
+|Spiked-in standards, the targeted technique, panel names and lot numbers
+|2.0.0
+|`targeted-proteomics` template
+
+|Metaproteomics
+|Microbial communities and their environment: human gut, soil and water samples, with their environmental parameters
+|2.0.0
+|`metaproteomics`, `human-gut`, `soil`, `water` templates
+
+|Clinical and oncology studies
+|Compounds, doses and treatment response, pre-existing conditions, body mass index and smoking status; for oncology, staging, grading and outcomes
+|2.0.0
+|`clinical-metadata`, `oncology-metadata` templates
+
+|Protected clinical data
+|Values that exist but are withheld for privacy, as `anonymized`
+|2.0.0
+|<<reserved-words>>
+
+|Sample roles in multiplexed and plate-based designs
+|Whether a sample is a study sample, a control, a reference or a calibrator
+|2.0.0
+|`characteristics[sample type]`
+
+|Batch effects
+|Sample preparation and LC batches, and acquisition dates, so that analyses can model them
+|2.0.0
+|`ms-proteomics` template
+
+|Vendor formats made of several files
+|A primary data file and its auxiliary files (for example AB Sciex `.wiff` and `.wiff.scan`) in one row
+|2.0.0
+|<<multi-file-formats>>
+
+|Links to other omics resources
+|BioSamples accessions of the samples, to connect the proteomics data with genomics and transcriptomics data of the same samples
+|2.0.0
+|<<biosamples-integration>>
+
+|Reproducible validation
+|The specification version and templates the file follows, the tool that wrote it and a validation hash, so that it validates the same way later
+|2.0.0
+|<<file-level-metadata>>, link:{doc-s4}[S4]
+|===
+
+[[changes-from-1-0-0]]
+== Major changes from version 1.0.0
+
+Version 2.0.0 is a major release: a file valid under v1.0.0 can need changes to be valid under v{spec-version}. <<migrating-from-1x>> lists the steps. The table summarizes what changed.
+
+[cols="2,4,4", options="header"]
+|===
+|Area |v1.0.0 |v{spec-version}
+
+|Templates
+|Six templates (default, human, vertebrates, non-vertebrates, plants, cell lines), defined as a table in the specification; each column required or optional
+|Templates are YAML files in the https://github.com/bigbio/sdrf-templates[sdrf-templates] repository and are normative (<<documents>>). Each has a version, extends a parent template, and declares each column's requirement (required, recommended or optional), validators and allowed reserved words. Templates are layered: one technology template, plus sample and experiment templates (<<templates>>)
+
+|Technologies
+|Mass spectrometry proteomics
+|Mass spectrometry proteomics, affinity proteomics and mass spectrometry metabolomics, each with its own technology template
+
+|Experiment types
+|Covered by the general columns
+|Templates for DIA, single-cell, immunopeptidomics, cross-linking, top-down, targeted proteomics, metaproteomics (human gut, soil, water), clinical and oncology studies, and cell lines (<<available-templates>>)
+
+|File-level declarations
+|None
+|`comment[sdrf version]`, `comment[sdrf template]`, `comment[sdrf annotation tool]` and `comment[sdrf validation hash]` record the version and templates the file follows (<<file-level-metadata>>). Validators apply the declared templates and warn when the declarations are absent
+
+|Required columns (MS proteomics)
+|Source name, organism, organism part, cell type, disease (except plants), biological replicate, data file, fraction identifier, label, cleavage agent details, instrument and technical replicate
+|Source name, organism, organism part, assay name, technology type, proteomics data acquisition method, label, instrument, cleavage agent details, fraction identifier and data file. Disease and cell type are recommended in `sample-metadata`; disease is required in `human`, `plants` and `clinical-metadata`
+
+|Acquisition method
+|Not recorded
+|`comment[proteomics data acquisition method]` is required for MS proteomics, with a PRIDE term under PRIDE:0000659 (<<data-acquisition-method>>)
+
+|Replicates
+|`characteristics[biological replicate]` and `comment[technical replicate]` MUST be given
+|Both are RECOMMENDED. They are left out when unknown instead of filled with `1`, and tools apply defined rules when they are absent (<<sample-technical-biological-replicates>>)
+
+|Reserved words
+|`not available` and `not applicable` (SHOULD)
+|`not available`, `not applicable`, `anonymized` and `pooled`, which MUST be lowercase. Each column's template says which of them it accepts (<<reserved-words>>)
+
+|Case
+|The format is case-insensitive; lowercase is recommended for column names and values
+|Column names are case-sensitive and MUST be lowercase. Values are compared case-insensitively; ontology labels keep their capitals (<<sdrf-file-rules>>)
+
+|Key=value values
+|Keys in any order, for example `NT=Glu->pyro-Glu; MT=fixed; PP=Anywhere; AC=Unimod:27; TA=E`
+|`NT` first, then `AC`, then other keys; `NT` is the OLS label and the accession prefix is written in capitals (<<sdrf-file-standardization>>)
+
+|Several values for one property
+|Repeated columns for modifications; the rule for other columns was implicit
+|Repeated columns are the only way to give independent values; semicolon-separated parts are allowed only in the columns that define them (<<column-cardinality>>)
+
+|Pooled samples
+|`SN=sample 1,sample 2`
+|`SN=sample1;SN=sample2`, one `SN` key per source name (<<pooled-samples>>)
+
+|Renamed and moved columns
+|`comment[MS2 analyzer type]`, `comment[depletion]`, `characteristics[strain/breed]`, `characteristics[ecotype/cultivar]`, `characteristics[cultured cell]`
+|`comment[ms2 mass analyzer]`, `characteristics[depletion]`, `characteristics[strain or breed]` (also for plant cultivars and ecotypes), and the `cell-lines` template with `characteristics[cell line]` and Cellosaurus accessions
+
+|Synthetic peptides
+|`synthetic`, `not synthetic` or `mixed`
+|`synthetic` or `not synthetic`
+
+|Row uniqueness
+|Not specified
+|`source name` + `assay name` + `comment[label]` MUST be unique (<<row-uniqueness>>)
+
+|Ontologies
+|A list of supported ontologies; any ontology in OLS could be used
+|Each column's template names the ontologies its values come from. Added: MONDO, DOID, NCIT, HANCESTRO, BTO, ENVO and Cellosaurus (<<ontologies-supported>>)
+
+|File extension
+|`.tsv` or `.txt`
+|`.sdrf.tsv` (preferred) or `.txt`
+
+|Validation
+|sdrf-pipelines and jsdrf
+|sdrf-pipelines 2.0.0 or later (<<validation>>)
+
+|Documents
+|One specification document
+|The specification and the YAML templates (normative), and six informative supplementary documents, S1 to S6 (<<documents>>)
+|===
+
 == Specification structure
 
 SDRF-Proteomics uses a two-tier system: this **core specification** defines the format rules, and **<<templates,templates>>** provide metadata checklists for specific experiment types (**Figure 2**). Templates are maintained in the https://github.com/bigbio/sdrf-templates[sdrf-templates] repository, one folder per template and version; <<available-templates>> lists them.
@@ -354,6 +594,8 @@ In an SDRF file each sample is a row. To fit the page, the table below shows one
 |===
 endif::[]
 
+The example leaves out the file-level columns that declare the specification version and templates; a complete file adds them (<<file-level-metadata>>).
+
 The file is organized into three column sections:
 
 1. **Sample metadata** (`characteristics[...]`) - organism, disease, tissue, etc.
@@ -386,6 +628,10 @@ Version 2.0.0 replaces the unreleased 1.1.0 draft. Files written for 1.x remain 
 - The core templates `base`, `sample-metadata` and `ms-proteomics` are now version 2.0.0; declare `ms-proteomics v2.0.0` in `comment[sdrf template]`. All other templates keep their own version numbers (for example `human v1.1.0`) and now build on the 2.0.0 core templates, so a file that declares `human v1.1.0` is checked against the 2.0.0 core columns. The earlier core versions (`base` 1.1.0, `sample-metadata` 1.0.0, `ms-proteomics` 1.1.0) stay in the template repository, with their columns as before, for files that declare them. The metabolomics templates are released as 1.0.0.
 - `characteristics[biological replicate]` and `comment[technical replicate]` are no longer required (see <<sample-technical-biological-replicates>>). Keep them when the values are real; remove them when they only contain placeholder `1` or `not available` values that do not describe the design. A replicate column that is present needs a value in every row.
 - Templates are layered: a file combines one technology template with sample and experiment templates. See <<templates>> and link:{doc-s1}[Templates].
+- Add `comment[proteomics data acquisition method]` to mass spectrometry proteomics files (<<data-acquisition-method>>).
+- Rename columns that v1.0.0 named differently: `comment[MS2 analyzer type]` becomes `comment[ms2 mass analyzer]`, `comment[depletion]` becomes `characteristics[depletion]`, and `characteristics[strain/breed]` and `characteristics[ecotype/cultivar]` become `characteristics[strain or breed]`.
+- Write pooled samples as `SN=sample1;SN=sample2` instead of `SN=sample 1,sample 2`, key=value cells with `NT` first and `AC` second, and reserved words in lowercase.
+- <<changes-from-1-0-0>> summarizes all the changes.
 
 [[sdrf-file-rules]]
 === Format rules
