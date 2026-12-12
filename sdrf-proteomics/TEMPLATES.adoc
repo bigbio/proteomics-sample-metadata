@@ -89,7 +89,6 @@ base (construction artifact - not user-facing)
 ----
 
 [[version-pinning-in-extends]]
-[[version-pinning]]
 === Version Pinning in `extends`
 
 The `extends` field supports an optional version constraint using the `@` separator. This controls which version of the parent template a child inherits from, preventing unintended breaking changes when parent templates are updated.
@@ -206,16 +205,16 @@ When templates are combined, columns from all selected templates are merged. If 
 | Human top-down / middle-down proteomics | `top-down` + `ms-proteomics` + `human`
 | Human plasma targeted proteomics with spiked-in standards | `targeted-proteomics` + `ms-proteomics` + `human`
 | Human immunopeptidomics / HLA ligandomics | `immunopeptidomics` + `ms-proteomics` + `human`
-| Mouse immunopeptidomics / H-2 ligandomics | `immunopeptidomics` + `vertebrates`
-| Human DIA proteomics | `dia-acquisition` + `human`
-| Mouse DIA proteomics | `dia-acquisition` + `vertebrates`
-| Human single-cell proteomics | `single-cell` + `human`
+| Mouse immunopeptidomics / H-2 ligandomics | `immunopeptidomics` + `ms-proteomics` + `vertebrates`
+| Human DIA proteomics | `dia-acquisition` + `ms-proteomics` + `human`
+| Mouse DIA proteomics | `dia-acquisition` + `ms-proteomics` + `vertebrates`
+| Human single-cell proteomics | `single-cell` + `ms-proteomics` + `human`
 | Human gut metaproteomics | `human-gut` + `ms-proteomics`
 | Soil metaproteomics | `soil` + `ms-proteomics`
 | Aquatic metaproteomics (ocean, lake, river) | `water` + `ms-proteomics`
 | Human affinity proteomics study | `affinity-proteomics` + `human`
-| Human LC-MS metabolomics | `lc-ms-metabolomics` + `human`
-| Plant GC-MS metabolomics | `gc-ms-metabolomics` + `plants`
+| Human LC-MS metabolomics | `lc-ms-metabolomics` + `ms-metabolomics` + `human`
+| Plant GC-MS metabolomics | `gc-ms-metabolomics` + `ms-metabolomics` + `plants`
 | Drosophila phosphoproteomics | `invertebrates` + `ms-proteomics`
 | Zebrafish developmental proteomics | `vertebrates` + `ms-proteomics`
 | Arabidopsis drought response proteomics | `plants` + `ms-proteomics`
@@ -409,7 +408,7 @@ Some columns accept range expressions or compound values. These are **not a gene
 
 * **Age ranges**: `40Y-50Y` — defined by the age pattern validator in the human/vertebrate templates
 * **m/z ranges**: `400 m/z-1200 m/z` — defined by a pattern validator in the ms-proteomics template
-* **Stepped collision energy**: `25 NCE;27 NCE;30 NCE` — semicolon-separated repeated `number_with_unit` values, defined by a pattern validator. This is one of the few columns where the specification allows several parts in one cell (specification §11.1, Column Cardinality); independent values use repeated columns
+* **Stepped collision energy**: `25 NCE;27 NCE;30 NCE` — semicolon-separated repeated `number_with_unit` values, defined by a pattern validator. This is one of the few columns where the specification allows several parts in one cell (specification, link:{doc-spec}#column-cardinality[Column Cardinality]); independent values use repeated columns
 
 To determine if a column supports ranges or compound values, consult its YAML template definition and check the declared `pattern` validator's regex.
 
@@ -508,7 +507,7 @@ columns:
 | `extends`
 | No
 | string
-| Parent template name with optional version constraint. Supports: `name` (latest version), `name@2.0.0` (exact version), `name@>=2.0.0` (lower bound), or `name@>=2.0.0,<3.0.0` (range). See <<version-pinning,Version Pinning in `extends`>>.
+| Parent template name with optional version constraint. Supports: `name` (latest version), `name@2.0.0` (exact version), `name@>=2.0.0` (lower bound), or `name@>=2.0.0,<3.0.0` (range). See <<version-pinning-in-extends,Version Pinning in `extends`>>.
 
 | `usable_alone`
 | No
@@ -1084,7 +1083,7 @@ When multiple templates are combined:
 1. All columns from all templates are included
 2. If the same column appears in multiple templates, the **strictest requirement** wins
 3. Validators are merged (all validators apply)
-4. The combination itself should follow the Template Combination Rules of the specification (§12.2); sdrf-pipelines 2.0.0 does not check whether the templates may be combined
+4. The combination itself should follow the link:{doc-spec}#template-combination-rules[Template Combination Rules] of the specification; sdrf-pipelines 2.0.0 does not check whether the templates may be combined
 
 **Example valid combination:**
 [source]
@@ -1257,8 +1256,8 @@ The validator reads templates from a templates directory, so a new template is t
 
 [source,bash]
 ----
-# Install or upgrade the validator
-pip install "sdrf-pipelines>=2.0.0"
+# Install or upgrade the validator, with the packages that check ontology terms
+pip install "sdrf-pipelines[ontology]>=2.0.0"
 
 # In your sdrf-templates checkout, after adding intact-mass/1.0.0-dev/intact-mass.yaml:
 python scripts/generate_manifest.py
@@ -1308,7 +1307,7 @@ Once reviewed and merged, the template appears in the `templates.yaml` manifest 
 | Use `X.Y.Z-dev` for new templates. Remove `-dev` after community review.
 
 | `extends`
-| Must be an existing template name with a version constraint (e.g., `ms-proteomics@>=2.0.0,<3.0.0`). Give a minimum version and bound it below the next major version. See <<version-pinning,Version Pinning in `extends`>>.
+| Must be an existing template name with a version constraint (e.g., `ms-proteomics@>=2.0.0,<3.0.0`). Give a minimum version and bound it below the next major version. See <<version-pinning-in-extends,Version Pinning in `extends`>>.
 
 | `layer`
 | One of: `technology`, `sample`, `experiment`.
@@ -1340,8 +1339,8 @@ Validate SDRF files using sdrf-pipelines:
 
 [source,bash]
 ----
-# Install
-pip install sdrf-pipelines
+# Install, with the packages that check ontology terms
+pip install "sdrf-pipelines[ontology]>=2.0.0"
 
 # Validate with single template
 parse_sdrf validate-sdrf --sdrf_file file.sdrf.tsv --template ms-proteomics
@@ -1356,7 +1355,7 @@ parse_sdrf validate-sdrf --sdrf_file file.sdrf.tsv \
 parse_sdrf list-templates
 ----
 
-Check the combination against the Template Combination Rules of the specification (§12.2): the validator applies the templates it is given together, but does not check whether they may be combined.
+Check the combination against the link:{doc-spec}#template-combination-rules[Template Combination Rules] of the specification: the validator applies the templates it is given together, but does not check whether they may be combined.
 
 == Versioning
 

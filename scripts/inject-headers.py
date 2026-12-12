@@ -22,8 +22,6 @@ HEADERS = {
 
     'tools': f'''<header class="doc-header"><div class="doc-header-brand"><a href="./index.html">SDRF-Proteomics</a></div><nav class="doc-header-nav"><a href="./index.html">Home</a><a href="./specification.html">Specification</a><a href="./index.html#metadata-guidelines">Metadata Guidelines</a><a href="./index.html#templates">Templates</a><a href="./sdrf-builder.html">Template Builder</a><a href="./index.html#tools" class="nav-current">Tools</a><a href="./sdrf-explorer.html">Explorer</a><a href="./sdrf-editor.html">Editor</a><a href="./index.html#contributors">Contributors</a>{VERSION_LINK_PLACEHOLDER}<a href="https://github.com/bigbio/proteomics-sample-metadata" target="_blank">GitHub</a></nav></header>''',
 
-    'guidelines': f'''<header class="doc-header"><div class="doc-header-brand"><a href="../index.html">SDRF-Proteomics</a></div><nav class="doc-header-nav"><a href="../index.html">Home</a><a href="../specification.html">Specification</a><a href="../index.html#metadata-guidelines" class="nav-current">Metadata Guidelines</a><a href="../index.html#templates">Templates</a><a href="../sdrf-builder.html">Template Builder</a><a href="../index.html#tools">Tools</a><a href="../sdrf-explorer.html">Explorer</a><a href="../sdrf-editor.html">Editor</a><a href="../index.html#contributors">Contributors</a>{VERSION_LINK_PLACEHOLDER}<a href="https://github.com/bigbio/proteomics-sample-metadata" target="_blank">GitHub</a></nav></header>''',
-
     'templates': f'''<header class="doc-header"><div class="doc-header-brand"><a href="../index.html">SDRF-Proteomics</a></div><nav class="doc-header-nav"><a href="../index.html">Home</a><a href="../specification.html">Specification</a><a href="../index.html#metadata-guidelines">Metadata Guidelines</a><a href="../index.html#templates" class="nav-current">Templates</a><a href="../sdrf-builder.html">Template Builder</a><a href="../index.html#tools">Tools</a><a href="../sdrf-explorer.html">Explorer</a><a href="../sdrf-editor.html">Editor</a><a href="../index.html#contributors">Contributors</a>{VERSION_LINK_PLACEHOLDER}<a href="https://github.com/bigbio/proteomics-sample-metadata" target="_blank">GitHub</a></nav></header>''',
 
     'sample_guidelines': f'''<header class="doc-header"><div class="doc-header-brand"><a href="./index.html">SDRF-Proteomics</a></div><nav class="doc-header-nav"><a href="./index.html">Home</a><a href="./specification.html">Specification</a><a href="./index.html#metadata-guidelines" class="nav-current">Metadata Guidelines</a><a href="./index.html#templates">Templates</a><a href="./sdrf-builder.html">Template Builder</a><a href="./index.html#tools">Tools</a><a href="./sdrf-explorer.html">Explorer</a><a href="./sdrf-editor.html">Editor</a><a href="./index.html#contributors">Contributors</a>{VERSION_LINK_PLACEHOLDER}<a href="https://github.com/bigbio/proteomics-sample-metadata" target="_blank">GitHub</a></nav></header>''',
@@ -106,18 +104,17 @@ def main():
         print(f"Injecting header into: {sg_file}")
         inject_header(str(sg_file), HEADERS['sample_guidelines'], is_dev)
 
+    # Inject header into data-analysis.html (supplement S3)
+    da_file = output_dir / "data-analysis.html"
+    if da_file.exists():
+        print(f"Injecting header into: {da_file}")
+        inject_header(str(da_file), HEADERS['sample_guidelines'], is_dev)
+
     # Inject header into templates.html (templates guide)
     tpl_guide = output_dir / "templates.html"
     if tpl_guide.exists():
         print(f"Injecting header into: {tpl_guide}")
         inject_header(str(tpl_guide), HEADERS['templates_guide'], is_dev)
-
-    # Inject headers into metadata-guidelines pages
-    guidelines_dir = output_dir / "metadata-guidelines"
-    if guidelines_dir.exists():
-        for html_file in guidelines_dir.glob("*.html"):
-            print(f"Injecting header into: {html_file}")
-            inject_header(str(html_file), HEADERS['guidelines'], is_dev)
 
     # Inject headers into template pages
     templates_dir = output_dir / "templates"

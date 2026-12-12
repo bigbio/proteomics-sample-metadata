@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generate AsciiDoc template definitions and inject into README.adoc.
+"""Generate the AsciiDoc template definitions, catalogue and authors from the YAML templates.
 
-Reads all YAML templates from sdrf-templates/ and injects a "Template Definitions"
-section directly into README.adoc, before the "Intellectual Property Statement"
-section. This keeps the PDF in sync with YAML templates without a separate file.
+Reads all YAML templates from sdrf-templates/ and writes the "Template Definitions"
+section into TEMPLATES.adoc (supplement S1) between its AUTO-GENERATED markers, and
+the template catalogue and authors into README.adoc.
 
 Usage:
     python scripts/generate_templates_appendix.py [--templates-dir PATH] [--readme PATH] [--definitions PATH]

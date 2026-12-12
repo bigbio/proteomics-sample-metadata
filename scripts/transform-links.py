@@ -91,6 +91,12 @@ def transform_adoc_links(content: str, filepath: str) -> tuple[str, int]:
     content, c = re.subn(pattern7b, replacement7b, content)
     count += c
 
+    # Pattern 7c: DATA-ANALYSIS.adoc -> data-analysis.html
+    pattern7c = r'href="(\.\.\/)?DATA-ANALYSIS\.adoc([^"]*)"'
+    replacement7c = r'href="\1data-analysis.html\2"'
+    content, n = re.subn(pattern7c, replacement7c, content)
+    count += n
+
     # Pattern 8: Any remaining .adoc links - generic transformation
     pattern8 = r'href="([^"]*?)\.adoc([^"]*)"'
     replacement8 = r'href="\1.html\2"'
