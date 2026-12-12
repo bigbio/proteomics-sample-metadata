@@ -4,7 +4,7 @@ ifdef::backend-pdf[]
 :running-title: SDRF-Proteomics v{revnumber}, supplementary document S1
 :chapter-signifier:
 :doctype: book
-:docs-base: https://github.com/bigbio/proteomics-sample-metadata/raw/master/psi-document/v{revnumber}
+:docs-base: https://sdrf.quantms.org/psi-document/v{revnumber}
 :doc-spec: {docs-base}/sdrf-proteomics-specification-v{revnumber}.pdf
 :doc-s2: {docs-base}/supplementary-information/sdrf-proteomics-S2-sample-guidelines-v{revnumber}.pdf
 :doc-s3: {docs-base}/supplementary-information/sdrf-proteomics-S3-data-analysis-v{revnumber}.pdf
@@ -29,9 +29,9 @@ endif::[]
 
 A comprehensive guide for template selection, combination rules, key column guidance, format conventions, and YAML schema definitions. It complements the per-template YAML definitions and auto-generated documentation.
 
-NOTE: **Source of truth**: The YAML file for each template (located in link:sdrf-templates/[sdrf-templates/]) is the authoritative definition of its columns, validators, and metadata. To add, remove, or modify a column, edit the corresponding YAML file. All other documentation — including this guide — is derived from or supplements those YAMLs.
+NOTE: **Source of truth**: The YAML file for each template (in the https://github.com/bigbio/sdrf-templates[sdrf-templates] repository) is the authoritative definition of its columns, validators, and metadata. To add, remove, or modify a column, edit the corresponding YAML file. All other documentation — including this guide — is derived from or supplements those YAMLs.
 
-IMPORTANT: **YAML templates do not define every possible column.** Templates define the most common columns with their validators and requirement levels. Additional terms listed in `TERMS.tsv` (e.g., `characteristics[xenograft]`, `characteristics[mass]`) can be added to any SDRF file without needing a corresponding YAML definition. The YAML templates capture what is most frequently needed; `TERMS.tsv` serves as a broader registry of recognised column names and ontology mappings.
+IMPORTANT: **YAML templates do not define every possible column.** Templates define the most common columns with their validators and requirement levels. Additional terms listed in the https://sdrf.quantms.org/sdrf-terms.html[SDRF Terms Reference] (`TERMS.tsv`, e.g., `characteristics[xenograft]`, `characteristics[mass]`) can be added to any SDRF file without needing a corresponding YAML definition. The YAML templates capture what is most frequently needed; `TERMS.tsv` is an informative registry of recognised column names and ontology mappings, not a normative document.
 
 **Template files location:** https://github.com/bigbio/sdrf-templates[sdrf-templates/]
 
@@ -409,7 +409,7 @@ Some columns accept range expressions or compound values. These are **not a gene
 
 * **Age ranges**: `40Y-50Y` — defined by the age pattern validator in the human/vertebrate templates
 * **m/z ranges**: `400 m/z-1200 m/z` — defined by a pattern validator in the ms-proteomics template
-* **Stepped collision energy**: `25 NCE;27 NCE;30 NCE` — semicolon-separated repeated `number_with_unit` values, defined by a pattern validator
+* **Stepped collision energy**: `25 NCE;27 NCE;30 NCE` — semicolon-separated repeated `number_with_unit` values, defined by a pattern validator. This is one of the few columns where the specification allows several parts in one cell (specification §11.1, Column Cardinality); independent values use repeated columns
 
 To determine if a column supports ranges or compound values, consult its YAML template definition and check the declared `pattern` validator's regex.
 
@@ -739,7 +739,7 @@ Checks for trailing whitespace in cell values.
 
 ==== column_order
 
-Validates expected column order (source name first, data file last).
+Validates the column order: `source name` first, `characteristics` columns before `assay name`, `technology type` immediately after `assay name`, `comment` columns after `assay name` (including `comment[data file]` and the file-level `comment[sdrf ...]` columns), and `factor value` columns last.
 
 [source,yaml]
 ----
@@ -1253,16 +1253,26 @@ Every template must include an example `.sdrf.tsv` file that passes validation. 
 
 Before submitting, validate your example file against your template:
 
+The validator reads templates from a templates directory, so a new template is tested from a local checkout of sdrf-templates that contains it:
+
 [source,bash]
 ----
 # Install or upgrade the validator
-pip install sdrf-pipelines
+pip install "sdrf-pipelines>=2.0.0"
 
-# Validate the example SDRF file with the new template
-parse_sdrf validate-sdrf \
-  --sdrf_file intact-mass/1.0.0-dev/intact-mass.sdrf.tsv \
-  --template ms-proteomics \
-  --custom_template intact-mass/1.0.0-dev/intact-mass.yaml
+# In your sdrf-templates checkout, after adding intact-mass/1.0.0-dev/intact-mass.yaml:
+python scripts/generate_manifest.py
+
+# Validate the example SDRF file against the local templates
+python - <<'EOF'
+from sdrf_pipelines.sdrf.sdrf import read_sdrf
+from sdrf_pipelines.sdrf.schemas import SchemaRegistry, SchemaValidator
+
+registry = SchemaRegistry(schema_dir=".")
+sdrf = read_sdrf("intact-mass/1.0.0-dev/intact-mass.sdrf.tsv")
+for error in SchemaValidator(registry).validate_templates(sdrf, ["ms-proteomics", "intact-mass"]):
+    print(error)
+EOF
 ----
 
 Check that:
@@ -1342,9 +1352,11 @@ parse_sdrf validate-sdrf --sdrf_file file.sdrf.tsv \
   --template human \
   --template dia-acquisition
 
-# Check template compatibility
-parse_sdrf check-templates --templates ms-proteomics,human,dia-acquisition
+# List the templates and versions the validator ships
+parse_sdrf list-templates
 ----
+
+Check the combination against the Template Combination Rules of the specification (§12.2): the validator applies the templates it is given together, but does not check whether they may be combined.
 
 == Versioning
 

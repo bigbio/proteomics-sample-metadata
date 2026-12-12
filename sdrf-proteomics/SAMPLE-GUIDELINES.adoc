@@ -3,7 +3,7 @@ ifdef::backend-pdf[]
 :title: Sample Metadata Guidelines: Supplementary document S2 to SDRF-Proteomics v{revnumber}
 :running-title: SDRF-Proteomics v{revnumber}, supplementary document S2
 :chapter-signifier:
-:docs-base: https://github.com/bigbio/proteomics-sample-metadata/raw/master/psi-document/v{revnumber}
+:docs-base: https://sdrf.quantms.org/psi-document/v{revnumber}
 :doc-spec: {docs-base}/sdrf-proteomics-specification-v{revnumber}.pdf
 :doc-s1: {docs-base}/supplementary-information/sdrf-proteomics-S1-templates-guide-v{revnumber}.pdf
 :doc-s3: {docs-base}/supplementary-information/sdrf-proteomics-S3-data-analysis-v{revnumber}.pdf
@@ -50,11 +50,11 @@ For human-specific metadata (disease staging, comorbidities, treatment history),
 
 == Columns Beyond the YAML Templates
 
-The YAML templates define the most common columns with validators and requirement levels. However, not every recognised SDRF column needs a YAML definition. The file `TERMS.tsv` serves as a broader registry of column names, ontology mappings, and allowed values. Submitters may add any term listed in `TERMS.tsv` (e.g., `characteristics[xenograft]`, `characteristics[mass]`) to their SDRF file even if no YAML template includes it. Such columns will not be subject to template-level validation but remain part of the specification.
+The YAML templates define the most common columns with validators and requirement levels. However, not every recognised SDRF column needs a YAML definition. The file `TERMS.tsv` (https://sdrf.quantms.org/sdrf-terms.html[SDRF Terms Reference]) is an informative registry of column names, ontology mappings, and allowed values; it is not one of the normative documents of the specification. Submitters may add any term listed in `TERMS.tsv` (e.g., `characteristics[xenograft]`, `characteristics[mass]`) to their SDRF file even if no YAML template includes it, following the rules for extending templates in the specification (§12.5). Such columns are not subject to template-level validation.
 
 == Best Practices
 
-1. **Use lowercase** for all controlled vocabulary values (except proper nouns in disease names).
+1. **Write ontology values as the ontology labels them** (see <<capitalization>>); reserved words are always lowercase.
 2. **Use ontology terms** mapped to MONDO (diseases), CL/BTO/CLO (cell types), UBERON (anatomy), PATO (phenotypes).
 3. **Be consistent** with format across all samples in a dataset.
 4. **Document unknowns** using `not available` (unknown) or `not applicable` (not relevant) - never leave cells empty.
@@ -62,20 +62,16 @@ The YAML templates define the most common columns with validators and requiremen
 
 == General Formatting Conventions
 
+[[capitalization]]
 === Capitalization Rules
 
-Most controlled vocabulary values are recommended to be **lowercase**:
+The specification sets the rule (§7.3, Format rules): cell values are compared case-insensitively, reserved words are written in lowercase, and ontology labels are written as the ontology writes them. In practice:
 
-- Organism names: `homo sapiens`, `mus musculus`
-- Organism parts: `blood`, `liver`, `brain`
-- Sex values: `male`, `female`
+- Most labels are lowercase in their ontology: `homo sapiens`, `mus musculus`, `blood`, `liver`, `male`, `female`. Organism names are conventionally written in lowercase as well.
+- Labels with capitals keep them: ancestry categories (`African`, `European`, `South Asian`), cell line names (`HeLa`, `HEK293`, `K562`), acquisition methods (`Data-dependent acquisition`).
+- Reserved words are always lowercase: `not available`, `not applicable`, `anonymized`, `pooled`.
 
-**Exceptions** (retain proper noun capitalization):
-
-- Ancestry categories (geographic populations): `African`, `European`, `South Asian`
-- Cell line names: `HeLa`, `HEK293`, `K562`
-
-NOTE: Validators should normalize common capitalization variations (e.g., accept both `Homo sapiens` and `homo sapiens`), but submitters should use lowercase for consistency.
+NOTE: Because values are compared case-insensitively, validators accept both `Homo sapiens` and `homo sapiens`. Keep one form throughout a dataset.
 
 == Organism
 
@@ -83,7 +79,7 @@ NOTE: Validators should normalize common capitalization variations (e.g., accept
 
 **Ontology:** https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon[NCBI Taxonomy (NCBITaxon)]
 
-Use the scientific name in lowercase. The validator will map to the correct ontology term.
+Use the scientific name, conventionally in lowercase. The validator maps it to the ontology term.
 
 |===
 |Value |NCBITaxon ID |Description
@@ -98,7 +94,7 @@ Use the scientific name in lowercase. The validator will map to the correct onto
 
 **Ontology:** https://www.ebi.ac.uk/ols4/ontologies/uberon[UBERON] or https://www.ebi.ac.uk/ols4/ontologies/bto[BTO].
 
-Use lowercase for all values. For cell line samples, use `not applicable` or specify the tissue of origin (e.g., `cervix` for HeLa).
+Use the UBERON or BTO label. For cell line samples, use `not applicable` or specify the tissue of origin (e.g., `uterine cervix` for HeLa; `cervix` is a synonym, and validators compare labels).
 
 `characteristics[organism part]` should be the main normalized anatomical term in the metadata.
 Use the clearest ontology-backed anatomy term available for cross-study integration and grouping.
@@ -155,7 +151,7 @@ grouping and `characteristics[sampling site]` for finer source context.
 
 1. **Age ranges** (e.g., `40Y-50Y`) when approximate age is known
 2. **Comparison operators** (e.g., `>18Y`) when only bounds are known
-3. **link:#developmental-stage[Developmental stage]** (e.g., `adult`, `juvenile`, `embryonic`) when age is unknown but developmental stage can be inferred from other metadata
+3. **<<developmental-stage,Developmental stage>>** (e.g., `adult`, `embryo stage`) when age is unknown but developmental stage can be inferred from other metadata
 
 Developmental stage is useful for animal studies, pooled samples, or historical samples where exact age is unavailable.
 ====
@@ -178,7 +174,7 @@ Developmental stage is useful for animal studies, pooled samples, or historical 
 |hermaphrodite |Hermaphrodite (for non-human organisms)
 |===
 
-NOTE: For cell lines, use the sex of the original donor if known (e.g., `female` for HeLa cells), otherwise use `not available`. Use `anonymized` when the information exists but has been redacted for privacy reasons (e.g., clinical studies with de-identified data).
+NOTE: Besides these values, the reserved words `not available`, `not applicable`, `anonymized` and `pooled` are accepted where the template allows them; the human template allows all four (see the template definitions in the specification). For cell lines, use the sex of the original donor if known (e.g., `female` for HeLa cells), otherwise use `not available`. Use `anonymized` when the information exists but has been redacted for privacy reasons (e.g., clinical studies with de-identified data).
 
 [[developmental-stage]]
 == Developmental Stage
@@ -191,7 +187,7 @@ NOTE: For cell lines, use the sex of the original donor if known (e.g., `female`
 |Value |Description
 
 |adult |Sexually mature organism
-|embryonic |Pre-birth/pre-hatching
+|embryo stage |Pre-birth/pre-hatching (EFO:0007725)
 |===
 
 For model organisms, use specific stages when applicable: `embryonic day 14` (mouse E14), `24 hpf` (zebrafish 24 hours post fertilization).
@@ -333,7 +329,7 @@ Material type describes the nature of the biological material being analyzed.
 |Sample Type |characteristics[material type] |characteristics[organism part] |characteristics[cell line]
 
 |Liver biopsy |tissue |liver |not applicable
-|HeLa cells |cell line |cervix |HeLa
+|HeLa cells |cell line |uterine cervix |HeLa
 |Sorted T cells |cell |blood |not applicable
 |Mouse whole brain |tissue |brain |not applicable
 |E. coli culture |whole organism |not applicable |not applicable
@@ -343,6 +339,7 @@ Material type describes the nature of the biological material being analyzed.
 
 NOTE: For cell line samples, use `cell line` as the material type. The specific cell line name goes in `characteristics[cell line]`. The tissue of origin can be specified in `characteristics[organism part]`.
 
+[[additional-sample-columns]]
 === Additional Sample-Related Columns
 
 [cols="2,4,2,2,1", options="header"]
@@ -353,13 +350,13 @@ NOTE: For cell line samples, use `cell line` as the material type. The specific 
 |Treatment applied to the sample
 |dexamethasone, vehicle control, untreated
 |Drug treatment studies
-|link:../sdrf-explorer.html?view=PXD017291[PXD017291]
+|https://sdrf.quantms.org/sdrf-explorer.html?view=PXD017291[PXD017291]
 
 |`characteristics[sampling time]`
 |Time of sample collection
 |0 hour, 24 hour, 7 day
 |Time-course experiments
-|link:../sdrf-explorer.html?view=PXD007555[PXD007555]
+|https://sdrf.quantms.org/sdrf-explorer.html?view=PXD007555[PXD007555]
 
 |`characteristics[dose]`
 |Dose of treatment if applicable. Prefer quantitative values (number + unit). Defined in https://github.com/bigbio/sdrf-templates/tree/main/clinical-metadata[clinical-metadata] template.
@@ -371,7 +368,7 @@ NOTE: For cell line samples, use `cell line` as the material type. The specific 
 |Body mass index (EFO:0004340). Defined in https://github.com/bigbio/sdrf-templates/tree/main/clinical-metadata[clinical-metadata] template.
 |24.5, 31.2, 18.7
 |Metabolic or obesity-related studies
-|link:../sdrf-explorer.html?view=PXD005780[PXD005780]
+|https://sdrf.quantms.org/sdrf-explorer.html?view=PXD005780[PXD005780]
 
 |`characteristics[smoking status]`
 |Smoking history of the patient (NCIT:C19796). Use child terms of NCIT:C19796. Defined in https://github.com/bigbio/sdrf-templates/tree/main/clinical-metadata[clinical-metadata] template.
@@ -380,7 +377,7 @@ NOTE: For cell line samples, use `cell line` as the material type. The specific 
 |—
 |===
 
-For additional columns, see the link:TERMS.tsv[SDRF Terms Reference] and the https://github.com/bigbio/sdrf-templates/tree/main/human[Human Template]. 
+For additional columns, see the https://sdrf.quantms.org/sdrf-terms.html[SDRF Terms Reference] and the https://github.com/bigbio/sdrf-templates/tree/main/human[Human Template]. 
 
 == PTM Enrichment
 

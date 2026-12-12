@@ -3,7 +3,7 @@ ifdef::backend-pdf[]
 :title: Versioning and Deprecation Policy: Supplementary document S4 to SDRF-Proteomics v{revnumber}
 :running-title: SDRF-Proteomics v{revnumber}, supplementary document S4
 :chapter-signifier:
-:docs-base: https://github.com/bigbio/proteomics-sample-metadata/raw/master/psi-document/v{revnumber}
+:docs-base: https://sdrf.quantms.org/psi-document/v{revnumber}
 :doc-spec: {docs-base}/sdrf-proteomics-specification-v{revnumber}.pdf
 :doc-s1: {docs-base}/supplementary-information/sdrf-proteomics-S1-templates-guide-v{revnumber}.pdf
 :doc-s2: {docs-base}/supplementary-information/sdrf-proteomics-S2-sample-guidelines-v{revnumber}.pdf
@@ -64,7 +64,7 @@ The SDRF-Proteomics ecosystem has three independently versioned components. Each
 | **Validator**
 | https://github.com/bigbio/sdrf-pipelines[sdrf-pipelines]
 | CLI/library that checks SDRF files against templates and the specification
-| sdrf-pipelines 0.1.0
+| sdrf-pipelines 2.0.0
 |===
 
 === Semantic Versioning Definitions
@@ -102,7 +102,7 @@ Each specification version declares which template versions and validator versio
 
 | v2.0.0
 | core templates (`base`, `sample-metadata`, `ms-proteomics`) 2.0.x; all other templates at their own versions, extending the 2.0.0 core
-| sdrf-pipelines 0.2.0 and later
+| sdrf-pipelines 2.0.0 and later
 |===
 
 NOTE: Compatibility is set by the core templates (`base`, `sample-metadata`, `ms-proteomics`): their MAJOR version matches the specification MAJOR version. Every other template declares which core versions it builds on through its `extends` constraint, bounded below the next MAJOR version (for example `sample-metadata@>=2.0.0,<3.0.0`), so `human v1.1.0` is a valid template for specification v2.0.0 and does not pick up a later, incompatible core.
@@ -123,9 +123,9 @@ comment[sdrf version]	comment[sdrf template]	comment[sdrf template]
 v2.0.0	human v1.1.0	ms-proteomics v2.0.0
 ----
 
-This enables parsers and validators to apply the correct rules for the declared version, even if newer versions exist.
+The declaration records the rules the file was written for. Which rules a validator applies is set by the specification (§7.2, Migrating from 1.x to 2.0.0): sdrf-pipelines 2.0.0 applies the templates the file declares, at the versions it ships, and reports a warning when the declared specification version or core template version is older than 2.0.0.
 
-NOTE: If the `comment[sdrf version]` or `comment[sdrf template]` columns are absent, the validator MUST assume the **latest available specification and template versions** and validate accordingly. A warning SHOULD be emitted recommending that submitters declare explicit versions to ensure reproducible validation over time.
+NOTE: If the `comment[sdrf version]` or `comment[sdrf template]` columns are absent, the validator assumes the **latest available specification and template versions** and reports a warning recommending that submitters declare explicit versions, so that the file validates the same way later. sdrf-pipelines 2.0.0 behaves this way.
 
 === Template Inheritance and Updates
 
@@ -162,11 +162,11 @@ Community-contributed templates MUST be submitted via pull request to the offici
 
 Community-contributed templates MUST:
 
-1. Be submitted as a pull request to the https://github.com/bigbio/sdrf-templates[sdrf-templates] repository. The PR must include the YAML schema, an example `.sdrf.tsv` file, and documentation (a `README.adoc` in the corresponding `templates/` directory).
+1. Be submitted as a pull request to the https://github.com/bigbio/sdrf-templates[sdrf-templates] repository. The PR must include the YAML schema, an example `.sdrf.tsv` file, and documentation of the template.
 2. Extend an official template using the `extends` field.
 3. Follow the same YAML schema structure defined in the link:{doc-s1}[Templates Guide].
 4. Use the `-dev` suffix for pre-release versions (e.g., `1.0.0-dev`) until the template has been reviewed and accepted by the core team.
-5. Declare their `spec_compatibility` range (see <<deprecation-policy>>).
+5. Declare the core template versions they build on in `extends`, bounded below the next MAJOR version (for example `sample-metadata@>=2.0.0,<3.0.0`).
 
 Once merged, community templates become part of the official template catalog and appear in the `templates.yaml` manifest. The original contributors are expected to help maintain the template, but the core team assumes responsibility for ensuring compatibility with future specification releases.
 
@@ -219,17 +219,17 @@ Removal is the final stage where a feature is designated as obsolete. Removed fe
 
 Once a template version is released (e.g., `human/1.1.0/human.yaml`), it is never modified or deleted. Changes go into a **new version** (e.g., `human/1.2.0/human.yaml`). This means:
 
-* An SDRF file that was valid under `human v1.1.0` will always be valid under `human v1.1.0`.
-* The validator loads whichever template version the file declares.
+* The rules of `human v1.1.0` never change, so the rules a file declares can always be retrieved.
+* A validator that loads the declared version gives the same result for the same file over time. Loading the declared version is the target behaviour; see the note below for what current releases do.
 * No special deprecation metadata is added to template YAML files — each version is its own complete, self-contained truth.
 
-There is no `deprecated:` flag, no `spec_compatibility:` range, and no deprecation schedule file. The mechanism is simply: **old versions stay, new versions are added, and the validator picks the right one.**
+There is no `deprecated:` flag, no `spec_compatibility:` range, and no deprecation schedule file. The mechanism is simply: **old versions stay, and new versions are added.**
 
 IMPORTANT: Immutability applies from specification v2.0.0 onward. Before v2.0.0 the template files were edited in place. The earlier core template versions (`base` 1.1.0, `ms-proteomics` 1.1.0, `sample-metadata` 1.0.0) are kept, with their columns as before, next to their 2.0.0 releases, so files that declare them can still resolve them. The other templates kept their version numbers when their parent moved to the 2.0.0 core: for these templates the same name and version now resolve to different inherited columns than before v2.0.0. The `-dev` metabolomics templates were replaced by their 1.0.0 releases. Current sdrf-pipelines releases validate against the latest template versions and report a warning when a file declares an older core template version; loading the exact declared version is the target behaviour described here.
 
 === How It Works in Practice
 
-Suppose `comment[example column]` is `required` in `human v1.1.0` and becomes `optional` in `human v1.2.0`:
+Suppose `comment[example column]` is `required` in `human v1.1.0` and becomes `optional` in `human v1.2.0`. Once validators load the declared version (the target behaviour):
 
 [cols="2,3", options="header"]
 |===
@@ -270,7 +270,7 @@ The CHANGELOG is the permanent human-readable record of all changes.
 
 ==== 3. Validator Messages (after the change)
 
-The validator (sdrf-pipelines) is how most users discover that a newer version exists. Each sdrf-pipelines release ships with the full catalog of template versions. When it validates a file, it compares the declared template version to the latest available and reports:
+The validator (sdrf-pipelines) is how most users discover that a newer version exists. Each sdrf-pipelines release ships with the full catalog of template versions. sdrf-pipelines 2.0.0 reports a warning when a file declares a specification or core template version older than 2.0.0. Once validators load the declared version, they compare it to the latest available and report:
 
 [source]
 ----
@@ -279,7 +279,7 @@ INFO: Template 'human v1.2.0' is available.
   See CHANGELOG for what changed: https://github.com/bigbio/proteomics-sample-metadata/blob/master/CHANGELOG.md
 ----
 
-The validator **never fails** a file that is valid under its declared version. It only emits INFO messages pointing to newer versions. The user decides when to upgrade.
+In that model the validator **never fails** a file that is valid under its declared version. It only emits INFO messages pointing to newer versions, and the user decides when to upgrade.
 
 === Grace Period for Breaking Changes
 
@@ -308,6 +308,8 @@ IMPORTANT: A MAJOR release does not delete old template files from the sdrf-temp
 
 === What the Validator Reports
 
+The table describes the target behaviour. sdrf-pipelines 2.0.0 reports the second case, and a warning for files that declare a version older than 2.0.0.
+
 [cols="2,1,3", options="header"]
 |===
 | Situation | Level | Example
@@ -322,10 +324,10 @@ IMPORTANT: A MAJOR release does not delete old template files from the sdrf-temp
 
 | File declares a version not bundled with this validator release.
 | **ERROR**
-| `ERROR: Template 'human v0.9.0' is not available in sdrf-pipelines 0.2.0. Available versions: 1.0.0, 1.1.0, 1.2.0. To validate against 'human v0.9.0', use sdrf-pipelines 0.0.x (pip install "sdrf-pipelines<0.1.0"). To upgrade your file to the latest template, run: parse_sdrf migrate --to human:1.1.0`
+| `ERROR: Template 'human v0.9.0' is not available in sdrf-pipelines 3.0.0. Available versions: 1.1.0, 1.2.0. To validate against 'human v0.9.0', use sdrf-pipelines 2.x (pip install "sdrf-pipelines<3.0.0"). To upgrade your file, declare 'human v1.2.0' and fix the columns this validator reports.`
 |===
 
-When a template version is no longer bundled, the validator MUST tell the user **which older validator version still supports it** and how to install it. This ensures that no file is ever left without a validation path — even if the current validator has moved on.
+When a template version is no longer bundled, the validator should tell the user **which older validator version still supports it** and how to install it. This ensures that no file is ever left without a validation path — even if the current validator has moved on.
 
 === Role of sdrf-pipelines Releases
 
@@ -335,14 +337,14 @@ Each sdrf-pipelines release declares which template versions it ships with. This
 |===
 | sdrf-pipelines version | Bundled template versions
 
-| 0.2.x
-| ms-proteomics 1.1.0, 2.0.0; human 1.0.0, 1.1.0; ...
+| 2.0.x
+| ms-proteomics 1.1.0, 2.0.0; human 1.1.0; ...
 
-| 0.3.x
-| ms-proteomics 1.1.0, 2.0.0, 2.1.0; human 1.0.0, 1.1.0, 1.2.0; ...
+| 2.1.x (example)
+| ms-proteomics 1.1.0, 2.0.0, 2.1.0; human 1.1.0, 1.2.0; ...
 
-| 1.0.0 (MAJOR)
-| ms-proteomics 2.0.0, 2.1.0; human 1.1.0, 1.2.0; ... _(ms-proteomics 1.x and human 1.0.0 dropped)_
+| 3.0.0 (MAJOR, example)
+| ms-proteomics 2.0.0, 2.1.0; human 1.1.0, 1.2.0; ... _(ms-proteomics 1.x dropped)_
 |===
 
 This means:
@@ -370,7 +372,7 @@ TIP: When a new specification version is released, the core team will open a tra
 
 The deprecation policy is built on three things that already exist — template versions, sdrf-pipelines releases, and the CHANGELOG — with no extra metadata or tooling:
 
-1. **Template versions are immutable.** Old versions stay. New versions are added alongside them. The validator loads whichever version the file declares.
+1. **Template versions are immutable.** Old versions stay. New versions are added alongside them, so the rules a file declares can always be retrieved.
 2. **Communication happens through GitHub issues, CHANGELOG, and validator INFO messages.** Users are never surprised — they see what changed and decide when to upgrade.
 3. **Only sdrf-pipelines MAJOR releases can drop old template versions**, and they happen at most once per year with advance notice. Between MAJOR releases, every file keeps working. When a template is dropped, the validator tells the user which older validator version still supports it.
 4. **The community actively reannotates public datasets** to keep the ecosystem moving forward. Backward compatibility is a safety net, not an excuse to stay on old versions indefinitely.
@@ -391,36 +393,41 @@ When an ontology deprecates a term that is used in SDRF files:
 
 1. The validator emits a **warning** (not an error) suggesting the replacement term.
 2. The deprecated term remains accepted for validation for at least **2 years** after the ontology deprecation.
-3. The validator's `--strict` mode can optionally reject deprecated ontology terms.
+3. A strict mode that rejects deprecated ontology terms is planned. sdrf-pipelines 2.0.0 has `--strict-ontology`, which reports terms not found in the column's ontologies as errors instead of warnings.
 
 === Ontology Version Pinning
 
-For reproducibility, the validator SHOULD support an `--ontology-date` flag that validates against ontology releases as of a specific date. This ensures that validation results are reproducible even as ontologies evolve.
+For reproducible ontology checks, `--use_ols_cache_only` validates against the ontology snapshot of the installed sdrf-pipelines release instead of the live OLS service, so pinning the sdrf-pipelines version also pins the ontologies. Validating against the ontology releases of a given date is planned.
 
 == Validator Behavior
 
 === Version-Aware Validation
 
-The validator (sdrf-pipelines) MUST support version-aware validation:
+sdrf-pipelines 2.0.0 reads the file-level declarations:
 
 [source,bash]
 ----
-# Validate against a specific specification version
-parse_sdrf validate-sdrf --sdrf_file data.sdrf.tsv --spec-version v2.0.0
+# Validate against the templates the file declares in comment[sdrf template]
+parse_sdrf validate-sdrf --sdrf_file data.sdrf.tsv
 
-# Validate using the version declared in the file (comment[sdrf version])
-parse_sdrf validate-sdrf --sdrf_file data.sdrf.tsv --use-declared-version
+# Validate against templates given on the command line
+parse_sdrf validate-sdrf --sdrf_file data.sdrf.tsv --template ms-proteomics --template human
 
-# Validate with strict mode (reject all deprecated features)
-parse_sdrf validate-sdrf --sdrf_file data.sdrf.tsv --strict
+# Report terms not found in the column's ontologies as errors
+parse_sdrf validate-sdrf --sdrf_file data.sdrf.tsv --strict-ontology
 
-# Validate with legacy mode (accept removed features from previous major version)
-parse_sdrf validate-sdrf --sdrf_file data.sdrf.tsv --legacy v1.0.0
+# Validate against the bundled ontology snapshot, without the OLS service
+parse_sdrf validate-sdrf --sdrf_file data.sdrf.tsv --use_ols_cache_only
+
+# List the templates and versions this validator ships
+parse_sdrf list-templates
 ----
+
+It warns when the declarations are absent or older than 2.0.0, and when the templates given with `--template` differ from the declared ones. Selecting a specification version, loading the declared template version, and accepting features removed in an earlier major version are planned and are not options of sdrf-pipelines 2.0.0.
 
 === Validation Output Levels
 
-The validator uses four severity levels for version-related messages:
+The policy uses four severity levels for version-related messages. sdrf-pipelines 2.0.0 reports errors and warnings:
 
 [cols="1,3,3", options="header"]
 |===
@@ -450,7 +457,7 @@ When validation succeeds, the validator can write a `comment[sdrf validation has
 [source,tsv]
 ----
 comment[sdrf validation hash]
-sha256:a1b2c3...;validator=sdrf-pipelines:0.2.0;spec=v2.0.0
+sha256:a1b2c3...;validator=sdrf-pipelines:2.0.0;spec=v2.0.0
 ----
 
 == Release Process
@@ -474,11 +481,11 @@ sha256:a1b2c3...;validator=sdrf-pipelines:0.2.0;spec=v2.0.0
 
 1. The validator (sdrf-pipelines) is released via PyPI.
 2. Each validator release specifies the specification versions it supports.
-3. The validator MUST support at least the current and previous MINOR specification version.
+3. The validator supports at least the current and previous MINOR specification version.
 
 == Migration Guide Template
 
-When a breaking change is introduced, a migration guide MUST be provided. The guide follows this structure:
+When a breaking change is introduced, a migration guide is provided. The guide follows this structure:
 
 [source,asciidoc]
 ----
@@ -495,9 +502,7 @@ When a breaking change is introduced, a migration guide MUST be provided. The gu
 1. [Step-by-step migration instructions]
 2. [Automated migration command, if available]
 
-**Automated migration:**
-
-  parse_sdrf migrate --from vX.Y --to vX.Z --sdrf_file data.sdrf.tsv
+**Automated migration:** [the command that updates files, when a migration tool is provided]
 
 **Timeline:** Deprecated in vX.Y, enforced in vX.Z, removed in vA.0.0.
 ----
@@ -512,7 +517,7 @@ When a breaking change is introduced, a migration guide MUST be provided. The gu
 | User-facing breaking changes require at least 2 MINOR releases (12 months minimum) of deprecation warnings before enforcement.
 
 | **Version pinning**
-| SDRF files that declare `comment[sdrf version]` are always validated against the rules of that version, not the latest.
+| SDRF files declare the versions they follow in `comment[sdrf version]` and `comment[sdrf template]`. Released template versions never change, so the declared rules can always be retrieved. Validators of a release apply that release's rules and warn when the declaration is older (specification §7.2).
 
 | **Backward compatibility within MAJOR**
 | Any SDRF file valid under v1.0.0 remains valid under any v1.x release. Breaking changes only happen at MAJOR boundaries.
@@ -521,7 +526,7 @@ When a breaking change is introduced, a migration guide MUST be provided. The gu
 | Deprecated ontology terms remain accepted for at least 2 years. Ontology updates never cause validation errors.
 
 | **Migration tooling**
-| Every breaking change includes a `parse_sdrf migrate` command to automate file updates.
+| Every breaking change comes with a migration guide, and with an automated migration where one can be written.
 
 | **Machine-readable metadata**
 | Template definitions and compatibility rules are provided in YAML formats that can be consumed by CI pipelines for automated monitoring.
@@ -529,7 +534,7 @@ When a breaking change is introduced, a migration guide MUST be provided. The gu
 
 == See Also
 
-* link:{doc-spec}[SDRF-Proteomics Core Specification] — see <<versioning>> section
+* link:{doc-spec}#versioning[SDRF-Proteomics Core Specification] — see the Versioning section
 * link:{doc-s1}[Templates Guide] — YAML schema structure, template selection, and developer reference
 * https://github.com/bigbio/proteomics-sample-metadata/issues[Open Issues and Future Decisions] — active community discussions
 * https://semver.org/[Semantic Versioning 2.0.0]

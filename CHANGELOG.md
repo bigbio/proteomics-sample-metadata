@@ -11,7 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The specification lists its documents and their status: the specification and the YAML templates are normative; the supplementary documents S1-S6 are informative.
 - The supplementary PDFs are numbered S1-S6, say on their cover that they are supplementary, and are published in `psi-document/v<version>/supplementary-information/`. Links between the PDFs point to the published PDFs.
-- Links between the PDFs download the target PDF directly instead of opening the GitHub file viewer. The links to the template files point to the sdrf-templates repository; the old `sdrf-proteomics/templates` path no longer exists.
+- Links between the PDFs point to the PDFs on the documentation site (sdrf.quantms.org/psi-document), which opens them at the linked section; GitHub serves them as downloads and drops the section. The links to the template files point to the sdrf-templates repository; the old `sdrf-proteomics/templates` path no longer exists.
+- Review errata (#864, #865). The specification resolves rules that contradicted each other: cell values are compared case-insensitively, reserved words are lowercase and ontology labels keep their capitals; the HCD example uses `MS:1000422`; `comment[proteomics data acquisition method]` is required for `ms-proteomics` files only; the columns that may hold several semicolon-separated parts in one cell are named; a file that declares a 1.x version is validated against the 2.0.0 templates with a warning; template declarations name the technology template.
+- The template tables print `50:1` and `100:1` instead of `3001` and `6001` (the generator read the YAML with YAML 1.1 rules), show the requirement and description a column inherits when a template overrides it, and list the reserved words each column accepts.
+- The supplementary documents use the commands of sdrf-pipelines 2.0.0, have no relative links that break in the PDF, and their examples declare the specification version and templates.
+- PDF footers number pages from the cover and print the page number once on even pages.
 
 ## [2.0.0] - 2026-12-08
 

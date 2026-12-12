@@ -22,7 +22,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).parent))
 
 import yaml
-from resolve_templates import load_manifest, load_template_yaml
+from resolve_templates import load_manifest, load_template_yaml, resolve_template
 
 # Marker used to identify the injected section
 MARKER_START = "// AUTO-GENERATED: Template Definitions (do not edit below this line)"
@@ -129,6 +129,20 @@ def _summarize_validators(validators: list[dict[str, Any]]) -> str:
             parts.append(vname)
 
     return "; ".join(parts)
+
+
+RESERVED_WORD_FLAGS = (
+    ("allow_not_available", "not available"),
+    ("allow_not_applicable", "not applicable"),
+    ("allow_anonymized", "anonymized"),
+    ("allow_pooled", "pooled"),
+)
+
+
+def _reserved_words(col: dict[str, Any]) -> str:
+    """List the reserved words a column accepts besides its validated values."""
+    words = [word for flag, word in RESERVED_WORD_FLAGS if col.get(flag)]
+    return f"reserved words: {', '.join(words)}" if words else ""
 
 
 def _collect_examples(validators: list[dict[str, Any]]) -> str:
@@ -343,8 +357,17 @@ def generate_template_section(
     name: str,
     tpl: dict[str, Any],
     manifest_entry: dict[str, Any],
+    effective: dict[str, dict[str, Any]] | None = None,
+    parent_columns: set[str] | None = None,
 ) -> str:
-    """Generate AsciiDoc for a single template."""
+    """Generate AsciiDoc for a single template.
+
+    ``effective`` maps each own column to its definition after inheritance, and ``parent_columns``
+    names the columns the parent templates define. With them, a column that overrides a parent
+    column shows the requirement and description it ends up with, and the fields it changes.
+    """
+    effective = effective or {}
+    parent_columns = parent_columns or set()
     lines: list[str] = []
 
     # Heading
@@ -391,16 +414,23 @@ def generate_template_section(
 
     for col in columns:
         col_name = col.get("name", "")
-        requirement = col.get("requirement", "")
-        col_desc = col.get("description", "")
-        validators = col.get("validators", [])
+        merged = effective.get(col_name, col)
+        requirement = merged.get("requirement", "")
+        col_desc = merged.get("description", "")
+        validators = merged.get("validators", [])
 
-        validator_summary = _summarize_validators(validators)
+        validator_summary = "; ".join(
+            part for part in (_summarize_validators(validators), _reserved_words(merged)) if part
+        )
         examples = _collect_examples(validators)
 
-        # If column is a minimal override (only name + requirement, no description),
-        # note it as an override
-        if not col_desc and requirement:
+        # A column that a parent template already defines: say which fields this template changes
+        if col_name in parent_columns:
+            changed = [key for key in col if key not in ("name", "source_template")]
+            if changed:
+                note = f"_(Overrides the parent column: {', '.join(changed)}.)_"
+                col_desc = f"{col_desc.strip()} {note}" if col_desc else note
+        elif not col_desc and requirement:
             col_desc = f"_(override: requirement set to {requirement})_"
 
         cells = (
@@ -440,7 +470,14 @@ def generate_appendix(templates_dir: Path) -> str:
         entry = manifest[name]
         version = entry["latest"]
         tpl = load_template_yaml(templates_dir, name, version)
-        section = generate_template_section(name, tpl, entry)
+        resolved = resolve_template(name, templates_dir, manifest)
+        effective = {col["name"]: col for col in resolved["own_columns"]}
+        parent_columns = {
+            col["name"]
+            for parent in resolved["inheritance_chain"][:-1]
+            for col in load_template_yaml(templates_dir, parent, manifest[parent]["latest"]).get("columns", [])
+        }
+        section = generate_template_section(name, tpl, entry, effective, parent_columns)
         lines.append(section)
 
     lines.append(MARKER_END)
