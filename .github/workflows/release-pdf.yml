@@ -165,10 +165,17 @@ jobs:
           BRANCH="pdf/v${VERSION}"
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          # Drop the regenerated sources (the PDFs are untracked and stay), then start from master
+          # Set the new PDFs aside, drop the regenerated sources, then start from master
+          NEW="$(mktemp -d)"
+          cp -r "psi-document/v${VERSION}" "$NEW/"
+          rm -rf "psi-document/v${VERSION}"
           git reset --hard -q
           git fetch origin master
           git switch -c "$BRANCH" origin/master
+          # Replace the PDFs of this version, so renamed or removed documents do not stay behind
+          git rm -r -q --ignore-unmatch -- "psi-document/v${VERSION}/*.pdf" "psi-document/v${VERSION}/supplementary-information"
+          mkdir -p "psi-document/v${VERSION}"
+          cp -r "$NEW/v${VERSION}/." "psi-document/v${VERSION}/"
           git add -f "psi-document/v${VERSION}"
           if git diff --cached --quiet; then
             echo "The PDFs on master are already up to date"
