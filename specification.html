@@ -73,7 +73,7 @@
 <li><a href="#templates">14. Templates</a>
 <ul class="sectlevel2">
 <li><a href="#_template_architecture">14.1. Template Architecture</a></li>
-<li><a href="#_template_combination_rules">14.2. Template Combination Rules</a></li>
+<li><a href="#template-combination-rules">14.2. Template Combination Rules</a></li>
 <li><a href="#_specifying_templates_in_sdrf_files">14.3. Specifying Templates in SDRF Files</a></li>
 <li><a href="#available-templates">14.4. Available Templates</a>
 <ul class="sectlevel3">
@@ -83,7 +83,7 @@
 <li><a href="#_core_templates_inherited_not_used_directly">14.4.4. Core templates (inherited, not used directly)</a></li>
 </ul>
 </li>
-<li><a href="#_extending_templates">14.5. Extending Templates</a></li>
+<li><a href="#extending-templates">14.5. Extending Templates</a></li>
 <li><a href="#_contributing_new_templates">14.6. Contributing New Templates</a></li>
 </ul>
 </li>
@@ -683,7 +683,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">Reanalysis</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Enough sample and acquisition metadata for software to configure a reanalysis (for example OpenMS, MaxQuant, DIA-NN or MSstats inputs)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1.0.0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="DATA-ANALYSIS.html">S3</a>, <a href="tools.html">S4</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="data-analysis.html">S3</a>, <a href="tools.html">S4</a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-center valign-top" colspan="4"><p class="tableblock"><strong>Use cases added in v2.0.0</strong></p></td>
@@ -780,7 +780,7 @@
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Reproducible validation</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The specification version and templates the file follows, the tool that wrote it and a validation hash, so that it validates the same way later</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The specification version and templates the file follows, the tool that wrote it and a validation hash, as a record of how the file was validated</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">2.0.0</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#file-level-metadata">Section 9.5</a>, <a href="#versioning">Section 9.1</a></p></td>
 </tr>
@@ -831,7 +831,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Required columns (MS proteomics)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Source name, organism, organism part, cell type, disease (except plants), biological replicate, data file, fraction identifier, label, cleavage agent details, instrument and technical replicate</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Source name, organism, organism part, assay name, technology type, proteomics data acquisition method, label, instrument, cleavage agent details, fraction identifier and data file. Disease and cell type are recommended in <code>sample-metadata</code>; disease is required in <code>human</code>, <code>plants</code> and <code>clinical-metadata</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Source name, organism, organism part, assay name, technology type, proteomics data acquisition method, label, instrument, cleavage agent details, fraction identifier and data file. Disease and cell type are recommended in <code>sample-metadata</code>; disease is required in the organism templates (<code>human</code>, <code>vertebrates</code>, <code>invertebrates</code>, <code>plants</code>) and in <code>cell-lines</code>, <code>clinical-metadata</code> and <code>oncology-metadata</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Acquisition method</p></td>
@@ -981,7 +981,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">How to annotate age, sex, disease, organism part, cell type, developmental stage, spiked-in samples and other sample characteristics.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="DATA-ANALYSIS.html">S3. Data analysis metadata guidelines</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="data-analysis.html">S3. Data analysis metadata guidelines</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Informative</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Columns that record data analysis parameters (identification, quantification and statistical testing) for reproducible reanalysis.</p></td>
 </tr>
@@ -1196,13 +1196,13 @@
 <p><strong>Declaring versions.</strong> A file SHOULD declare the specification version in <code>comment[sdrf version]</code> and each template it follows in a <code>comment[sdrf template]</code> column (<a href="#file-level-metadata">Section 9.5</a>). A validator MUST report a warning when these declarations are absent, and then applies the latest versions it ships. How a validator of this release treats files that declare an earlier version is stated in <a href="#migrating-from-1x">Section 9.2</a>.</p>
 </div>
 <div class="paragraph">
-<p><strong>Released versions do not change.</strong> From version 2.0.0, a released template version MUST NOT be modified: a change is published as a new version, and earlier versions stay in the template repository, so the rules a file declares can always be retrieved. Validators that load the declared template version, instead of the latest one, are planned; sdrf-pipelines 2.0.0 applies the latest versions it ships.</p>
+<p><strong>Released versions do not change.</strong> From version 2.0.0, the maintainers do not modify a released template version: a change is published as a new version, and earlier versions stay in the template repository, so the rules a file declares can always be retrieved. Validators that load the declared template version, instead of the latest one, are planned; sdrf-pipelines 2.0.0 applies the latest versions it ships.</p>
 </div>
 <div class="paragraph">
 <p><strong>Breaking changes.</strong> A MAJOR change is proposed as an issue in the <a href="https://github.com/bigbio/proteomics-sample-metadata/issues">specification repository</a>, stays open for comments for at least 60 days, and is announced in a MINOR release at least 12 months before the MAJOR release that applies it. During that period validators SHOULD report the affected columns or values with a warning. Every release records its changes, and the steps to migrate files, in the <a href="https://github.com/bigbio/proteomics-sample-metadata/blob/master/CHANGELOG.md">CHANGELOG</a>.</p>
 </div>
 <div class="paragraph">
-<p><strong>Ontologies.</strong> Ontology releases are not versions of this specification: files record term labels and accessions, not ontology versions, and validators check terms against the current ontologies. For a reproducible result, a validator can check terms against the ontology snapshot bundled with its release (<code>--use_ols_cache_only</code> in sdrf-pipelines). A validator SHOULD report a term that its ontology has made obsolete as a warning and name the replacement term when the ontology gives one.</p>
+<p><strong>Ontologies.</strong> Ontology releases are not versions of this specification: files record term labels and accessions, not ontology versions, and validators check terms against the current ontologies. For a reproducible result, a validator can check terms against a fixed copy of the ontologies instead of the live service; sdrf-pipelines downloads such a copy with <code>parse_sdrf download-cache</code> and uses only that copy with <code>--use_ols_cache_only</code>. Reporting terms that the ontology has made obsolete, with the replacement term when the ontology gives one, is planned; sdrf-pipelines 2.0.0 does not do it.</p>
 </div>
 <div class="paragraph">
 <p>Version 2.0.0 is a major release because the template system changed: layered templates with inheritance, version-bounded <code>extends</code>, and file-level declaration of the specification version and templates. Files written for 1.x should follow <a href="#migrating-from-1x">Section 9.2</a>.</p>
@@ -1234,7 +1234,7 @@
 <p>Rename columns that v1.0.0 named differently: <code>comment[MS2 analyzer type]</code> becomes <code>comment[ms2 mass analyzer]</code>, <code>comment[depletion]</code> becomes <code>characteristics[depletion]</code>, and <code>characteristics[strain/breed]</code> and <code>characteristics[ecotype/cultivar]</code> become <code>characteristics[strain or breed]</code>.</p>
 </li>
 <li>
-<p>Write pooled samples as <code>SN=sample1;SN=sample2</code> instead of <code>SN=sample 1,sample 2</code>, key=value cells with <code>NT</code> first and <code>AC</code> second, and reserved words in lowercase.</p>
+<p>Write pooled samples as <code>SN=sample1;SN=sample2</code> instead of <code>SN=sample 1,sample 2</code>, ontology terms in key=value form with <code>NT</code> first and <code>AC</code> second, and reserved words in lowercase.</p>
 </li>
 <li>
 <p><a href="#changes-from-1-0-0">Chapter 6</a> summarizes all the changes.</p>
@@ -1517,7 +1517,7 @@ A list of all controlled vocabularies and ontologies supported are in the <a hre
 <p><strong>Ontology url (Computer readable)</strong>: Users can provide the corresponding URI (Uniform Resource Identifier) of the ontology/CV term as a value. This is recommended for enriched files where the user does not want to use intermediate tools to map from free text to ontology/CV terms.</p>
 </li>
 <li>
-<p><strong>Key=value representation (Human and Computer readable)</strong>: The current representation aims to provide a mechanism to represent the complete information of the ontology/CV term including Accession, Name and other additional properties. In the key=value pair representation, the Value of the property is represented as an Object with multiple properties, where the key is one of the properties of the object and the value is the corresponding value for the particular key. The key order MUST be <code>NT</code> (name) first, followed by <code>AC</code> (accession), then any additional keys. The <code>NT</code> value SHOULD be the term&#8217;s label as written in OLS; validators compare labels, so a synonym (for example <code>Glu-C</code> for <code>glutamyl endopeptidase</code>) can be reported as not found. The <code>AC</code> value is the accession with the prefix written as in OLS, in capitals (<code>UNIMOD:27</code>, <code>MS:1001251</code>, <code>PRIDE:0000627</code>); the prefix is compared case-insensitively. An example of key value pairs is post-translational modification (keys in <a href="#modification-keys">[modification-keys]</a>):</p>
+<p><strong>Key=value representation (Human and Computer readable)</strong>: The current representation aims to provide a mechanism to represent the complete information of the ontology/CV term including Accession, Name and other additional properties. In the key=value pair representation, the Value of the property is represented as an Object with multiple properties, where the key is one of the properties of the object and the value is the corresponding value for the particular key. The key order SHOULD be <code>NT</code> (name) first, followed by <code>AC</code> (accession), then any additional keys; sdrf-pipelines 2.0.0 reports another order as a warning. The <code>NT</code> value SHOULD be the term&#8217;s label as written in OLS; validators compare labels, so a synonym (for example <code>Glu-C</code> for <code>glutamyl endopeptidase</code>) can be reported as not found. The <code>AC</code> value is the accession with the prefix written as in OLS, in capitals (<code>UNIMOD:27</code>, <code>MS:1001251</code>, <code>PRIDE:0000627</code>); the prefix is compared case-insensitively. An example of key value pairs is post-translational modification (keys in <a href="#modification-keys">[modification-keys]</a>):</p>
 <div class="literalblock">
 <div class="content">
 <pre>NT=Glu-&gt;pyro-Glu;AC=UNIMOD:27;MT=fixed;PP=Anywhere;TA=E</pre>
@@ -1591,7 +1591,7 @@ Beyond these three representations, SDRF columns may accept additional structure
 <td class="tableblock halign-left valign-top"><p class="tableblock">Target amino acid</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">TA</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>TA=S,T,Y</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">REQUIRED. The target residue; several residues of one modification are separated by commas.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">REQUIRED, except for a modification at a terminal position (<code>PP</code> other than <code>Anywhere</code>) that applies to any residue. The target residue; several residues of one modification are separated by commas.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Monoisotopic mass</p></td>
@@ -1621,8 +1621,11 @@ Beyond these three representations, SDRF columns may accept additional structure
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">pip install "sdrf-pipelines&gt;=2.0.0"</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">pip install "sdrf-pipelines[ontology]&gt;=2.0.0"</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>The <code>[ontology]</code> extra installs the packages that check ontology terms; without it, those checks are skipped.</p>
 </div>
 <div class="paragraph">
 <p>Basic Validation:</p>
@@ -1663,7 +1666,7 @@ parse_sdrf validate-sdrf --sdrf_file your_file.sdrf.tsv --template ms-proteomics
 <p><strong>characteristics[organism part]</strong>: The main normalized anatomical term for the sample (e.g., liver). Values SHOULD come from <a href="https://www.ebi.ac.uk/ols4/ontologies/uberon">UBERON</a> or <a href="https://www.ebi.ac.uk/ols4/ontologies/bto">BTO</a>. Use the clearest ontology-backed anatomy term available for cross-study integration; <code>characteristics[tissue supergroup]</code> can be used separately for broader organ/system grouping and <code>characteristics[sampling site]</code> for finer provenance. <code>characteristics[sampling site]</code> may be equal to <code>characteristics[organism part]</code> when no distinction exists.</p>
 </li>
 <li>
-<p><strong>characteristics[disease]</strong>: The disease under study in the Sample. Values SHOULD come from <a href="https://www.ebi.ac.uk/ols4/ontologies/mondo">MONDO</a>, <a href="https://www.ebi.ac.uk/ols4/ontologies/efo">EFO</a>, or <a href="https://www.ebi.ac.uk/ols4/ontologies/doid">DOID</a>. For healthy/control samples, use <code>normal</code> (<a href="https://www.ebi.ac.uk/ols4/ontologies/pato/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FPATO_0000461">PATO:0000461</a>) - see <a href="sample-guidelines.html#disease-annotation">Disease Annotation Guidelines</a>.</p>
+<p><strong>characteristics[disease]</strong>: The disease under study in the Sample. Values SHOULD come from <a href="https://www.ebi.ac.uk/ols4/ontologies/mondo">MONDO</a>, <a href="https://www.ebi.ac.uk/ols4/ontologies/efo">EFO</a>, <a href="https://www.ebi.ac.uk/ols4/ontologies/doid">DOID</a> or <a href="https://www.ebi.ac.uk/ols4/ontologies/ncit">NCIT</a>. For healthy/control samples, use <code>normal</code> (<a href="https://www.ebi.ac.uk/ols4/ontologies/pato/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FPATO_0000461">PATO:0000461</a>) - see <a href="sample-guidelines.html#disease-annotation">Disease Annotation Guidelines</a>.</p>
 </li>
 <li>
 <p><strong>characteristics[cell type]</strong>: A cell type is a distinct morphological or functional form of cell (e.g., epithelial cell, glial cell). Values SHOULD come from <a href="https://www.ebi.ac.uk/ols4/ontologies/cl">Cell Ontology (CL)</a>, <a href="https://www.ebi.ac.uk/ols4/ontologies/bto">BTO</a>, or <a href="https://www.ebi.ac.uk/ols4/ontologies/clo">Cell Line Ontology (CLO)</a>.</p>
@@ -2394,7 +2397,7 @@ For DIA experiments, additional properties like MS1 scan range can be captured. 
 <p><strong>SHOULD be unique</strong> (warning): <code>source name</code> + <code>assay name</code></p>
 </li>
 <li>
-<p><strong>Assay name</strong>: Each data file MUST have a unique <code>assay name</code></p>
+<p><strong>Assay name</strong>: Each data file has its own <code>assay name</code>; rows of the same data file share it</p>
 </li>
 </ul>
 </div>
@@ -2460,7 +2463,7 @@ For multiplexed experiments (TMT, iTRAQ), multiple rows share the same <code>ass
 </div>
 </div>
 <div class="sect2">
-<h3 id="_template_combination_rules"><a class="anchor" href="#_template_combination_rules"></a><a class="link" href="#_template_combination_rules">14.2. Template Combination Rules</a></h3>
+<h3 id="template-combination-rules"><a class="anchor" href="#template-combination-rules"></a><a class="link" href="#template-combination-rules">14.2. Template Combination Rules</a></h3>
 <div class="paragraph">
 <p>Some layers enforce <strong>mutually exclusive</strong> choices, while others allow combining multiple templates:</p>
 </div>
@@ -2914,7 +2917,7 @@ sample_1	...	v2.0.0	ms-proteomics v2.0.0	human v1.1.0	crosslinking v1.0.0</code>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_extending_templates"><a class="anchor" href="#_extending_templates"></a><a class="link" href="#_extending_templates">14.5. Extending Templates</a></h3>
+<h3 id="extending-templates"><a class="anchor" href="#extending-templates"></a><a class="link" href="#extending-templates">14.5. Extending Templates</a></h3>
 <div class="paragraph">
 <p>You can add custom columns beyond template requirements for study-specific metadata. Rules:</p>
 </div>
@@ -3406,7 +3409,7 @@ Use the <a href="https://sdrf.quantms.org/sdrf-explorer.html">SDRF Explorer</a> 
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-12 13:17:24 UTC
+Last updated 2026-12-12 13:37:24 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

@@ -21,7 +21,7 @@
 <ul class="sectlevel2">
 <li><a href="#_layers">1.1. Layers</a></li>
 <li><a href="#_inheritance">1.2. Inheritance</a></li>
-<li><a href="#version-pinning">1.3. Version Pinning in <code>extends</code></a></li>
+<li><a href="#version-pinning-in-extends">1.3. Version Pinning in <code>extends</code></a></li>
 <li><a href="#_layer_definitions">1.4. Layer Definitions</a></li>
 <li><a href="#_combination_rule">1.5. Combination Rule</a></li>
 <li><a href="#_mutual_exclusivity">1.6. Mutual Exclusivity</a></li>
@@ -261,7 +261,7 @@
 </div>
 </div>
 <div class="sect2">
-<h3 id="version-pinning"><a class="anchor" href="#version-pinning"></a><a class="link" href="#version-pinning">1.3. Version Pinning in <code>extends</code></a></h3>
+<h3 id="version-pinning-in-extends"><a class="anchor" href="#version-pinning-in-extends"></a><a class="link" href="#version-pinning-in-extends">1.3. Version Pinning in <code>extends</code></a></h3>
 <div class="paragraph">
 <p>The <code>extends</code> field supports an optional version constraint using the <code>@</code> separator. This controls which version of the parent template a child inherits from, preventing unintended breaking changes when parent templates are updated.</p>
 </div>
@@ -505,19 +505,19 @@ extends: ms-proteomics@&gt;=2.0.0
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Mouse immunopeptidomics / H-2 ligandomics</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>immunopeptidomics</code> + <code>vertebrates</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>immunopeptidomics</code> + <code>ms-proteomics</code> + <code>vertebrates</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Human DIA proteomics</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dia-acquisition</code> + <code>human</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dia-acquisition</code> + <code>ms-proteomics</code> + <code>human</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Mouse DIA proteomics</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dia-acquisition</code> + <code>vertebrates</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dia-acquisition</code> + <code>ms-proteomics</code> + <code>vertebrates</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Human single-cell proteomics</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>single-cell</code> + <code>human</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>single-cell</code> + <code>ms-proteomics</code> + <code>human</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Human gut metaproteomics</p></td>
@@ -537,11 +537,11 @@ extends: ms-proteomics@&gt;=2.0.0
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Human LC-MS metabolomics</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lc-ms-metabolomics</code> + <code>human</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lc-ms-metabolomics</code> + <code>ms-metabolomics</code> + <code>human</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Plant GC-MS metabolomics</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gc-ms-metabolomics</code> + <code>plants</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gc-ms-metabolomics</code> + <code>ms-metabolomics</code> + <code>plants</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Drosophila phosphoproteomics</p></td>
@@ -948,7 +948,7 @@ The value type is a property of the <strong>column definition</strong>, not of t
 <p><strong>m/z ranges</strong>: <code>400 m/z-1200 m/z</code> — defined by a pattern validator in the ms-proteomics template</p>
 </li>
 <li>
-<p><strong>Stepped collision energy</strong>: <code>25 NCE;27 NCE;30 NCE</code> — semicolon-separated repeated <code>number_with_unit</code> values, defined by a pattern validator. This is one of the few columns where the specification allows several parts in one cell (specification §11.1, Column Cardinality); independent values use repeated columns</p>
+<p><strong>Stepped collision energy</strong>: <code>25 NCE;27 NCE;30 NCE</code> — semicolon-separated repeated <code>number_with_unit</code> values, defined by a pattern validator. This is one of the few columns where the specification allows several parts in one cell (specification, <a href="specification.html#column-cardinality">Column Cardinality</a>); independent values use repeated columns</p>
 </li>
 </ul>
 </div>
@@ -1072,7 +1072,7 @@ columns:
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>extends</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">No</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">string</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Parent template name with optional version constraint. Supports: <code>name</code> (latest version), <code>name@2.0.0</code> (exact version), <code>name@&gt;=2.0.0</code> (lower bound), or <code>name@&gt;=2.0.0,&lt;3.0.0</code> (range). See <a href="#version-pinning">Version Pinning in <code>extends</code></a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Parent template name with optional version constraint. Supports: <code>name</code> (latest version), <code>name@2.0.0</code> (exact version), <code>name@&gt;=2.0.0</code> (lower bound), or <code>name@&gt;=2.0.0,&lt;3.0.0</code> (range). See <a href="#version-pinning-in-extends">Version Pinning in <code>extends</code></a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>usable_alone</code></p></td>
@@ -1926,7 +1926,7 @@ excludes:
 <p>Validators are merged (all validators apply)</p>
 </li>
 <li>
-<p>The combination itself should follow the Template Combination Rules of the specification (§12.2); sdrf-pipelines 2.0.0 does not check whether the templates may be combined</p>
+<p>The combination itself should follow the <a href="specification.html#template-combination-rules">Template Combination Rules</a> of the specification; sdrf-pipelines 2.0.0 does not check whether the templates may be combined</p>
 </li>
 </ol>
 </div>
@@ -2158,8 +2158,8 @@ columns:
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash"># Install or upgrade the validator
-pip install "sdrf-pipelines&gt;=2.0.0"
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash"># Install or upgrade the validator, with the packages that check ontology terms
+pip install "sdrf-pipelines[ontology]&gt;=2.0.0"
 
 # In your sdrf-templates checkout, after adding intact-mass/1.0.0-dev/intact-mass.yaml:
 python scripts/generate_manifest.py
@@ -2246,7 +2246,7 @@ EOF</code></pre>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>extends</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Must be an existing template name with a version constraint (e.g., <code>ms-proteomics@&gt;=2.0.0,&lt;3.0.0</code>). Give a minimum version and bound it below the next major version. See <a href="#version-pinning">Version Pinning in <code>extends</code></a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Must be an existing template name with a version constraint (e.g., <code>ms-proteomics@&gt;=2.0.0,&lt;3.0.0</code>). Give a minimum version and bound it below the next major version. See <a href="#version-pinning-in-extends">Version Pinning in <code>extends</code></a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>layer</code></p></td>
@@ -2303,8 +2303,8 @@ EOF</code></pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash"># Install
-pip install sdrf-pipelines
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash"># Install, with the packages that check ontology terms
+pip install "sdrf-pipelines[ontology]&gt;=2.0.0"
 
 # Validate with single template
 parse_sdrf validate-sdrf --sdrf_file file.sdrf.tsv --template ms-proteomics
@@ -2320,7 +2320,7 @@ parse_sdrf list-templates</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Check the combination against the Template Combination Rules of the specification (§12.2): the validator applies the templates it is given together, but does not check whether they may be combined.</p>
+<p>Check the combination against the <a href="specification.html#template-combination-rules">Template Combination Rules</a> of the specification: the validator applies the templates it is given together, but does not check whether they may be combined.</p>
 </div>
 </div>
 </div>
@@ -6207,7 +6207,7 @@ which generate diagnostic stub ions under specific fragmentation conditions. <em
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-12 13:17:24 UTC
+Last updated 2026-12-12 13:37:24 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
