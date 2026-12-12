@@ -15,26 +15,25 @@ ifdef::backend-pdf[]
 :title: SDRF-Proteomics: Sample and Data Relationship Format for Proteomics
 :author: HUPO Proteomics Standards Initiative (PSI)
 :chapter-signifier:
+:chapter-refsig: Section
 :running-title: SDRF-Proteomics Specification v{revnumber}
 endif::[]
 // Links to the other documents of this specification (see <<documents>>).
 // The PDF links to the published PDFs; the web and GitHub versions link to the pages.
 ifdef::backend-pdf[]
-:docs-base: https://github.com/bigbio/proteomics-sample-metadata/raw/master/psi-document/v{spec-version}/supplementary-information
+:docs-base: https://sdrf.quantms.org/psi-document/v{spec-version}/supplementary-information
 :doc-s1: {docs-base}/sdrf-proteomics-S1-templates-guide-v{spec-version}.pdf
 :doc-s2: {docs-base}/sdrf-proteomics-S2-sample-guidelines-v{spec-version}.pdf
 :doc-s3: {docs-base}/sdrf-proteomics-S3-data-analysis-v{spec-version}.pdf
-:doc-s4: {docs-base}/sdrf-proteomics-S4-versioning-v{spec-version}.pdf
-:doc-s5: {docs-base}/sdrf-proteomics-S5-tool-support-v{spec-version}.pdf
-:doc-s6: {docs-base}/sdrf-proteomics-S6-quickstart-v{spec-version}.pdf
+:doc-s4: {docs-base}/sdrf-proteomics-S4-tool-support-v{spec-version}.pdf
+:doc-s5: {docs-base}/sdrf-proteomics-S5-quickstart-v{spec-version}.pdf
 endif::[]
 ifndef::backend-pdf[]
 :doc-s1: TEMPLATES.adoc
 :doc-s2: SAMPLE-GUIDELINES.adoc
 :doc-s3: DATA-ANALYSIS.adoc
-:doc-s4: VERSIONING.adoc
-:doc-s5: TOOLS.adoc
-:doc-s6: quickstart.adoc
+:doc-s4: TOOLS.adoc
+:doc-s5: quickstart.adoc
 endif::[]
 
 //GitHub specific settings
@@ -49,7 +48,7 @@ endif::[]
 [[status]]
 == Status of this document
 
-This document provides information to the proteomics community about a proposed standard for sample metadata annotations in public repositories called Sample and Data Relationship Format (SDRF)-Proteomics. Distribution is unlimited.
+This document is a PSI Recommendation. It specifies the Sample and Data Relationship Format for Proteomics (SDRF-Proteomics), a standard for sample metadata annotations in public repositories. Distribution is unlimited.
 
 [cols="1,3"]
 |===
@@ -245,7 +244,247 @@ image::images/sample-metadata.png[SDRF-Proteomics overview]
 
 **Figure 1**: SDRF-Proteomics captures sample information and its relationship to data files.
 
-The format is fully compatible with https://www.ebi.ac.uk/arrayexpress/help/magetab_spec.html[MAGE-TAB] SDRF, enabling integration with transcriptomics metadata standards.
+The format is fully compatible with the SDRF of https://www.ebi.ac.uk/arrayexpress/help/magetab_spec.html[MAGE-TAB] <<ref3>>, the sample-to-data model that the related ISA-Tab framework also uses <<ref2>>, enabling integration with transcriptomics metadata standards.
+
+[[use-cases]]
+== Use cases
+
+SDRF-Proteomics v1.0.0 defined three use cases: capturing the experimental design (which sample was measured in which data file), capturing the sample metadata, and describing how each data file was acquired. Version {spec-version} keeps them and the conventions that supported them, and adds use cases that the template system makes possible. The table lists all of them, with the version that introduced each and where it is specified.
+
+[cols="3,5,1,3", options="header"]
+|===
+|Use case |What the file records |Since |Specified in
+
+4+^s|Use cases of v1.0.0, kept in v{spec-version}
+
+|Experimental design
+|The relationship between samples and data files: one row per sample and data file, with assay name, fraction and label
+|1.0.0
+|<<quick-start>>, <<from-sample-data>>
+
+|Sample metadata
+|Organism, organism part, disease, cell type and other characteristics of each sample, including treatments that affect the analysis
+|1.0.0
+|<<from-sample-metadata>>, `sample-metadata` template
+
+|Data acquisition metadata
+|Instrument, label, cleavage agent, modifications, mass tolerances, fractionation and dissociation method of each data file
+|1.0.0
+|<<from-sample-data>>, `ms-proteomics` template
+
+|Organism-specific annotation
+|Human, vertebrate, invertebrate and plant samples, and cell lines, each with its own columns (age, sex, strain, cultivar, cell line)
+|1.0.0
+|`human`, `vertebrates`, `invertebrates`, `plants` and `cell-lines` templates
+
+|Technical and biological replicates
+|Which data files are repeated measurements of one sample, and which samples are independent biological replicates
+|1.0.0
+|<<sample-technical-biological-replicates>>
+
+|Multiplexed labelling (TMT, iTRAQ, SILAC)
+|One row per sample and label channel of a shared data file
+|1.0.0
+|<<row-uniqueness>>, `comment[label]`
+
+|Pooled samples and reference channels
+|Samples pooled from other samples, with the source names they contain
+|1.0.0
+|<<pooled-samples>>
+
+|PTM-enriched studies
+|The enrichment process applied to the sample (phosphorylation, glycosylation and others)
+|1.0.0
+|`characteristics[enrichment process]`
+
+|Synthetic peptide libraries
+|Samples that are synthetic peptide libraries rather than biological material
+|1.0.0
+|`characteristics[synthetic peptide]`
+
+|Healthy and control samples
+|Healthy material as `normal` (PATO:0000461), separate from the role of a sample in the design
+|1.0.0
+|<<from-sample-metadata>>, link:{doc-s2}#disease-annotation[S2]
+
+|Variables under study
+|The sample or data file properties the experiment compares
+|1.0.0
+|<<study-variables>>
+
+|Reanalysis
+|Enough sample and acquisition metadata for software to configure a reanalysis (for example OpenMS, MaxQuant, DIA-NN or MSstats inputs)
+|1.0.0
+|link:{doc-s3}[S3], link:{doc-s4}[S4]
+
+4+^s|Use cases added in v{spec-version}
+
+|Affinity proteomics
+|Olink, SomaScan and other affinity platforms: platform, panel, plate, sample matrix, normalization and sample roles (study sample, control, calibrator)
+|2.0.0
+|`affinity-proteomics` template
+
+|Mass spectrometry metabolomics
+|LC-MS and GC-MS metabolomics: ion source, scan polarity, acquisition method, extraction, LC chromatography, and GC derivatization and oven program
+|2.0.0
+|`ms-metabolomics`, `lc-ms-metabolomics`, `gc-ms-metabolomics` templates
+
+|Acquisition method
+|DDA, DIA, PRM, SRM and their variants (for example diaPASEF), recorded for every MS data file, and DIA scan windows
+|2.0.0
+|<<data-acquisition-method>>, `dia-acquisition` template
+
+|Single-cell proteomics
+|Cells per well, cell isolation protocol, carrier and reference channels, cell viability and sorting parameters
+|2.0.0
+|`single-cell` template
+
+|Immunopeptidomics
+|The MHC protein complex, the MHC typing of the sample and how the immunopeptidome was enriched
+|2.0.0
+|`immunopeptidomics` template
+
+|Cross-linking MS
+|Cross-linker, its concentration and ratio to protein, quenching and cross-link enrichment
+|2.0.0
+|`crosslinking` template
+
+|Top-down and middle-down proteomics
+|Top-down approach, separation method, MS1 and MS2 resolution and FAIMS settings
+|2.0.0
+|`top-down` template
+
+|Targeted proteomics with spiked-in standards
+|Spiked-in standards, the targeted technique, panel names and lot numbers
+|2.0.0
+|`targeted-proteomics` template
+
+|Metaproteomics
+|Microbial communities and their environment: human gut, soil and water samples, with their environmental parameters
+|2.0.0
+|`metaproteomics`, `human-gut`, `soil`, `water` templates
+
+|Clinical and oncology studies
+|Compounds, doses and treatment response, pre-existing conditions, body mass index and smoking status; for oncology, staging, grading and outcomes
+|2.0.0
+|`clinical-metadata`, `oncology-metadata` templates
+
+|Protected clinical data
+|Values that exist but are withheld for privacy, as `anonymized`
+|2.0.0
+|<<reserved-words>>
+
+|Sample roles in multiplexed and plate-based designs
+|Whether a sample is a study sample, a control, a reference or a calibrator
+|2.0.0
+|`characteristics[sample type]`
+
+|Batch effects
+|Sample preparation and LC batches, and acquisition dates, so that analyses can model them
+|2.0.0
+|`ms-proteomics` template
+
+|Vendor formats made of several files
+|A primary data file and its auxiliary files (for example AB Sciex `.wiff` and `.wiff.scan`) in one row
+|2.0.0
+|<<multi-file-formats>>
+
+|Links to other omics resources
+|BioSamples accessions of the samples, to connect the proteomics data with genomics and transcriptomics data of the same samples
+|2.0.0
+|<<biosamples-integration>>
+
+|Reproducible validation
+|The specification version and templates the file follows, the tool that wrote it and a validation hash, so that it validates the same way later
+|2.0.0
+|<<file-level-metadata>>, <<versioning>>
+|===
+
+[[changes-from-1-0-0]]
+== Major changes from version 1.0.0
+
+Version 2.0.0 is a major release: a file valid under v1.0.0 can need changes to be valid under v{spec-version}. <<migrating-from-1x>> lists the steps. The table summarizes what changed.
+
+[cols="2,4,4", options="header"]
+|===
+|Area |v1.0.0 |v{spec-version}
+
+|Templates
+|Six templates (default, human, vertebrates, non-vertebrates, plants, cell lines), defined as a table in the specification; each column required or optional
+|Templates are YAML files in the https://github.com/bigbio/sdrf-templates[sdrf-templates] repository and are normative (<<documents>>). Each has a version, extends a parent template, and declares each column's requirement (required, recommended or optional), validators and allowed reserved words. Templates are layered: one technology template, plus sample and experiment templates (<<templates>>)
+
+|Technologies
+|Mass spectrometry proteomics
+|Mass spectrometry proteomics, affinity proteomics and mass spectrometry metabolomics, each with its own technology template
+
+|Experiment types
+|Covered by the general columns
+|Templates for DIA, single-cell, immunopeptidomics, cross-linking, top-down, targeted proteomics, metaproteomics (human gut, soil, water), clinical and oncology studies, and cell lines (<<available-templates>>)
+
+|File-level declarations
+|None
+|`comment[sdrf version]`, `comment[sdrf template]`, `comment[sdrf annotation tool]` and `comment[sdrf validation hash]` record the version and templates the file follows (<<file-level-metadata>>). Validators apply the declared templates and warn when the declarations are absent
+
+|Required columns (MS proteomics)
+|Source name, organism, organism part, cell type, disease (except plants), biological replicate, data file, fraction identifier, label, cleavage agent details, instrument and technical replicate
+|Source name, organism, organism part, assay name, technology type, proteomics data acquisition method, label, instrument, cleavage agent details, fraction identifier and data file. Disease and cell type are recommended in `sample-metadata`; disease is required in `human`, `plants` and `clinical-metadata`
+
+|Acquisition method
+|Not recorded
+|`comment[proteomics data acquisition method]` is required for MS proteomics, with a PRIDE term under PRIDE:0000659 (<<data-acquisition-method>>)
+
+|Replicates
+|`characteristics[biological replicate]` and `comment[technical replicate]` MUST be given
+|Both are RECOMMENDED. They are left out when unknown instead of filled with `1`, and tools apply defined rules when they are absent (<<sample-technical-biological-replicates>>)
+
+|Reserved words
+|`not available` and `not applicable` (SHOULD)
+|`not available`, `not applicable`, `anonymized` and `pooled`, which MUST be lowercase. Each column's template says which of them it accepts (<<reserved-words>>)
+
+|Case
+|The format is case-insensitive; lowercase is recommended for column names and values
+|Column names are case-sensitive and MUST be lowercase. Values are compared case-insensitively; ontology labels keep their capitals (<<sdrf-file-rules>>)
+
+|Key=value values
+|Keys in any order, for example `NT=Glu->pyro-Glu; MT=fixed; PP=Anywhere; AC=Unimod:27; TA=E`
+|`NT` first, then `AC`, then other keys; `NT` is the OLS label and the accession prefix is written in capitals (<<sdrf-file-standardization>>)
+
+|Several values for one property
+|Repeated columns for modifications; the rule for other columns was implicit
+|Repeated columns are the only way to give independent values; semicolon-separated parts are allowed only in the columns that define them (<<column-cardinality>>)
+
+|Pooled samples
+|`SN=sample 1,sample 2`
+|`SN=sample1;SN=sample2`, one `SN` key per source name (<<pooled-samples>>)
+
+|Renamed and moved columns
+|`comment[MS2 analyzer type]`, `comment[depletion]`, `characteristics[strain/breed]`, `characteristics[ecotype/cultivar]`, `characteristics[cultured cell]`
+|`comment[ms2 mass analyzer]`, `characteristics[depletion]`, `characteristics[strain or breed]` (also for plant cultivars and ecotypes), and the `cell-lines` template with `characteristics[cell line]` and Cellosaurus accessions
+
+|Synthetic peptides
+|`synthetic`, `not synthetic` or `mixed`
+|`synthetic` or `not synthetic`
+
+|Row uniqueness
+|Not specified
+|`source name` + `assay name` + `comment[label]` MUST be unique (<<row-uniqueness>>)
+
+|Ontologies
+|A list of supported ontologies; any ontology in OLS could be used
+|Each column's template names the ontologies its values come from. Added: MONDO, DOID, NCIT, HANCESTRO, BTO, ENVO and Cellosaurus (<<ontologies-supported>>)
+
+|File extension
+|`.tsv` or `.txt`
+|`.sdrf.tsv` (preferred) or `.txt`
+
+|Validation
+|sdrf-pipelines and jsdrf
+|sdrf-pipelines 2.0.0 or later (<<validation>>)
+
+|Documents
+|One specification document
+|The specification and the YAML templates (normative), and five informative supplementary documents, S1 to S5 (<<documents>>)
+|===
 
 == Specification structure
 
@@ -259,7 +498,7 @@ The official repository is https://github.com/bigbio/proteomics-sample-metadata[
 
 [IMPORTANT]
 ====
-Throughout this specification, the keywords "MUST", "REQUIRED", "SHOULD", "RECOMMENDED", and "OPTIONAL" are interpreted as described in https://www.rfc-editor.org/rfc/rfc2119[RFC 2119].
+Throughout this specification, the keywords "MUST", "MUST NOT", "REQUIRED", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" are interpreted as described in https://www.rfc-editor.org/rfc/rfc2119[RFC 2119]. They have this meaning only when written in capitals.
 ====
 
 [[documents]]
@@ -281,7 +520,7 @@ SDRF-Proteomics v{spec-version} consists of the documents below. Only the docume
 
 |link:{doc-s1}[S1. Templates guide]
 |Informative
-|How templates are combined and inherited, column guidance, and the reference of value types.
+|How templates are combined and inherited, column guidance, the reference of value types, and the column definitions of every template, generated from the normative YAML templates.
 
 |link:{doc-s2}[S2. Sample metadata guidelines]
 |Informative
@@ -291,15 +530,11 @@ SDRF-Proteomics v{spec-version} consists of the documents below. Only the docume
 |Informative
 |Columns that record data analysis parameters (identification, quantification and statistical testing) for reproducible reanalysis.
 
-|link:{doc-s4}[S4. Versioning and deprecation policy]
-|Informative
-|How the specification, templates and ontology terms are versioned and deprecated.
-
-|link:{doc-s5}[S5. Tool support]
+|link:{doc-s4}[S4. Tool support]
 |Informative
 |Tools that read, write and validate SDRF-Proteomics files.
 
-|link:{doc-s6}[S6. Quick start tutorial]
+|link:{doc-s5}[S5. Quick start tutorial]
 |Informative
 |A step-by-step introduction to writing a first SDRF-Proteomics file.
 |===
@@ -324,9 +559,9 @@ ifndef::backend-pdf[]
 |===
 |source name |characteristics[organism] |characteristics[organism part] |characteristics[disease] |characteristics[biological replicate] |assay name |technology type |comment[proteomics data acquisition method] |comment[label] |comment[instrument] |comment[cleavage agent details] |comment[fraction identifier] |comment[technical replicate] |comment[data file] |factor value[disease]
 
-|sample_1 |homo sapiens |liver |normal |1 |run_1 |proteomic profiling by mass spectrometry |Data-dependent acquisition |label free sample |Q Exactive HF |NT=Trypsin;AC=MS:1001251 |1 |1 |sample_1.raw |normal
-|sample_2 |homo sapiens |liver |hepatocellular carcinoma |1 |run_2 |proteomic profiling by mass spectrometry |Data-dependent acquisition |label free sample |Q Exactive HF |NT=Trypsin;AC=MS:1001251 |1 |1 |sample_2.raw |hepatocellular carcinoma
-|sample_3 |homo sapiens |not available |not available |1 |run_3 |proteomic profiling by mass spectrometry |Data-dependent acquisition |label free sample |Q Exactive HF |NT=Trypsin;AC=MS:1001251 |1 |1 |sample_3.raw |not available
+|sample_1 |homo sapiens |liver |normal |1 |run_1 |proteomic profiling by mass spectrometry |NT=Data-dependent acquisition;AC=PRIDE:0000627 |label free sample |Q Exactive HF |NT=Trypsin;AC=MS:1001251 |1 |1 |sample_1.raw |normal
+|sample_2 |homo sapiens |liver |hepatocellular carcinoma |1 |run_2 |proteomic profiling by mass spectrometry |NT=Data-dependent acquisition;AC=PRIDE:0000627 |label free sample |Q Exactive HF |NT=Trypsin;AC=MS:1001251 |1 |1 |sample_2.raw |hepatocellular carcinoma
+|sample_3 |homo sapiens |not available |not available |1 |run_3 |proteomic profiling by mass spectrometry |NT=Data-dependent acquisition;AC=PRIDE:0000627 |label free sample |Q Exactive HF |NT=Trypsin;AC=MS:1001251 |1 |1 |sample_3.raw |not available
 |===
 endif::[]
 ifdef::backend-pdf[]
@@ -342,17 +577,19 @@ In an SDRF file each sample is a row. To fit the page, the table below shows one
 |`characteristics[disease]` |normal |hepatocellular carcinoma |not available
 |`characteristics[biological replicate]` |1 |1 |1
 |`assay name` |run_1 |run_2 |run_3
-|`technology type` |proteomic profiling by mass spectrometry |proteomic profiling by mass spectrometry |proteomic profiling by mass spectrometry
-|`comment[proteomics data acquisition method]` |Data-dependent acquisition |Data-dependent acquisition |Data-dependent acquisition
+|`technology type` 3+|proteomic profiling by mass spectrometry (all three samples)
+|`comment[proteomics data acquisition method]` 3+|NT=Data-dependent acquisition;AC=PRIDE:0000627 (all three samples)
 |`comment[label]` |label free sample |label free sample |label free sample
 |`comment[instrument]` |Q Exactive HF |Q Exactive HF |Q Exactive HF
-|`comment[cleavage agent details]` |NT=Trypsin;AC=MS:1001251 |NT=Trypsin;AC=MS:1001251 |NT=Trypsin;AC=MS:1001251
+|`comment[cleavage agent details]` 3+|NT=Trypsin;AC=MS:1001251 (all three samples)
 |`comment[fraction identifier]` |1 |1 |1
 |`comment[technical replicate]` |1 |1 |1
 |`comment[data file]` |sample_1.raw |sample_2.raw |sample_3.raw
 |`factor value[disease]` |normal |hepatocellular carcinoma |not available
 |===
 endif::[]
+
+The example leaves out the file-level columns that declare the specification version and templates; a complete file adds them (<<file-level-metadata>>).
 
 The file is organized into three column sections:
 
@@ -365,45 +602,71 @@ The file is organized into three column sections:
 * This example shows **mass spectrometry** proteomics - see https://github.com/bigbio/sdrf-templates/tree/main/ms-proteomics[MS-Proteomics template] for full requirements.
 * For **affinity proteomics** (Olink, SomaScan), see https://github.com/bigbio/sdrf-templates/tree/main/affinity-proteomics[Affinity-Proteomics template].
 * Unknown values use <<reserved-words,reserved words>>: `not available`, `not applicable`, or `pooled`.
-* For a step-by-step tutorial, see the link:{doc-s6}[Quick Start Guide].
+* For a step-by-step tutorial, see the link:{doc-s5}[Quick Start Guide].
 ====
 
 [[versioning]]
 === Versioning
 
-The SDRF-Proteomics specification uses https://semver.org/[Semantic Versioning] (MAJOR.MINOR.PATCH). Version numbers are prefixed with "v" (e.g., v2.0.0). Changes are proposed via GitHub pull requests to the dev branch.
+The specification, each template and the validator are versioned separately, each with https://semver.org/[Semantic Versioning] (MAJOR.MINOR.PATCH). The specification version is written with a `v` prefix (`v2.0.0`); a template version is written after the template name (`human v1.1.0`).
 
-Version 2.0.0 is a major release because the template system changed: layered templates with inheritance, version-pinned `extends`, and file-level declaration of the specification version and templates. Files written for 1.x should follow <<migrating-from-1x>>.
+[cols="1,4", options="header"]
+|===
+|Level |Meaning
 
-For the complete versioning strategy — including template versioning, ontology updates, the deprecation policy, transition timelines, and migration tooling — see link:{doc-s4}[Versioning and Deprecation Policy].
+|MAJOR
+|A change that can make a valid file invalid: a column becomes required, is removed or is renamed, a reserved word or a value format changes.
+
+|MINOR
+|A backward-compatible change: a new template, a new optional or recommended column, a relaxed requirement. Files valid under the previous version remain valid.
+
+|PATCH
+|A correction that does not change validation: descriptions, examples, accessions of mistyped terms.
+|===
+
+*Templates and the specification.* The MAJOR version of the core templates (`base`, `sample-metadata`, `ms-proteomics`) equals the MAJOR version of the specification. Every other template has its own version and names the core versions it builds on in `extends`, bounded below the next MAJOR version (for example `sample-metadata@>=2.0.0,<3.0.0`). A template is part of the specification only when it is published in the https://github.com/bigbio/sdrf-templates[sdrf-templates] repository; a template under review carries the `-dev` suffix (`1.0.0-dev`).
+
+*Declaring versions.* A file SHOULD declare the specification version in `comment[sdrf version]` and each template it follows in a `comment[sdrf template]` column (<<file-level-metadata>>). A validator MUST report a warning when these declarations are absent, and then applies the latest versions it ships. How a validator of this release treats files that declare an earlier version is stated in <<migrating-from-1x>>.
+
+*Released versions do not change.* From version 2.0.0, a released template version MUST NOT be modified: a change is published as a new version, and earlier versions stay in the template repository, so the rules a file declares can always be retrieved. Validators that load the declared template version, instead of the latest one, are planned; sdrf-pipelines 2.0.0 applies the latest versions it ships.
+
+*Breaking changes.* A MAJOR change is proposed as an issue in the https://github.com/bigbio/proteomics-sample-metadata/issues[specification repository], stays open for comments for at least 60 days, and is announced in a MINOR release at least 12 months before the MAJOR release that applies it. During that period validators SHOULD report the affected columns or values with a warning. Every release records its changes, and the steps to migrate files, in the https://github.com/bigbio/proteomics-sample-metadata/blob/master/CHANGELOG.md[CHANGELOG].
+
+*Ontologies.* Ontology releases are not versions of this specification: files record term labels and accessions, not ontology versions, and validators check terms against the current ontologies. For a reproducible result, a validator can check terms against the ontology snapshot bundled with its release (`--use_ols_cache_only` in sdrf-pipelines). A validator SHOULD report a term that its ontology has made obsolete as a warning and name the replacement term when the ontology gives one.
+
+Version 2.0.0 is a major release because the template system changed: layered templates with inheritance, version-bounded `extends`, and file-level declaration of the specification version and templates. Files written for 1.x should follow <<migrating-from-1x>>.
 
 [[migrating-from-1x]]
 === Migrating from 1.x to 2.0.0
 
 Version 2.0.0 replaces the unreleased 1.1.0 draft. Files written for 1.x remain readable; to bring them to 2.0.0:
 
-- Declare `v2.0.0` in `comment[sdrf version]`. Files declaring `v1.1.0` or `v1.2.0` (pre-releases of 2.0.0) and `v1.0.x` files are validated against the 2.0.0 templates, and validators report a warning asking for the new version.
-- The core templates `base`, `sample-metadata` and `ms-proteomics` are now version 2.0.0; declare `ms-proteomics v2.0.0` in `comment[sdrf template]`. All other templates keep their own version numbers (for example `human v1.1.0`) and now build on the 2.0.0 core templates, so a file that declares `human v1.1.0` is checked against the 2.0.0 core columns. The earlier core versions (`base` 1.1.0, `sample-metadata` 1.0.0, `ms-proteomics` 1.1.0) stay in the template repository, with their columns as before, for files that declare them. The metabolomics templates are released as 1.0.0.
+- Declare `v2.0.0` in `comment[sdrf version]`. Files declaring `v1.1.0` or `v1.2.0` (pre-releases of 2.0.0) and `v1.0.x` files are validated against the 2.0.0 templates, and validators MUST report a warning that names the declared version and asks for the new one. The declared version is never checked silently as 2.0.0, and it does not select older rules: a validator of this release applies the rules of this release.
+- The core templates `base`, `sample-metadata` and `ms-proteomics` are now version 2.0.0; declare `ms-proteomics v2.0.0` in `comment[sdrf template]`. All other templates keep their own version numbers (for example `human v1.1.0`) and now build on the 2.0.0 core templates, so a file that declares `human v1.1.0` is checked against the 2.0.0 core columns. The earlier core versions (`base` 1.1.0, `sample-metadata` 1.0.0, `ms-proteomics` 1.1.0) stay in the template repository unchanged; as stated above, a validator of this release applies the 2.0.0 rules to files that declare them. The metabolomics templates are released as 1.0.0.
 - `characteristics[biological replicate]` and `comment[technical replicate]` are no longer required (see <<sample-technical-biological-replicates>>). Keep them when the values are real; remove them when they only contain placeholder `1` or `not available` values that do not describe the design. A replicate column that is present needs a value in every row.
 - Templates are layered: a file combines one technology template with sample and experiment templates. See <<templates>> and link:{doc-s1}[Templates].
+- Add `comment[proteomics data acquisition method]` to mass spectrometry proteomics files (<<data-acquisition-method>>).
+- Rename columns that v1.0.0 named differently: `comment[MS2 analyzer type]` becomes `comment[ms2 mass analyzer]`, `comment[depletion]` becomes `characteristics[depletion]`, and `characteristics[strain/breed]` and `characteristics[ecotype/cultivar]` become `characteristics[strain or breed]`.
+- Write pooled samples as `SN=sample1;SN=sample2` instead of `SN=sample 1,sample 2`, key=value cells with `NT` first and `AC` second, and reserved words in lowercase.
+- <<changes-from-1-0-0>> summarizes all the changes.
 
 [[sdrf-file-rules]]
 === Format rules
 
-- **Case sensitivity**: Text values are case-insensitive, but **column names are case-sensitive**. Use lowercase for all column names (e.g., `source name`, `characteristics[organism]`, `comment[label]`). Incorrect casing like `Source Name` or `Characteristics[organism]` will cause validation failures.
-- **Space sensitivity**: The SDRF is sensitive to spaces in column names (`sourcename` ≠ `source name`). Column names must include appropriate spaces (e.g., `source name`, not `sourcename`) but must NOT have a space before the bracket (e.g., `characteristics[organism]`, not `characteristics [organism]`).
+- **Case sensitivity**: **Column names are case-sensitive** and MUST be lowercase (e.g., `source name`, `characteristics[organism]`, `comment[label]`); `Source Name` or `Characteristics[organism]` fail validation. Cell values are compared case-insensitively, so `Homo sapiens` and `homo sapiens` name the same term. Reserved words MUST be written in lowercase (see <<reserved-words>>), and ontology labels SHOULD be written as the ontology writes them (for example `Data-dependent acquisition`, see <<data-acquisition-method>>).
+- **Space sensitivity**: The SDRF is sensitive to spaces in column names (`sourcename` ≠ `source name`). Column names MUST include appropriate spaces (e.g., `source name`, not `sourcename`) but MUST NOT have a space before the bracket (e.g., `characteristics[organism]`, not `characteristics [organism]`).
 - **Column order**: The SDRF columns follows some structure; first the sample metadata columns in <<from-sample-metadata>>; then the data file metadata columns in <<from-sample-data>>; followed by the factor values columns in <<study-variables>>.
-- **Extension**: The extension of the SDRF file SHOULD be **sdrf.tsv (preferred)** or .txt.
+- **Extension**: The file name SHOULD end in `.sdrf.tsv` (preferred) or `.txt`.
 
 [[reserved-words]]
 === Reserved words
 
-There are general scenarios where cell values cannot be provided with actual data. The following reserved words MUST be used in these cases. Reserved words MUST be all lowercase (e.g., `not available`, NOT `Not Available` or `Not available`):
+There are general scenarios where cell values cannot be provided with actual data. The following reserved words MUST be used in these cases, in a column whose template accepts them (link:{doc-s1}#template-definitions[S1, Template Definitions] lists the reserved words each column accepts). Reserved words MUST be all lowercase (e.g., `not available`, NOT `Not Available` or `Not available`):
 
-- **not available**: In some cases, the column is mandatory in the format, but for some samples the corresponding value is unknown or could not be determined. In those cases, users SHOULD use *not available*.
-- **not applicable**: In some cases, the column is mandatory, but for some samples the corresponding value or concept does not apply. In those cases, users SHOULD use *not applicable*.
-- **anonymized**: In some cases, the value exists but has been intentionally redacted for privacy protection (e.g., in clinical studies with de-identified patient data). In those cases, users SHOULD use *anonymized*.
-- **pooled**: In some cases, the sample is a pool of multiple samples (e.g., TMT reference channels), and the value cannot be represented as a single value. In those cases, users SHOULD use *pooled*.
+- **not available**: In some cases, the column is mandatory in the format, but for some samples the corresponding value is unknown or could not be determined. In those cases, use *not available*.
+- **not applicable**: In some cases, the column is mandatory, but for some samples the corresponding value or concept does not apply. In those cases, use *not applicable*.
+- **anonymized**: In some cases, the value exists but has been intentionally redacted for privacy protection (e.g., in clinical studies with de-identified patient data). In those cases, use *anonymized*.
+- **pooled**: In some cases, the sample is a pool of multiple samples (e.g., TMT reference channels), and the value cannot be represented as a single value. In those cases, use *pooled*.
 
 .Reserved words for SDRF cell values
 |===
@@ -416,8 +679,8 @@ There are general scenarios where cell values cannot be provided with actual dat
 
 |not applicable
 |Value or concept does not apply to this sample
-|characteristics[age] = not applicable
-|Synthetic peptide library has no age
+|characteristics[cell type] = not applicable
+|Synthetic peptide library has no cell type
 
 |anonymized
 |Value exists but is redacted for privacy protection
@@ -559,34 +822,54 @@ The value for each property, (e.g. characteristics, comment, factor value) corre
 
 - **Ontology url (Computer readable)**: Users can provide the corresponding URI (Uniform Resource Identifier) of the ontology/CV term as a value. This is recommended for enriched files where the user does not want to use intermediate tools to map from free text to ontology/CV terms.
 
-- **Key=value representation (Human and Computer readable)**: The current representation aims to provide a mechanism to represent the complete information of the ontology/CV term including Accession, Name and other additional properties. In the key=value pair representation, the Value of the property is represented as an Object with multiple properties, where the key is one of the properties of the object and the value is the corresponding value for the particular key. The key order MUST be `NT` (name) first, followed by `AC` (accession), then any additional keys. An example of key value pairs is post-translational modification (see link:{doc-s1}[Protein Modifications]):
+- **Key=value representation (Human and Computer readable)**: The current representation aims to provide a mechanism to represent the complete information of the ontology/CV term including Accession, Name and other additional properties. In the key=value pair representation, the Value of the property is represented as an Object with multiple properties, where the key is one of the properties of the object and the value is the corresponding value for the particular key. The key order MUST be `NT` (name) first, followed by `AC` (accession), then any additional keys. The `NT` value SHOULD be the term's label as written in OLS; validators compare labels, so a synonym (for example `Glu-C` for `glutamyl endopeptidase`) can be reported as not found. The `AC` value is the accession with the prefix written as in OLS, in capitals (`UNIMOD:27`, `MS:1001251`, `PRIDE:0000627`); the prefix is compared case-insensitively. An example of key value pairs is post-translational modification (keys in <<modification-keys>>):
 
-  NT=Glu->pyro-Glu;AC=Unimod:27;MT=fixed;PP=Anywhere;TA=E
+  NT=Glu->pyro-Glu;AC=UNIMOD:27;MT=fixed;PP=Anywhere;TA=E
 
 NOTE: Beyond these three representations, SDRF columns may accept additional structured value types such as numbers with units (`10 ppm`), accession identifiers (`SAMN12345678`), ISO 8601 dates, semantic versions, and more. Each column's YAML template definition declares exactly which value types and formats are accepted. For the complete reference of all value types, parsing rules, and their formal patterns, see link:{doc-s1}#value-types-reference[Value Types Reference in the Templates Guide].
+
+[[modification-keys]]
+The keys of `comment[modification parameters]` are the same as in version 1.0.0:
+
+[cols="2,1,2,5", options="header"]
+|===
+|Property |Key |Example |Description
+
+|Name of the modification |NT |`NT=Acetyl` |REQUIRED. The label of the Unimod or PSI-MOD term; for a modification in neither, a name chosen by the user.
+|Modification accession |AC |`AC=UNIMOD:1` |The accession in Unimod or PSI-MOD.
+|Chemical formula |CF |`CF=H(2)C(2)O` |The atoms added or removed, written as in Unimod.
+|Modification type |MT |`MT=fixed` |One of `fixed`, `variable`, `custom` or `annotated`. `annotated` searches every occurrence of the modification recorded in an annotated protein database such as UniProt XML or PEFF.
+|Position in the polypeptide |PP |`PP=Any N-term` |One of `Anywhere` (the default), `Protein N-term`, `Protein C-term`, `Any N-term` or `Any C-term`.
+|Target amino acid |TA |`TA=S,T,Y` |REQUIRED. The target residue; several residues of one modification are separated by commas.
+|Monoisotopic mass |MM |`MM=42.010565` |The exact monoisotopic mass shift, with at least five decimals. It SHOULD be used only when the chemical formula is not known.
+|Target site |TS |`TS=N[^P][ST]` |A regular expression for complex site rules.
+|===
 
 [[validation]]
 == Validating SDRF Files
 
 The official validator for SDRF-Proteomics files is https://github.com/bigbio/sdrf-pipelines[**sdrf-pipelines**], a Python tool that checks your SDRF file for errors and compliance with the specification.
 
-Installation:
+sdrf-pipelines 2.0.0 is the first release that validates files against this version of the specification. Installation:
 
 [source,bash]
 ----
-pip install sdrf-pipelines
+pip install "sdrf-pipelines>=2.0.0"
 ----
 
 Basic Validation:
 
 [source,bash]
 ----
-# Validate an SDRF file
+# Validate an SDRF file against the templates it declares in comment[sdrf template]
 parse_sdrf validate-sdrf --sdrf_file your_file.sdrf.tsv
 
-# Validate with a specific template
-parse_sdrf validate-sdrf --sdrf_file your_file.sdrf.tsv --template human
+# Validate against templates given on the command line: one technology template
+# plus the sample and experiment templates
+parse_sdrf validate-sdrf --sdrf_file your_file.sdrf.tsv --template ms-proteomics --template human
 ----
+
+Without `--template`, the validator applies the templates the file declares, and `ms-proteomics` when the file declares none. It reports a warning when `comment[sdrf version]` or `comment[sdrf template]` is absent.
 
 For more information, visit: https://github.com/bigbio/sdrf-pipelines[sdrf-pipelines on GitHub]
 
@@ -599,7 +882,7 @@ The Sample metadata section provides information about the samples of origin and
 - *characteristics[organism]*: The organism of the Sample of origin. Values MUST come from https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon[NCBI Taxonomy].
 - *characteristics[organism part]*: The main normalized anatomical term for the sample (e.g., liver). Values SHOULD come from https://www.ebi.ac.uk/ols4/ontologies/uberon[UBERON] or https://www.ebi.ac.uk/ols4/ontologies/bto[BTO]. Use the clearest ontology-backed anatomy term available for cross-study integration; `characteristics[tissue supergroup]` can be used separately for broader organ/system grouping and `characteristics[sampling site]` for finer provenance. `characteristics[sampling site]` may be equal to `characteristics[organism part]` when no distinction exists.
 - *characteristics[disease]*: The disease under study in the Sample. Values SHOULD come from https://www.ebi.ac.uk/ols4/ontologies/mondo[MONDO], https://www.ebi.ac.uk/ols4/ontologies/efo[EFO], or https://www.ebi.ac.uk/ols4/ontologies/doid[DOID]. For healthy/control samples, use `normal` (https://www.ebi.ac.uk/ols4/ontologies/pato/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FPATO_0000461[PATO:0000461]) - see link:{doc-s2}#disease-annotation[Disease Annotation Guidelines].
-- *characteristics[cell type]*: A cell type is a distinct morphological or functional form of cell (e.g., epithelial, glial). Values SHOULD come from https://www.ebi.ac.uk/ols4/ontologies/cl[Cell Ontology (CL)], https://www.ebi.ac.uk/ols4/ontologies/bto[BTO], or https://www.ebi.ac.uk/ols4/ontologies/clo[Cell Line Ontology (CLO)].
+- *characteristics[cell type]*: A cell type is a distinct morphological or functional form of cell (e.g., epithelial cell, glial cell). Values SHOULD come from https://www.ebi.ac.uk/ols4/ontologies/cl[Cell Ontology (CL)], https://www.ebi.ac.uk/ols4/ontologies/bto[BTO], or https://www.ebi.ac.uk/ols4/ontologies/clo[Cell Line Ontology (CLO)].
 
 Example:
 
@@ -608,7 +891,7 @@ Example:
 |source name |characteristics[organism] |characteristics[organism part] |characteristics[disease] |characteristics[cell type]
 
 |sample_treat |homo sapiens |liver |liver cancer |not available
-|sample_control |homo sapiens |liver |liver cancer |not available
+|sample_control |homo sapiens |liver |normal |not available
 |===
 
 [NOTE]
@@ -677,7 +960,7 @@ TIP: For pooled samples, use `pooled` for individual-specific fields (biological
 For detailed guidance on annotating sample metadata, refer to the following conventions documents:
 
 * link:{doc-s2}[Sample Metadata Guidelines] - Detailed guidelines for age, sex, disease, organism part, cell type, developmental stage, spiked-in samples, and other sample characteristics
-* https://github.com/bigbio/sdrf-templates/tree/main/human[Human Sample Metadata Guidelines] - Human-specific metadata including disease staging, treatment history, demographics, and lifestyle factors
+* The `human` template (link:{doc-s1}#template-human[S1], https://github.com/bigbio/sdrf-templates/tree/main/human[YAML]) and the `clinical-metadata` and `oncology-metadata` templates (link:{doc-s1}#template-clinical-metadata[S1], link:{doc-s1}#template-oncology-metadata[S1]) - human-specific metadata including demographics, disease staging and treatment history
 
 [[from-sample-data]]
 == SDRF-Proteomics: data files metadata
@@ -689,11 +972,11 @@ The connection between samples and data files is done using properties annotated
 
 For data file metadata (`comment` columns) that reference ontology terms, use the structured format: `NT={term name};AC={accession}`
 
-Examples: `NT=HCD;AC=PRIDE:0000590`, `NT=Orbitrap;AC=MS:1000484`
+Examples: `NT=beam-type collision-induced dissociation;AC=MS:1000422`, `NT=Orbitrap;AC=MS:1000484`
 
 This format enables automated validation and software extraction from raw files. Sample metadata (characteristics) can use simple term names since they are typically human-annotated.
 
-The following properties MUST be provided for each data file in **mass spectrometry-based proteomics** experiments. For **affinity-based proteomics** (Olink, SomaScan), see the https://github.com/bigbio/sdrf-templates/tree/main/affinity-proteomics[Affinity-Proteomics template] for different required columns.
+The following properties are recorded for each data file in **mass spectrometry-based proteomics** experiments, at the requirement level given in the table. For **affinity-based proteomics** (Olink, SomaScan), see the https://github.com/bigbio/sdrf-templates/tree/main/affinity-proteomics[Affinity-Proteomics template] for different required columns.
 
 [cols="3,2,4,2", options="header"]
 |===
@@ -717,7 +1000,7 @@ ifndef::backend-pdf[]
 |===
 |source name |assay name |technology type |comment[proteomics data acquisition method] |comment[label] |comment[instrument] |comment[data file]
 
-|sample_1 |sample1_run1 |proteomic profiling by mass spectrometry |Data-dependent acquisition |label free sample |Q Exactive HF |sample1.raw
+|sample_1 |sample1_run1 |proteomic profiling by mass spectrometry |NT=Data-dependent acquisition;AC=PRIDE:0000627 |label free sample |Q Exactive HF |sample1.raw
 |===
 endif::[]
 ifdef::backend-pdf[]
@@ -728,7 +1011,7 @@ ifdef::backend-pdf[]
 |`source name` |sample_1
 |`assay name` |sample1_run1
 |`technology type` |proteomic profiling by mass spectrometry
-|`comment[proteomics data acquisition method]` |Data-dependent acquisition
+|`comment[proteomics data acquisition method]` |NT=Data-dependent acquisition;AC=PRIDE:0000627
 |`comment[label]` |label free sample
 |`comment[instrument]` |Q Exactive HF
 |`comment[data file]` |sample1.raw
@@ -794,12 +1077,12 @@ For detailed documentation of sample preparation and MS/MS fragmentation propert
 - **Fractionation**: fractionation method (used with `comment[fraction identifier]`)
 - **Fragmentation**: collision energy, dissociation method
 
-NOTE: For HCD (Higher-energy C-trap Dissociation), the canonical accession is https://www.ebi.ac.uk/ols4/ontologies/ms/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FMS_1000422[MS:1000422 - beam-type collision-induced dissociation]. Use `NT=beam-type collision-induced dissociation;AC=MS:1000422` or the short label `HCD`. Do not use PRIDE:0000590 or MS:1002481.
+NOTE: For HCD (Higher-energy C-trap Dissociation), the canonical accession is https://www.ebi.ac.uk/ols4/ontologies/ms/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FMS_1000422[MS:1000422 - beam-type collision-induced dissociation]. Use `NT=beam-type collision-induced dissociation;AC=MS:1000422` or the short label `HCD`. Do not use PRIDE:0000590 or MS:1002481: dissociation methods are taken from PSI-MS, and PRIDE:0000590 ("HCD") is a PRIDE term that duplicates the PSI-MS term.
 
 [[data-acquisition-method]]
 === Proteomics data acquisition method
 
-Proteomics data acquisition method can happen in multiple ways: Data Dependent Acquisition (DDA), Data Independent Acquisition (DIA), and targeted approaches. The SDRF-Proteomics file format REQUIRES capturing the method used for the data acquisition in the _comment[proteomics data acquisition method]_ column.
+Proteomics data acquisition method can happen in multiple ways: Data Dependent Acquisition (DDA), Data Independent Acquisition (DIA), and targeted approaches. Files that use the `ms-proteomics` template MUST record the method used for the data acquisition in the _comment[proteomics data acquisition method]_ column.
 
 The values MUST identify a **descendant** of the PRIDE ontology term https://www.ebi.ac.uk/ols4/ontologies/pride/classes/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FPRIDE_0000659[proteomics data acquisition method (PRIDE:0000659)].
 
@@ -827,7 +1110,7 @@ Other descendants remain valid when that is the true acquisition method, and are
 
 Do **not** use non-PRIDE accessions for this column (for example `MS:1000206`, `MS:1003221`, or `NCIT:C161786`).
 
-IMPORTANT: The _comment[proteomics data acquisition method]_ column is REQUIRED for all mass spectrometry-based SDRF files. This field must be explicitly specified and cannot be omitted or assumed.
+IMPORTANT: The _comment[proteomics data acquisition method]_ column is REQUIRED for every file that uses the `ms-proteomics` template. It MUST be given explicitly and cannot be omitted or assumed. Mass spectrometry metabolomics files record the acquisition in `comment[acquisition method]` of the `ms-metabolomics` template instead (link:{doc-s1}#template-ms-metabolomics[S1]).
 
 You can find an example of a DIA experiment in the following link: https://github.com/bigbio/sdrf-annotated-datasets/blob/main/datasets/PXD018830/PXD018830-DIA.sdrf.tsv[DIA example]
 
@@ -852,7 +1135,9 @@ Some columns can appear multiple times for the same sample. The cardinality rule
 
 [IMPORTANT]
 ====
-To give a column *more than one value*, you repeat the **whole column with the same header** — each copy holds one value. This is how several modifications, instruments, or organism parts are recorded. There is no delimiter-separated list; the repeated-column form is the only representation. The online https://bigbio.github.io/proteomics-sample-metadata/sdrf-terms.html[Terms Reference] shows a **Cardinality** column so you can see per term whether it may be repeated.
+To give a column *more than one value*, you repeat the **whole column with the same header** — each copy holds one value. This is how several modifications, instruments, or organism parts are recorded. A delimiter-separated list of independent values MUST NOT be used.
+
+The exception is a column whose template defines one value made of several parts separated by semicolons. The cell then describes a single setting or property, not several values: `comment[collision energy]` with stepped energies (`25 NCE;27 NCE;30 NCE`, in `ms-proteomics`, `ms-metabolomics` and `crosslinking`), `comment[faims compensation voltage]` (`top-down`), `characteristics[mhc typing]` (`immunopeptidomics`) and `comment[expected organism list]` (`metaproteomics`). Templates MUST NOT add such columns except for values of this kind. The online https://bigbio.github.io/proteomics-sample-metadata/sdrf-terms.html[Terms Reference] shows a **Cardinality** column so you can see per term whether it may be repeated.
 ====
 
 Example of multiple `comment[modification parameters]` columns:
@@ -912,9 +1197,13 @@ Some layers enforce **mutually exclusive** choices, while others allow combining
 |`ms-proteomics` vs `affinity-proteomics` vs `ms-metabolomics`
 |Mutually exclusive — choose one (REQUIRED)
 
-|SAMPLE
+|SAMPLE (organism)
 |`human` vs `vertebrates` vs `invertebrates` vs `plants` vs `metaproteomics`
 |Mutually exclusive — choose one based on organism, or `metaproteomics` for microbial communities (RECOMMENDED)
+
+|SAMPLE (clinical)
+|`clinical-metadata`, `oncology-metadata` (extends `clinical-metadata`)
+|Added to an organism template, usually `human`, for clinical studies (OPTIONAL). The organism rule above does not apply to them.
 
 |SAMPLE (metaproteomics)
 |`human-gut` vs `soil` vs `water`
@@ -927,6 +1216,10 @@ Some layers enforce **mutually exclusive** choices, while others allow combining
 |EXPERIMENT (metabolomics)
 |`lc-ms-metabolomics` vs `gc-ms-metabolomics`
 |Mutually exclusive — choose one when using `ms-metabolomics` (OPTIONAL)
+
+|EXPERIMENT (cell lines)
+|`cell-lines`
+|Added with any technology template and the organism template of the cell line's origin, when the samples are cell lines (OPTIONAL). It extends `sample-metadata` and adds sample columns.
 |===
 
 Templates from different layers can be freely combined. Common valid combinations:
@@ -945,15 +1238,15 @@ Templates from different layers can be freely combined. Common valid combination
 
 === Specifying Templates in SDRF Files
 
-Declare templates using `comment[sdrf template]` columns. Only list leaf templates (parents are implied). When using multiple templates, add multiple columns with the same name. Two formats are supported:
+Declare templates using `comment[sdrf template]` columns, one column per template. A file declares its technology template and each sample and experiment template it follows; the technology template is listed even when an experiment template (for example `crosslinking`) extends it, while `base` and `sample-metadata` are implied and are not listed. Together with `comment[sdrf version]`, these columns state which rules the file claims to follow. Two formats are supported:
 
 - Simple format (preferred): `template_name vX.Y.Z`
 - Key=value format: `NT=template_name;VV=vX.Y.Z`
 
 [source,tsv]
 ----
-source name	...	comment[sdrf template]	comment[sdrf template]
-sample_1	...	human v1.1.0	crosslinking v1.0.0
+source name	...	comment[sdrf version]	comment[sdrf template]	comment[sdrf template]	comment[sdrf template]
+sample_1	...	v2.0.0	ms-proteomics v2.0.0	human v1.1.0	crosslinking v1.0.0
 ----
 
 **Common examples:**
@@ -961,11 +1254,11 @@ sample_1	...	human v1.1.0	crosslinking v1.0.0
 |===
 |Experiment Type |Template Columns
 
-|Human MS proteomics |`comment[sdrf template]` = `human v1.1.0`
-|Mouse MS proteomics |`comment[sdrf template]` = `vertebrates v1.1.0`
-|Human crosslinking |Two columns: `human v1.1.0` + `crosslinking v1.0.0`
-|Human affinity proteomics |Two columns: `human v1.1.0` + `affinity-proteomics v1.0.0`
-|Human LC-MS metabolomics |Two columns: `human v1.1.0` + `lc-ms-metabolomics v1.0.0`
+|Human MS proteomics |Two columns: `ms-proteomics v2.0.0` + `human v1.1.0`
+|Mouse MS proteomics |Two columns: `ms-proteomics v2.0.0` + `vertebrates v1.1.0`
+|Human crosslinking |Three columns: `ms-proteomics v2.0.0` + `human v1.1.0` + `crosslinking v1.0.0`
+|Human affinity proteomics |Two columns: `affinity-proteomics v1.0.0` + `human v1.1.0`
+|Human LC-MS metabolomics |Three columns: `ms-metabolomics v1.0.0` + `human v1.1.0` + `lc-ms-metabolomics v1.0.0`
 |===
 
 // AUTO-GENERATED: Template Catalogue (do not edit below this line)
@@ -973,7 +1266,7 @@ sample_1	...	human v1.1.0	crosslinking v1.0.0
 [[available-templates]]
 === Available Templates
 
-The tables below are generated from https://github.com/bigbio/sdrf-templates/tree/9d8cee5e43bdffdf0d2f58ed338da254649d62bc[sdrf-templates commit 9d8cee5]. Each template links to its column definitions in <<template-definitions>> and to its YAML file. A released template version is never changed; a version with a pre-release suffix (for example `1.0.0-dev`) is a *Draft* and may still change.
+The tables below are generated from https://github.com/bigbio/sdrf-templates/tree/9d8cee5e43bdffdf0d2f58ed338da254649d62bc[sdrf-templates commit 9d8cee5]. Each template links to its column definitions in link:{doc-s1}#template-definitions[S1, Template Definitions] and to its YAML file. A released template version is never changed; a version with a pre-release suffix (for example `1.0.0-dev`) is a *Draft* and may still change.
 
 ==== Technology templates
 
@@ -981,21 +1274,21 @@ The tables below are generated from https://github.com/bigbio/sdrf-templates/tre
 |===
 | Template | Version | Status | Extends | Cannot be combined with | Description
 
-| <<template-ms-proteomics,ms-proteomics>>
+| link:{doc-s1}#template-ms-proteomics[ms-proteomics]
 | https://github.com/bigbio/sdrf-templates/blob/main/ms-proteomics/2.0.0/ms-proteomics.yaml[2.0.0]
 | Released
 | sample-metadata
 | affinity-proteomics
 | Base SDRF template for mass spectrometry-based proteomics.
 
-| <<template-affinity-proteomics,affinity-proteomics>>
+| link:{doc-s1}#template-affinity-proteomics[affinity-proteomics]
 | https://github.com/bigbio/sdrf-templates/blob/main/affinity-proteomics/1.0.0/affinity-proteomics.yaml[1.0.0]
 | Released
 | sample-metadata
 | ms-proteomics
 | SDRF template for affinity-based proteomics experiments (Olink, SomaScan, NULISA).
 
-| <<template-ms-metabolomics,ms-metabolomics>>
+| link:{doc-s1}#template-ms-metabolomics[ms-metabolomics]
 | https://github.com/bigbio/sdrf-templates/blob/main/ms-metabolomics/1.0.0/ms-metabolomics.yaml[1.0.0]
 | Released
 | sample-metadata
@@ -1010,70 +1303,70 @@ The tables below are generated from https://github.com/bigbio/sdrf-templates/tre
 |===
 | Template | Version | Status | Extends | Cannot be combined with | Description
 
-| <<template-human,human>>
+| link:{doc-s1}#template-human[human]
 | https://github.com/bigbio/sdrf-templates/blob/main/human/1.1.0/human.yaml[1.1.0]
 | Released
 | sample-metadata
 | vertebrates, invertebrates, plants
 | Human SDRF template with human-specific sample metadata fields.
 
-| <<template-vertebrates,vertebrates>>
+| link:{doc-s1}#template-vertebrates[vertebrates]
 | https://github.com/bigbio/sdrf-templates/blob/main/vertebrates/1.1.0/vertebrates.yaml[1.1.0]
 | Released
 | sample-metadata
 | human, invertebrates, plants
 | SDRF template for non-human vertebrate samples (mammals, birds, fish, reptiles, amphibians).
 
-| <<template-invertebrates,invertebrates>>
+| link:{doc-s1}#template-invertebrates[invertebrates]
 | https://github.com/bigbio/sdrf-templates/blob/main/invertebrates/1.1.0/invertebrates.yaml[1.1.0]
 | Released
 | sample-metadata
 | human, vertebrates, plants
 | SDRF template for invertebrate samples (Drosophila, C. elegans, insects, etc.).
 
-| <<template-plants,plants>>
+| link:{doc-s1}#template-plants[plants]
 | https://github.com/bigbio/sdrf-templates/blob/main/plants/1.1.0/plants.yaml[1.1.0]
 | Released
 | sample-metadata
 | human, vertebrates, invertebrates
 | SDRF template for plant samples (Arabidopsis, crops, etc.).
 
-| <<template-clinical-metadata,clinical-metadata>>
+| link:{doc-s1}#template-clinical-metadata[clinical-metadata]
 | https://github.com/bigbio/sdrf-templates/blob/main/clinical-metadata/1.0.0/clinical-metadata.yaml[1.0.0]
 | Released
 | sample-metadata
 | -
 | SDRF template for clinical study samples with treatment, demographics, and lifestyle metadata.
 
-| <<template-oncology-metadata,oncology-metadata>>
+| link:{doc-s1}#template-oncology-metadata[oncology-metadata]
 | https://github.com/bigbio/sdrf-templates/blob/main/oncology-metadata/1.0.0/oncology-metadata.yaml[1.0.0]
 | Released
 | clinical-metadata
 | -
 | SDRF template for cancer/oncology study samples with tumor staging, grading, and clinical outcome metadata.
 
-| <<template-metaproteomics,metaproteomics>>
+| link:{doc-s1}#template-metaproteomics[metaproteomics]
 | https://github.com/bigbio/sdrf-templates/blob/main/metaproteomics/1.0.0/metaproteomics.yaml[1.0.0]
 | Released
 | base
 | human, vertebrates, invertebrates, plants
 | Base SDRF template for metaproteomics experiments (microbial community proteomics).
 
-| <<template-human-gut,human-gut>>
+| link:{doc-s1}#template-human-gut[human-gut]
 | https://github.com/bigbio/sdrf-templates/blob/main/human-gut/1.0.0/human-gut.yaml[1.0.0]
 | Released
 | metaproteomics
 | soil, water
 | SDRF template for human gut metaproteomics.
 
-| <<template-soil,soil>>
+| link:{doc-s1}#template-soil[soil]
 | https://github.com/bigbio/sdrf-templates/blob/main/soil/1.0.0/soil.yaml[1.0.0]
 | Released
 | metaproteomics
 | human-gut, water
 | SDRF template for soil metaproteomics.
 
-| <<template-water,water>>
+| link:{doc-s1}#template-water[water]
 | https://github.com/bigbio/sdrf-templates/blob/main/water/1.0.0/water.yaml[1.0.0]
 | Released
 | metaproteomics
@@ -1088,63 +1381,63 @@ The tables below are generated from https://github.com/bigbio/sdrf-templates/tre
 |===
 | Template | Version | Status | Extends | Cannot be combined with | Description
 
-| <<template-dia-acquisition,dia-acquisition>>
+| link:{doc-s1}#template-dia-acquisition[dia-acquisition]
 | https://github.com/bigbio/sdrf-templates/blob/main/dia-acquisition/1.1.0/dia-acquisition.yaml[1.1.0]
 | Released
 | ms-proteomics
 | -
 | SDRF template for Data-independent acquisition (DIA) experiments.
 
-| <<template-single-cell,single-cell>>
+| link:{doc-s1}#template-single-cell[single-cell]
 | https://github.com/bigbio/sdrf-templates/blob/main/single-cell/1.0.0/single-cell.yaml[1.0.0]
 | Released
 | ms-proteomics
 | -
 | SDRF template for single-cell proteomics (SCP) experiments.
 
-| <<template-immunopeptidomics,immunopeptidomics>>
+| link:{doc-s1}#template-immunopeptidomics[immunopeptidomics]
 | https://github.com/bigbio/sdrf-templates/blob/main/immunopeptidomics/1.0.0/immunopeptidomics.yaml[1.0.0]
 | Released
 | ms-proteomics
 | -
 | SDRF template for immunopeptidomics experiments (MHC-bound peptide identification).
 
-| <<template-crosslinking,crosslinking>>
+| link:{doc-s1}#template-crosslinking[crosslinking]
 | https://github.com/bigbio/sdrf-templates/blob/main/crosslinking/1.0.0/crosslinking.yaml[1.0.0]
 | Released
 | ms-proteomics
 | -
 | SDRF template for crosslinking mass spectrometry (XL-MS) experiments.
 
-| <<template-top-down,top-down>>
+| link:{doc-s1}#template-top-down[top-down]
 | https://github.com/bigbio/sdrf-templates/blob/main/top-down/1.0.0/top-down.yaml[1.0.0]
 | Released
 | ms-proteomics
 | -
 | SDRF template for top-down and middle-down proteomics experiments, where intact proteins (proteoforms) or large protein fragments are analyzed without full tryptic digestion.
 
-| <<template-targeted-proteomics,targeted-proteomics>>
+| link:{doc-s1}#template-targeted-proteomics[targeted-proteomics]
 | https://github.com/bigbio/sdrf-templates/blob/main/targeted-proteomics/1.0.0/targeted-proteomics.yaml[1.0.0]
 | Released
 | ms-proteomics
 | -
 | SDRF template for targeted proteomics experiments that spike in labelled standards (recombinant proteins or peptides) for absolute quantification.
 
-| <<template-cell-lines,cell-lines>>
+| link:{doc-s1}#template-cell-lines[cell-lines]
 | https://github.com/bigbio/sdrf-templates/blob/main/cell-lines/1.1.0/cell-lines.yaml[1.1.0]
 | Released
 | sample-metadata
 | -
 | SDRF template for cell line samples with Cellosaurus-based annotation.
 
-| <<template-lc-ms-metabolomics,lc-ms-metabolomics>>
+| link:{doc-s1}#template-lc-ms-metabolomics[lc-ms-metabolomics]
 | https://github.com/bigbio/sdrf-templates/blob/main/lc-ms-metabolomics/1.0.0/lc-ms-metabolomics.yaml[1.0.0]
 | Released
 | ms-metabolomics
 | -
 | SDRF template for LC-MS-based metabolomics experiments.
 
-| <<template-gc-ms-metabolomics,gc-ms-metabolomics>>
+| link:{doc-s1}#template-gc-ms-metabolomics[gc-ms-metabolomics]
 | https://github.com/bigbio/sdrf-templates/blob/main/gc-ms-metabolomics/1.0.0/gc-ms-metabolomics.yaml[1.0.0]
 | Released
 | ms-metabolomics
@@ -1159,14 +1452,14 @@ The tables below are generated from https://github.com/bigbio/sdrf-templates/tre
 |===
 | Template | Version | Status | Extends | Cannot be combined with | Description
 
-| <<template-base,base>>
+| link:{doc-s1}#template-base[base]
 | https://github.com/bigbio/sdrf-templates/blob/main/base/2.0.0/base.yaml[2.0.0]
 | Released
 | none
 | -
 | Base SDRF template with infrastructure columns (identifiers, data files, versioning) inherited by all proteomics templates.
 
-| <<template-sample-metadata,sample-metadata>>
+| link:{doc-s1}#template-sample-metadata[sample-metadata]
 | https://github.com/bigbio/sdrf-templates/blob/main/sample-metadata/2.0.0/sample-metadata.yaml[2.0.0]
 | Released
 | base
@@ -1185,12 +1478,13 @@ You can add custom columns beyond template requirements for study-specific metad
 - Column names MUST be valid ontology terms (search https://www.ebi.ac.uk/ols4/[OLS])
 - Use controlled vocabularies for values when available
 
-See link:{doc-s2}#_additional_sample_related_columns[Additional Sample-Related Columns] and link:TERMS.tsv[SDRF Terms Reference] for commonly used columns.
+See link:{doc-s2}#additional-sample-columns[Additional Sample-Related Columns] and the https://sdrf.quantms.org/sdrf-terms.html[SDRF Terms Reference] for commonly used columns.
 
 === Contributing New Templates
 
 To propose a new template, open an https://github.com/bigbio/proteomics-sample-metadata/issues[issue on GitHub] and submit a pull request.
 
+[[study-variables]]
 == Factor Values (Study Variables)
 
 Factor values identify the experimental variables being studied - the conditions you want to compare in your analysis. They highlight which sample characteristics are the focus of your experiment.
@@ -1232,7 +1526,7 @@ In this example, both `disease` and `disease staging` are factor values because 
 [[ontologies-supported]]
 == Ontologies and Controlled Vocabularies
 
-SDRF-Proteomics uses ontologies and controlled vocabularies (CVs) to standardize metadata values. The following ontologies are supported:
+SDRF-Proteomics uses ontologies and controlled vocabularies (CVs) to standardize metadata values. The following ontologies are supported. The ontologies each column accepts are set by its template (link:{doc-s1}#template-definitions[S1, Template Definitions]); for example, `characteristics[organism part]` is validated against UBERON and BTO, and also PO in the `plants` template.
 
 [cols="^1,<3,<3,<2", options="header"]
 |===
@@ -1286,23 +1580,8 @@ SDRF-Proteomics uses ontologies and controlled vocabularies (CVs) to standardize
 
 |Anatomy
 |https://www.ebi.ac.uk/ols4/ontologies/po[Plant Ontology (PO)]
-|Plant anatomy and development
-|For plant samples
-
-|Anatomy
-|https://www.ebi.ac.uk/ols4/ontologies/fbbt[FlyBase Anatomy (FBbt)]
-|Drosophila anatomy
-|For Drosophila samples
-
-|Anatomy
-|https://www.ebi.ac.uk/ols4/ontologies/wbbt[WormBase Anatomy (WBbt)]
-|C. elegans anatomy
-|For C. elegans samples
-
-|Anatomy
-|https://www.ebi.ac.uk/ols4/ontologies/zfa[Zebrafish Anatomy (ZFA)]
-|Zebrafish anatomy and development
-|For zebrafish samples
+|Plant anatomy
+|`characteristics[organism part]` in the `plants` template, with UBERON and BTO
 
 4+^s|*Disease* (see link:{doc-s2}#disease-annotation[Disease Annotation Guidelines])
 
@@ -1314,6 +1593,16 @@ SDRF-Proteomics uses ontologies and controlled vocabularies (CVs) to standardize
 |Disease
 |https://www.ebi.ac.uk/ols4/ontologies/efo[Experimental Factor Ontology (EFO)]
 |Disease terms from EFO
+|
+
+|Disease
+|https://www.ebi.ac.uk/ols4/ontologies/doid[Human Disease Ontology (DOID)]
+|Human disease terms
+|
+
+|Disease
+|https://www.ebi.ac.uk/ols4/ontologies/ncit[NCI Thesaurus (NCIT)]
+|Disease terms from NCIT
 |
 
 |Healthy samples
@@ -1379,3025 +1668,45 @@ The following table provides links to example SDRF files for different experimen
 |Label-free
 |PXD008934
 |Human proteome label-free quantification
-|link:sdrf-explorer.html?view=PXD008934[View in Explorer]
+|https://sdrf.quantms.org/sdrf-explorer.html?view=PXD008934[View in Explorer]
 |https://github.com/bigbio/sdrf-annotated-datasets/tree/main/datasets/PXD008934[GitHub]
 
 |TMT
 |PXD017710
 |TMT-labeled quantitative proteomics
-|link:sdrf-explorer.html?view=PXD017710[View in Explorer]
+|https://sdrf.quantms.org/sdrf-explorer.html?view=PXD017710[View in Explorer]
 |https://github.com/bigbio/sdrf-annotated-datasets/tree/main/datasets/PXD017710[GitHub]
 
 |SILAC
 |PXD000612
 |SILAC-based quantification
-|link:sdrf-explorer.html?view=PXD000612[View in Explorer]
+|https://sdrf.quantms.org/sdrf-explorer.html?view=PXD000612[View in Explorer]
 |https://github.com/bigbio/sdrf-annotated-datasets/tree/main/datasets/PXD000612[GitHub]
 
 |DIA
 |PXD018830
 |Data-independent acquisition
-|link:sdrf-explorer.html?view=PXD018830[View in Explorer]
+|https://sdrf.quantms.org/sdrf-explorer.html?view=PXD018830[View in Explorer]
 |https://github.com/bigbio/sdrf-annotated-datasets/tree/main/datasets/PXD018830[GitHub]
 
 |Phosphoproteomics
 |PXD000759
 |PTM enrichment study
-|link:sdrf-explorer.html?view=PXD000759[View in Explorer]
+|https://sdrf.quantms.org/sdrf-explorer.html?view=PXD000759[View in Explorer]
 |https://github.com/bigbio/sdrf-annotated-datasets/tree/main/datasets/PXD000759[GitHub]
 
 |Cell lines
 |PXD001819
 |Cell line proteomics
-|link:sdrf-explorer.html?view=PXD001819[View in Explorer]
+|https://sdrf.quantms.org/sdrf-explorer.html?view=PXD001819[View in Explorer]
 |https://github.com/bigbio/sdrf-annotated-datasets/tree/main/datasets/PXD001819[GitHub]
 |===
 
-TIP: Use the link:sdrf-explorer.html[SDRF Explorer] to browse all {total_datasets}+ annotated datasets with filtering, statistics, and interactive viewing.
+These files were annotated before version 2.0.0: they declare `v1.1.0`, and the validator reports warnings that ask for the 2.0.0 declarations. They show how experiment types are laid out; the column rules of this release are those of <<templates>>.
+
+TIP: Use the https://sdrf.quantms.org/sdrf-explorer.html[SDRF Explorer] to browse all annotated datasets with filtering, statistics, and interactive viewing.
 
 A comprehensive collection of annotated projects is available at: https://github.com/bigbio/sdrf-annotated-datasets/tree/main/datasets[Annotated Projects Repository]
-
-// AUTO-GENERATED: Template Definitions (do not edit below this line)
-
-[[template-definitions]]
-== Template Definitions
-
-This section provides the column definitions for each SDRF-Proteomics template. Each template shows only its *own* columns (not inherited ones). See the "Extends" field to identify which parent template's columns are also included.
-
-[[template-base]]
-=== base
-
-**Version:** 2.0.0 (Released) | **Layer:** internal | **Extends:** none | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/base/2.0.0/base.yaml[base/2.0.0/base.yaml] | **All versions:** 2.0.0, 1.1.0
-
-Base SDRF template with infrastructure columns (identifiers, data files, versioning) inherited by all proteomics templates. This is a construction artifact and cannot be used directly.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `source name`
-| required
-| Unique identifier for the biological sample
-|
-|
-
-| `characteristics[sample type]`
-| recommended
-| Role of the sample in the assay. Distinguishes study samples from controls and reference materials for assay interpretation and quality control.
-| ontology: pride
-| study sample, negative control sample, positive control sample, calibration sample, ...
-
-| `assay name`
-| required
-| Unique identifier for the data acquisition run
-|
-|
-
-| `technology type`
-| required
-| Type of technology used
-| single value only; values: proteomic profiling by mass spectrometry, protein expression profiling by antibody array, protein expression profiling by aptamer array
-|
-
-| `comment[technical replicate]`
-| recommended
-| Identifier for the technical replicate (integer starting from 1). RECOMMENDED: annotate whenever the same sample was acquired more than once. Leave the column out when unknown; do not fill 1 as a placeholder. When absent, tools must not infer technical replicates.
-|
-|
-
-| `comment[data file]`
-| required
-| Name of the raw data file
-|
-|
-
-| `comment[sdrf version]`
-| recommended
-| Version of the SDRF-Proteomics specification used to annotate this file
-| semver
-| v2.0.0
-
-| `comment[sdrf template]`
-| optional
-| Template name and version used for annotation. Two formats are supported - key=value format (NT=template_name;VV=vX.Y.Z) or simple format (template_name vX.Y.Z). Multiple templates can be specified using multiple columns.
-| pattern: Template can be specified as 'NT=name;VV=vX.Y.Z' or 'name vX.Y.Z'
-| NT=human;VV=v1.1.0, human v1.1.0, NT=ms-proteomics;VV=v2.0.0, ms-proteomics v2.0.0
-
-| `comment[sdrf annotation tool]`
-| optional
-| Software tool or method used to generate or annotate the SDRF file. Two formats are supported - key=value format (NT=tool_name;VV=vX.Y.Z) or simple format (tool_name vX.Y.Z).
-| pattern: Annotation tool can be specified as 'NT=name;VV=vX.Y.Z' or 'name vX.Y.Z' or 'manual curation'
-| NT=lesSDRF;VV=v0.1.0, lesSDRF v0.1.0, NT=sdrf-pipelines;VV=v1.0.0, sdrf-pipelines v1.0.0, ...
-
-| `comment[sdrf validation hash]`
-| optional
-| Hash value for SDRF validation integrity checking
-| pattern: Validation hash string
-|
-
-|===
-
-[[template-sample-metadata]]
-=== sample-metadata
-
-**Version:** 2.0.0 (Released) | **Layer:** internal | **Extends:** base | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/sample-metadata/2.0.0/sample-metadata.yaml[sample-metadata/2.0.0/sample-metadata.yaml] | **All versions:** 2.0.0, 1.0.0
-
-SDRF template with shared sample metadata columns (organism, tissue, disease). This is an internal construction layer inherited by technology and organism templates - not used directly.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[organism]`
-| required
-| Species of the sample using NCBI Taxonomy
-| ontology: ncbitaxon
-| homo sapiens, mus musculus, rattus norvegicus, saccharomyces cerevisiae
-
-| `characteristics[organism part]`
-| required
-| Main normalized anatomical term for the sample
-| ontology: uberon, bto
-| liver, brain, heart, blood
-
-| `characteristics[tissue supergroup]`
-| optional
-| Broader anatomical grouping or system-level bucket for the sample, used alongside the organism part for higher-level grouping
-| ontology: uberon, bto
-| heart, liver, brain, gastrointestinal tract
-
-| `characteristics[cell type]`
-| recommended
-| Cell type of the sample
-| ontology: cl, bto, clo
-| hepatocyte, neuron, fibroblast, T cell
-
-| `characteristics[biological replicate]`
-| recommended
-| Identifier for the biological replicate (integer starting from 1, or 'pooled' for pooled samples). RECOMMENDED: annotate whenever known. Leave the column out when unknown; do not fill 1 as a placeholder. When absent, each distinct source name is a distinct biological sample.
-| pattern: Biological replicate should be an integer or 'pooled' for pooled reference samples
-| 1, 2, pooled
-
-| `characteristics[pooled sample]`
-| optional
-| Whether the sample is a pooled sample combining material from multiple biological sources. Use 'not pooled' for individual samples, 'pooled' when sources are unknown, or 'SN=sample1;SN=sample2' to list source names.
-| values: not pooled, pooled; pattern: Use 'not pooled', 'pooled', or list sample IDs with SN= prefix
-| SN=sample1;SN=sample2
-
-| `characteristics[sample type]`
-| optional
-| Classification of the sample role in the experiment. Distinguishes study samples under investigation from controls, references, and other roles in multiplexed or plate-based experiments.
-| ontology: pride
-| study sample, single cell, environmental sample, reference, ...
-
-| `characteristics[disease]`
-| recommended
-| Disease state of the sample
-| ontology: mondo, efo, doid, ncit, pato
-| normal, breast cancer, infection, metabolic disease
-
-| `characteristics[material type]`
-| optional
-| Type of biological material being analyzed
-| values: tissue, cell, cell line, organism part, ...
-|
-
-| `characteristics[tissue mass]`
-| optional
-| Mass of tissue used for extraction
-| number with unit (mg, g, ug)
-| 50 mg, 1 g, 500 ug
-
-| `characteristics[biosample accession number]`
-| optional
-| BioSample accession number for the sample (e.g., SAMN or SAMEA identifiers)
-| accession: biosample
-| SAMN12345678, SAMEA12345678, SAMD1234567
-
-| `characteristics[sampling time]`
-| optional
-| Time at which the sample was collected (for longitudinal or time-course studies)
-| number with unit (hour, day, minute, week, month, year)
-| 0 hour, 24 hour, 7 day, 3 month
-
-| `characteristics[treatment]`
-| optional
-| Treatment or perturbation applied to the sample (drug, stimulus, environmental stress)
-| ontology: ncit, efo
-| untreated, LPS stimulation, doxorubicin treatment, drought stress, ...
-
-| `characteristics[synthetic peptide]`
-| optional
-| Whether the sample is a synthetic peptide library or biological material
-| values: synthetic, not synthetic
-|
-
-| `characteristics[spiked compound]`
-| optional
-| Spiked-in compound details using key-value format (CT=compound type, QY=quantity, PS=peptide sequence, AC=UniProt accession, CN=compound name, CV=vendor)
-| pattern: Key-value format for spiked compound details (CT=type, SP=species, QY=quantity, PS=sequence, AC=accession, CN=name, CV=vendor)
-| CT=peptide;PS=PEPTIDESEQ;QY=10 fmol, CT=protein;AC=A9WZ33;QY=20 nmol, CT=protein;SP=Homo sapiens;QY=1 pmol;AC=P37840, CT=mixture;CN=iRT mixture;CV=Biognosys;QY=1 pmol
-
-| `characteristics[enrichment process]`
-| optional
-| Enrichment strategy applied to the sample (e.g., phosphopeptide enrichment, crosslinked peptide enrichment, glycopeptide enrichment)
-| ontology: pride, efo
-| enrichment of cross-linked peptides, enrichment of phosphorylated protein, enrichment of glycopeptides, enrichment of ubiquitinated proteins
-
-|===
-
-[[template-ms-proteomics]]
-=== ms-proteomics
-
-**Version:** 2.0.0 (Released) | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/ms-proteomics/2.0.0/ms-proteomics.yaml[ms-proteomics/2.0.0/ms-proteomics.yaml] | **All versions:** 2.0.0, 1.1.0
-
-Base SDRF template for mass spectrometry-based proteomics. This is the minimum valid template for any MS experiment.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `comment[proteomics data acquisition method]`
-| required
-| Mass spectrometry acquisition method. Values MUST be descendants of PRIDE:0000659. Recommended form is NT+AC using the OLS label as written (e.g. NT=Data-dependent acquisition;AC=PRIDE:0000627); plain free-text OLS labels are also allowed.
-| ontology: pride
-| NT=Data-dependent acquisition;AC=PRIDE:0000627, NT=Data-independent acquisition;AC=PRIDE:0000450, NT=Parallel reaction monitoring;AC=PRIDE:0000629, NT=Selected reaction monitoring;AC=PRIDE:0000630, ...
-
-| `comment[instrument]`
-| required
-| Mass spectrometer instrument used
-| ontology: ms, pride
-| LTQ Orbitrap, Q Exactive, Orbitrap Fusion Lumos, timsTOF Pro
-
-| `comment[cleavage agent details]`
-| required
-| Enzyme or chemical used for protein digestion
-| ontology: ms
-| NT=Trypsin;AC=MS:1001251, NT=Lys-C;AC=MS:1001309, NT=Chymotrypsin;AC=MS:1001306
-
-| `comment[label]`
-| required
-| Labeling strategy used for quantification
-| ontology: pride
-| label free sample, SILAC light, SILAC heavy, TMT126, ...
-
-| `comment[fraction identifier]`
-| required
-| Fraction number for fractionated samples (integer, use 1 for non-fractionated). In MS proteomics, this identifies the chromatographic or electrophoretic fraction (e.g., SCX, hpHRP, SEC fractions). Each fraction maps to one data file.
-|
-|
-
-| `comment[dissociation method]`
-| recommended
-| Fragmentation method used in MS/MS
-| ontology: ms, pride
-| HCD, CID, ETD, EThcD
-
-| `comment[fractionation method]`
-| optional
-| Peptide fractionation method used before MS analysis
-| ontology: pride
-| High-pH reversed-phase chromatography (hpHRP), Strong cation-exchange chromatography (SCX), Strong anion-exchange chromatography (SAX), Size-exclusion chromatography (SEC)
-
-| `comment[collision energy]`
-| optional
-| Collision energy used for fragmentation
-| pattern: Collision energy format: {value} {unit} where unit is NCE or eV. For multiple values, use semicolon-separated entries.
-| 30 NCE, 30% NCE, 27 eV, 25 NCE;27 NCE;30 NCE
-
-| `comment[precursor mass tolerance]`
-| recommended
-| Precursor mass tolerance for database search
-| number with unit (ppm, Da, mmu)
-| 10 ppm, 20 ppm, 0.5 Da, 20 mmu
-
-| `comment[fragment mass tolerance]`
-| recommended
-| Fragment mass tolerance for database search
-| number with unit (ppm, Da, mmu)
-| 0.02 Da, 20 ppm, 50 mmu
-
-| `comment[reduction reagent]`
-| optional
-| Chemical reagent used for disulfide bond reduction
-| ontology: pride, ms
-| dithiothreitol, tris(2-carboxyethyl)phosphine
-
-| `comment[alkylation reagent]`
-| optional
-| Chemical reagent used for cysteine alkylation
-| ontology: pride, ms
-| iodoacetamide, chloroacetamide
-
-| `characteristics[depletion]`
-| optional
-| Whether abundant protein depletion was performed
-| values: no depletion, depletion
-|
-
-| `comment[modification parameters]`
-| recommended
-| Post-translational modifications searched
-| ontology: unimod, mod
-| NT=Oxidation;MT=Variable;TA=M;AC=Unimod:35, NT=Carbamidomethyl;TA=C;MT=fixed;AC=UNIMOD:4
-
-| `comment[ms2 mass analyzer]`
-| optional
-| Mass analyzer used for MS2 acquisition
-| ontology: ms
-| orbitrap, ion trap, TOF
-
-| `comment[sample preparation batch]`
-| optional
-| Batch identifier for sample preparation (plate, chip, processing batch). Useful for batch effect correction in multi-batch experiments.
-| pattern: Sample preparation batch identifier
-| plate1, batch_20220601, prep_A
-
-| `comment[lc batch]`
-| optional
-| Liquid chromatography batch identifier for batch effect tracking (e.g., column changes, LC system swaps)
-| pattern: LC batch identifier
-| LC1, column_A
-
-| `comment[acquisition date]`
-| optional
-| Date of MS data acquisition (ISO 8601 format recommended). Useful for tracking instrument drift and batch effects.
-| pattern: Acquisition date/time
-| 2022-06-01, 2022-06-01T18:28:37
-
-| `comment[number of MS1 spectra]`
-| optional
-| Number of observed MS1 spectra in this raw data file, including empty scans. This is a per-run measurement, not a search parameter, identified-spectrum count, or cohort estimate. Nonnegative integer; implicit count unit UO:0000189.
-| pattern: Observed MS1 scan count must be a nonnegative integer, including zero.
-| 0, 1803
-
-| `comment[number of MS2 spectra]`
-| optional
-| Number of observed MS2 spectra in this raw data file, including empty scans. This is a per-run measurement, not a search parameter, identified-spectrum count, or cohort estimate. Nonnegative integer; implicit count unit UO:0000189.
-| pattern: Observed MS2 scan count must be a nonnegative integer, including zero.
-| 0, 13776
-
-| `comment[chromatography duration]`
-| optional
-| Observed run duration in seconds: maximum minus minimum finite spectrum retention time across all MS levels. This is not the chromatography method's programmed gradient duration. Use 'not available' when no finite RT exists. Explicit second unit UO:0000010 is serialized with suffix ' s'.
-| pattern: Finite nonnegative measured duration followed by the unit 's'.
-| 0 s, 3600 s, 3600.5 s
-
-| `comment[ms min mz]`
-| optional
-| MS method-defined minimum precursor (MS1) m/z setting used to acquire the data
-| m/z value
-| 100m/z, 200m/z, 350.5m/z
-
-| `comment[ms max mz]`
-| optional
-| MS method-defined maximum precursor (MS1) m/z setting used to acquire the data
-| m/z value
-| 1200m/z, 1600m/z, 2000m/z
-
-| `comment[ms min charge]`
-| optional
-| MS method-defined minimum precursor charge state setting used to acquire the data
-| pattern: Integer charge state
-| 1, 2
-
-| `comment[ms max charge]`
-| optional
-| MS method-defined maximum precursor charge state setting used to acquire the data
-| pattern: Integer charge state
-| 6, 7, 8
-
-| `comment[ms min rt]`
-| optional
-| LC method-defined minimum retention time setting used to acquire the data (in minutes)
-| pattern: Numeric retention time in minutes
-| 0, 5, 10.5
-
-| `comment[ms max rt]`
-| optional
-| LC method-defined maximum retention time setting used to acquire the data (in minutes)
-| pattern: Numeric retention time in minutes
-| 60, 90, 120
-
-| `comment[ms min im]`
-| optional
-| MS method-defined minimum ion mobility setting used to acquire the data (1/K0 or Vs/cm2)
-| pattern: Numeric ion mobility value
-| 0.6, 0.7
-
-| `comment[ms max im]`
-| optional
-| MS method-defined maximum ion mobility setting used to acquire the data (1/K0 or Vs/cm2)
-| pattern: Numeric ion mobility value
-| 1.3, 1.4, 1.6
-
-| `comment[ms2 min mz]`
-| optional
-| MS method-defined minimum product ion (MS2) m/z setting used to acquire the data
-| m/z value
-| 100m/z, 200m/z
-
-| `comment[ms2 max mz]`
-| optional
-| MS method-defined maximum product ion (MS2) m/z setting used to acquire the data
-| m/z value
-| 1800m/z, 2000m/z
-
-| `comment[ms3 min mz]`
-| optional
-| MS method-defined minimum product ion (MS3) m/z setting used to acquire the data
-| m/z value
-| 100m/z, 200m/z
-
-| `comment[ms3 max mz]`
-| optional
-| MS method-defined maximum product ion (MS3) m/z setting used to acquire the data
-| m/z value
-| 1500m/z, 2000m/z
-
-| `comment[ms1 scan range]`
-| optional
-| m/z scan range for MS1 spectra as an interval. Alternative to separate ms min mz / ms max mz columns
-| m/z range interval
-| 400m/z-1200m/z, 350m/z-1600m/z
-
-| `comment[ms2 scan range]`
-| optional
-| m/z scan range for MS2 spectra as an interval. Alternative to separate ms2 min mz / ms2 max mz columns
-| m/z range interval
-| 100m/z-2000m/z, 200m/z-1800m/z
-
-| `comment[ms3 scan range]`
-| optional
-| m/z scan range for MS3 spectra as an interval. Alternative to separate ms3 min mz / ms3 max mz columns
-| m/z range interval
-| 100m/z-1500m/z, 200m/z-2000m/z
-
-| `comment[elution conditions]`
-| optional
-| Conditions used for peptide/protein elution
-| pattern: Free-text elution conditions
-| 0.1% TFA in water, 80% acetonitrile, gradient 5-35% ACN in 60 min
-
-|===
-
-[[template-affinity-proteomics]]
-=== affinity-proteomics
-
-**Version:** 1.0.0 (Released) | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/affinity-proteomics/1.0.0/affinity-proteomics.yaml[affinity-proteomics/1.0.0/affinity-proteomics.yaml] | **All versions:** 1.0.0
-
-SDRF template for affinity-based proteomics experiments (Olink, SomaScan, NULISA). This is the base template for all affinity proteomics experiments.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[sample type]`
-| required
-| Role of the sample in the assay. Distinguishes study samples from controls and reference materials for assay interpretation and quality control.
-| ontology: pride
-| study sample, negative control, positive control, calibrator, ...
-
-| `comment[platform]`
-| required
-| Affinity proteomics platform used (e.g. Olink Explore HT, SomaScan Assay 7K, NULISAseq)
-| single value only; ontology: pride
-| Olink Explore HT, Olink Target 96, SomaScan Assay 11K, NULISAseq
-
-| `comment[instrument]`
-| optional
-| Instrument used for data acquisition (e.g. sequencer, qPCR machine, microarray reader)
-| ontology: ms, pride
-| Illumina NovaSeq X, Illumina NextSeq 2000, Agilent SureScan Microarray Scanner, Alamar ARGO HT System
-
-| `comment[panel name]`
-| recommended
-| Commercial panel/menu identifier within the platform. RECOMMENDED, but MUST be provided when not uniquely inferable from comment[platform].
-| pattern: Panel/menu identifier
-| Target 96 Inflammation, Explore 1536, SomaScan 7K, SomaScan 11K, ...
-
-| `comment[quantification unit]`
-| optional
-| Unit of quantification for the assay (platform-specific)
-| values: NPX, RFU, NPQ
-|
-
-| `comment[plate]`
-| optional
-| Plate identifier for batch effect analysis
-| pattern: Plate identifier
-| 1, 2
-
-| `characteristics[sample matrix]`
-| recommended
-| Type of biological matrix used as input (e.g. serum, plasma, CSF, urine)
-| ontology: uberon, bto
-| serum, plasma, cerebrospinal fluid, urine, ...
-
-| `comment[normalization method]`
-| recommended
-| Normalization method applied to quantification values
-| pattern: Normalization method
-| plate control normalized, bridge normalized, median normalization, not normalized
-
-| `comment[dilution]`
-| recommended
-| Sample dilution factor used (commonly used for SomaScan workflows)
-| pattern: Dilution factor; SomaScan commonly uses 0.005%, 0.5%, 20%, 40%
-| 0.005%, 0.5%, 20%, 40%, ...
-
-| `comment[lot number]`
-| optional
-| Reagent lot number for traceability
-| pattern: Lot number
-| SS-2023-001, lot_12345
-
-|===
-
-[[template-human]]
-=== human
-
-**Version:** 1.1.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/human/1.1.0/human.yaml[human/1.1.0/human.yaml] | **All versions:** 1.1.0
-
-Human SDRF template with human-specific sample metadata fields. Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[disease]`
-| required
-| _(override: requirement set to required)_
-|
-|
-
-| `characteristics[ancestry category]`
-| recommended
-| Ancestry or ethnic background of the donor
-| ontology: hancestro
-| European, African, Asian, Hispanic or Latin American
-
-| `characteristics[age]`
-| required
-| Age of the donor at sample collection
-| pattern: Age format: 45Y, 6M, 30Y6M (Y>M>W>D order), ranges like 40Y-50Y, or comparison operators like >18Y, >=21Y, <65Y. Use "not available" if unknown, "anonymized" if redacted, or "pooled" for pooled samples.
-| 45Y, 6M, 30Y6M, 30Y6M2W, ...
-
-| `characteristics[sex]`
-| required
-| Biological sex of the donor
-| values: male, female, intersex
-|
-
-| `characteristics[developmental stage]`
-| optional
-| Developmental stage of the donor
-| ontology: efo
-| adult, embryonic stage, fetal stage, infant stage
-
-| `characteristics[individual]`
-| recommended
-| Unique identifier for the donor individual
-| identifier
-| patient_001, donor-A1, subject_12, anonymized, ...
-
-|===
-
-[[template-vertebrates]]
-=== vertebrates
-
-**Version:** 1.1.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/vertebrates/1.1.0/vertebrates.yaml[vertebrates/1.1.0/vertebrates.yaml] | **All versions:** 1.1.0
-
-SDRF template for non-human vertebrate samples (mammals, birds, fish, reptiles, amphibians). Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[disease]`
-| required
-| _(override: requirement set to required)_
-|
-|
-
-| `characteristics[developmental stage]`
-| required
-| Developmental stage of the organism
-| ontology: efo
-| adult, embryo, juvenile, larval stage
-
-| `characteristics[strain or breed]`
-| recommended
-| Strain or breed of the organism
-| ontology: ncbitaxon
-| C57BL/6, Sprague-Dawley, BALB/c, Wistar
-
-| `characteristics[sex]`
-| recommended
-| Biological sex of the organism
-| values: male, female, hermaphrodite
-|
-
-|===
-
-[[template-invertebrates]]
-=== invertebrates
-
-**Version:** 1.1.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/invertebrates/1.1.0/invertebrates.yaml[invertebrates/1.1.0/invertebrates.yaml] | **All versions:** 1.1.0
-
-SDRF template for invertebrate samples (Drosophila, C. elegans, insects, etc.). Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[disease]`
-| required
-| _(override: requirement set to required)_
-|
-|
-
-| `characteristics[developmental stage]`
-| required
-| Developmental stage of the organism
-| ontology: efo
-| adult stage, larval stage, pupal stage, embryonic stage
-
-| `characteristics[strain or breed]`
-| required
-| Strain of the organism
-| ontology: ncbitaxon
-| Oregon-R, w1118, N2, Canton-S
-
-| `characteristics[genotype]`
-| optional
-| Genotype of the organism
-| pattern: Genotype notation following standard conventions
-| wild type, daf-2(e1370), w[*]; P{GAL4}
-
-|===
-
-[[template-plants]]
-=== plants
-
-**Version:** 1.1.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/plants/1.1.0/plants.yaml[plants/1.1.0/plants.yaml] | **All versions:** 1.1.0
-
-SDRF template for plant samples (Arabidopsis, crops, etc.). Must be combined with a technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[organism part]`
-|
-|
-| ontology: uberon, bto, po
-| flower bud, leaf, root, seed
-
-| `characteristics[disease]`
-| required
-| _(override: requirement set to required)_
-|
-|
-
-| `characteristics[developmental stage]`
-| required
-| Developmental stage of the plant
-| ontology: efo
-| seedling stage, flowering stage, rosette growth stage, senescent stage
-
-| `characteristics[strain or breed]`
-| recommended
-| Cultivar, ecotype, or accession of the plant
-| pattern: Plant cultivar or ecotype name
-| Col-0, Ler-0, Nipponbare, B73
-
-| `characteristics[growth condition]`
-| recommended
-| Growth conditions for the plant
-| pattern: Description of growth conditions
-| long day (16h light/8h dark), short day (8h light/16h dark), continuous light, greenhouse
-
-| `characteristics[treatment]`
-| recommended
-| _(override: requirement set to recommended)_
-|
-|
-
-|===
-
-[[template-clinical-metadata]]
-=== clinical-metadata
-
-**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** sample-metadata | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/clinical-metadata/1.0.0/clinical-metadata.yaml[clinical-metadata/1.0.0/clinical-metadata.yaml] | **All versions:** 1.0.0
-
-SDRF template for clinical study samples with treatment, demographics, and lifestyle metadata. Applicable to any organism. Combine with organism template (human, vertebrates) and technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[disease]`
-| required
-| _(override: requirement set to required)_
-|
-|
-
-| `characteristics[compound]`
-| optional
-| Chemical compound or drug applied to sample
-| ontology: chebi, ncit, efo
-| doxorubicin, cisplatin, tamoxifen, metformin
-
-| `characteristics[dose]`
-| optional
-| Dose or concentration of compound treatment
-| number with unit (mg/kg, uM, nM, mg, ug, mg/mL, ug/mL, mM)
-| 10 mg/kg, 50 uM, 100 nM, 5 mg
-
-| `characteristics[exposure duration]`
-| optional
-| Duration of treatment exposure
-| number with unit (hour, day, minute, week, month)
-| 24 hour, 5 day, 30 minute, 2 week
-
-| `characteristics[treatment status]`
-| optional
-| Treatment status at time of sampling
-| values: pre-treatment, on treatment, post-treatment, treatment naive
-|
-
-| `characteristics[treatment response]`
-| optional
-| Response to treatment (for studies measuring therapeutic outcomes)
-| ontology: ncit
-| complete response, partial response, progressive disease, stable disease
-
-| `characteristics[pre-existing condition]`
-| optional
-| Pre-existing medical conditions or comorbidities
-| ontology: mondo, efo, doid
-| diabetes mellitus, hypertension, obesity
-
-| `characteristics[body mass index]`
-| optional
-| Body mass index (BMI) in kg/m^2
-| pattern: Numeric BMI value
-| 24.5, 31.2, 18.7
-
-| `characteristics[smoking status]`
-| optional
-| Patient smoking status
-| ontology: ncit
-| never smoker, former smoker, current smoker
-
-| `characteristics[menopausal status]`
-| optional
-| Menopausal status for female patients
-| values: pre-menopausal, peri-menopausal, post-menopausal
-|
-
-| `characteristics[genetic modification]`
-| optional
-| Method of genetic modification (knockout, knockdown, overexpression, transduction)
-| ontology: efo
-| knockout, knockdown, overexpression, transduction, ...
-
-| `characteristics[phenotype]`
-| optional
-| Observable characteristics or traits (drug sensitivity, molecular markers, expression phenotypes)
-| ontology: pato, efo
-| drug resistant, HER2-positive, high expresser, wild-type phenotype
-
-| `characteristics[weight]`
-| optional
-| Body weight of the subject
-| number with unit (kg, g, lb)
-| 70 kg, 55 kg, 154 lb
-
-| `characteristics[height]`
-| optional
-| Height of the subject
-| number with unit (cm, m)
-| 175 cm, 1.75 m, 160 cm
-
-| `characteristics[sampling site]`
-| optional
-| Specific anatomical location or context of sampling within the organism part
-| ontology: uberon, bto
-| tumor, normal tissue adjacent to tumor, left ventricle, frontal cortex
-
-| `characteristics[genotype]`
-| optional
-| Known genetic variant, mutation, or genotype of the subject
-| pattern: Genotype as free text (gene name + variant)
-| BRCA1 mutation carrier, KRAS G12D mutant, wild type, TP53 R175H
-
-|===
-
-[[template-oncology-metadata]]
-=== oncology-metadata
-
-**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** clinical-metadata | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/oncology-metadata/1.0.0/oncology-metadata.yaml[oncology-metadata/1.0.0/oncology-metadata.yaml] | **All versions:** 1.0.0
-
-SDRF template for cancer/oncology study samples with tumor staging, grading, and clinical outcome metadata. Extends clinical-metadata with oncology-specific columns. Combine with organism template (human, vertebrates) and technology template (ms-proteomics, affinity-proteomics, or ms-metabolomics).
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[disease staging]`
-| optional
-| Disease progression stage (stage I-IV, chronic phase, end stage)
-| ontology: ncit, efo
-| stage I, stage II, stage III, stage IV, ...
-
-| `characteristics[tumor grading]`
-| optional
-| Histological tumor grade (describes how abnormal cells look)
-| ontology: ncit
-| grade 1, grade 2, grade 3, grade 4, ...
-
-| `characteristics[tumor stage]`
-| optional
-| TNM staging notation (describes extent of cancer spread)
-| ontology: ncit
-| T2N1M0, T3N0M0, T1N0M0, T4N2M1
-
-| `characteristics[tumor size]`
-| optional
-| Tumor size measurement
-| number with unit (cm, mm)
-| 2.5 cm, 15 mm, 0.8 cm
-
-| `characteristics[tumor mass]`
-| optional
-| Tumor mass/weight measurement
-| number with unit (g, mg)
-| 15 g, 250 mg
-
-| `characteristics[histologic subtype]`
-| optional
-| Cancer molecular or histologic subtype
-| ontology: ncit
-| luminal A, luminal B, HER2-enriched, triple-negative, ...
-
-| `characteristics[metastasis site]`
-| optional
-| Location where cancer has spread from primary site
-| ontology: uberon, bto
-| liver, lung, bone, brain
-
-| `characteristics[biopsy site]`
-| optional
-| Specific anatomical location of biopsy
-| ontology: uberon, bto
-| breast, colon, prostate, lung
-
-| `characteristics[clinical data]`
-| optional
-| Free-text clinical details (receptor status, treatment history, surgical details)
-| pattern: Free-text clinical data
-| ER+/PR+/HER2-, prior chemotherapy with doxorubicin, surgical resection performed
-
-| `characteristics[clinical history]`
-| optional
-| Relevant medical history information for the patient
-| pattern: Free-text clinical history
-| family history of breast cancer, previous radiation therapy, no significant medical history
-
-| `characteristics[survival time]`
-| optional
-| Patient survival time for survival analysis studies
-| number with unit (month, year, day, week)
-| 24 month, 3 year, 180 day
-
-| `characteristics[last follow up]`
-| optional
-| Time of last clinical follow-up for longitudinal studies
-| number with unit (month, year, day, week)
-| 36 month, 5 year, 365 day
-
-| `characteristics[mitotic rate]`
-| optional
-| Number of mitoses per high-power field (indicator of tumor proliferation)
-| pattern: Mitotic rate as count or count per HPF
-| 5, 12/10 HPF, 3/10 HPF
-
-| `characteristics[dukes stage]`
-| optional
-| Dukes staging for colorectal cancer (A, B, C, D)
-| values: A, B, C, D
-|
-
-| `characteristics[ann arbor stage]`
-| optional
-| Ann Arbor staging for lymphoma (I, II, III, IV with optional A/B suffix)
-| pattern: Ann Arbor stage (I-IV with optional A/B suffix for symptoms, E for extranodal, S for spleen)
-| IA, IIB, IIIA, IVB, ...
-
-| `characteristics[gleason score]`
-| optional
-| Gleason score for prostate cancer grading (sum of two pattern grades, range 2-10)
-| pattern: Gleason score as sum (e.g., 7) or component pattern (e.g., 3+4)
-| 7, 3+4, 4+3, 9, ...
-
-| `characteristics[weiss grade]`
-| optional
-| Weiss scoring system for adrenal cortical carcinoma (low or high)
-| values: low, high
-|
-
-|===
-
-[[template-dia-acquisition]]
-=== dia-acquisition
-
-**Version:** 1.1.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/dia-acquisition/1.1.0/dia-acquisition.yaml[dia-acquisition/1.1.0/dia-acquisition.yaml] | **All versions:** 1.1.0
-
-SDRF template for Data-independent acquisition (DIA) experiments. Extends ms-proteomics with DIA-specific columns.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `comment[proteomics data acquisition method]`
-| required
-| Mass spectrometry acquisition method restricted to DIA or a DIA descendant under PRIDE:0000659. Prefer NT=Data-independent acquisition;AC=PRIDE:0000450; plain free-text labels are allowed.
-| single value only; ontology: pride; values: Data-independent acquisition, NT=Data-independent acquisition;AC=PRIDE:0000450, diaPASEF, NT=diaPASEF;AC=PRIDE:0000650, ...
-| NT=Data-independent acquisition;AC=PRIDE:0000450, Data-independent acquisition, NT=diaPASEF;AC=PRIDE:0000650, NT=SWATH MS;AC=PRIDE:0000447
-
-| `comment[scan window lower limit]`
-| recommended
-| Lower m/z limit of the DIA scan window
-| pattern: m/z value as a number
-| 400, 350.5
-
-| `comment[scan window upper limit]`
-| recommended
-| Upper m/z limit of the DIA scan window
-| pattern: m/z value as a number
-| 1200, 1000
-
-| `comment[isolation window width]`
-| recommended
-| Width of the isolation window in m/z units
-| pattern: Width in m/z
-| 25, 8, 4
-
-|===
-
-[[template-single-cell]]
-=== single-cell
-
-**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/single-cell/1.0.0/single-cell.yaml[single-cell/1.0.0/single-cell.yaml] | **All versions:** 1.0.0
-
-SDRF template for single-cell proteomics (SCP) experiments. Works with any organism - combine with appropriate sample template (human, vertebrates, invertebrates, or plants). Aligned with Nature Methods SCP guidelines (Gatto et al., 2023).
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[sample type]`
-| recommended
-| _(override: requirement set to recommended)_
-|
-|
-
-| `characteristics[single cell isolation protocol]`
-| required
-| Method used to isolate single cells (FACS, cellenONE, LCM, etc.)
-| values: FACS, cellenONE, microfluidics, laser capture microdissection, ...
-|
-
-| `characteristics[cell identifier]`
-| required
-| Unique identifier for each single cell within the experiment. Required per SCP guidelines for tracking cells through analysis.
-| identifier
-| cell_001, SC_A1, well_B3, barcode_ATCGATCG, ...
-
-| `comment[sample preparation batch]`
-| recommended
-| Batch identifier for sample preparation (plate, chip, processing batch). Critical for batch effect correction.
-|
-|
-
-| `characteristics[cells per well]`
-| recommended
-| Number of cells per well/reaction. Use 1 for true single cells, higher numbers for small pools.
-| pattern: Number of cells
-| 1, 5, 10, 100
-
-| `comment[carrier channel]`
-| recommended
-| TMT/TMTpro channel used for the carrier proteome
-| pattern: TMT channel label for carrier
-| TMT131C, TMTpro134N, TMT126
-
-| `comment[reference channel]`
-| recommended
-| TMT/TMTpro channel used for the reference sample (for normalization across sets)
-| pattern: TMT channel label for reference
-| TMT131N, TMTpro133C, TMT127N
-
-| `characteristics[forward scatter]`
-| optional
-| Forward scatter (FSC) value from flow cytometry - proxy for cell size
-| pattern: FSC value (numeric)
-| 316.0, 250
-
-| `characteristics[side scatter]`
-| optional
-| Side scatter (SSC) value from flow cytometry - proxy for cell granularity/complexity
-| pattern: SSC value (numeric)
-| 301.0, 184
-
-| `characteristics[enrichment marker]`
-| optional
-| Markers used for cell sorting/enrichment with optional intensity values
-| pattern: Enrichment marker(s) and optional intensity
-| CD45+, GFP+, CD3+CD4+, CD34:APC-Cy7-A=276.0, ...
-
-| `characteristics[cell viability]`
-| optional
-| Viability status of the cell at isolation
-| values: live, viable, dead, unknown
-|
-
-| `characteristics[cell cycle phase]`
-| optional
-| Cell cycle phase if determined (e.g., by FACS or computational inference)
-| values: G1, S, G2, G2/M, ...
-|
-
-| `characteristics[cell diameter]`
-| optional
-| Physical diameter of the isolated cell if measured (in micrometers)
-| number with unit (um, μm)
-| 15 um, 20.5 um, 12 μm
-
-| `characteristics[spatial coordinates]`
-| optional
-| X,Y coordinates if cells were isolated from a spatial context (e.g., LCM from tissue)
-| pattern: Spatial coordinates
-| X=100;Y=250, X=50.5;Y=120.3
-
-| `comment[tissue section]`
-| optional
-| Tissue section identifier for spatially resolved single-cell proteomics
-| pattern: Tissue section identifier
-| section_001, slide_A_section_3
-
-| `comment[facs nozzle size]`
-| optional
-| Nozzle diameter used for FACS-based single cell isolation (in micrometers)
-| number with unit (um, μm)
-| 70 um, 100 um, 130 μm
-
-| `comment[facs sorting mode]`
-| optional
-| Sorting mode used during FACS isolation
-| values: single cell, purity, yield, 4-way purity
-|
-
-| `comment[microfluidics chip type]`
-| optional
-| Type and manufacturer of the microfluidics chip used for single cell isolation
-| pattern: Chip type/manufacturer identifier
-| Fluidigm C1, Cellenion cellenCHIP, nanowell chip
-
-| `comment[lcm microscope model]`
-| optional
-| Model of the laser capture microdissection microscope used for cell isolation
-| pattern: LCM microscope model name
-| Leica LMD7, Zeiss PALM MicroBeam, Thermo LCM
-
-| `comment[nanopots chip version]`
-| optional
-| Version of the nanoPOTS chip used for single cell sample preparation
-| pattern: nanoPOTS chip version identifier
-| nanoPOTS v1, nanoPOTS v2, 9-well chip
-
-|===
-
-[[template-immunopeptidomics]]
-=== immunopeptidomics
-
-**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/immunopeptidomics/1.0.0/immunopeptidomics.yaml[immunopeptidomics/1.0.0/immunopeptidomics.yaml] | **All versions:** 1.0.0
-
-SDRF template for immunopeptidomics experiments (MHC-bound peptide identification). Works with any organism - combine with appropriate sample template (human for HLA typing, vertebrates for H-2/MHC typing in mouse, etc.).
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[mhc protein complex]`
-| required
-| MHC protein complex targeted for immunopeptidome enrichment (GO:0042611)
-| values: MHC class I protein complex, MHC class II protein complex, non-classical MHC protein complex, mutant MHC protein complex, MHC protein complex with serotype
-|
-
-| `characteristics[immunopeptidome enrichment method]`
-| required
-| Method used to enrich MHC-bound peptides
-| values: immunoaffinity purification, immunoaffinity purification (iodoacetamide), mild acid elution, detergent lysis
-|
-
-| `characteristics[mhc typing]`
-| recommended
-| MHC alleles expressed by the sample (PRIDE:0000893) following IPD-MHC nomenclature (https://www.ebi.ac.uk/ipd/mhc/). Use IPD-IMGT/HLA notation for human (HLA-A*02:01), H-2 notation for mouse (H-2Kb, H-2Db), or appropriate IPD-MHC notation for other species. Multiple alleles can be separated by semicolons.
-| pattern: MHC allele notation (HLA for human, H-2 for mouse). Supports multi-allele (semicolon-separated), 2-4 field resolution.
-| HLA-A*02:01, HLA-B*07:02, HLA-A*02:01;HLA-B*07:02;HLA-C*07:02, HLA-A*02:01:01, ...
-
-| `characteristics[mhc typing method]`
-| optional
-| MHC typing method used (PRIDE:0000894). Values mapped to NCIT where available: NGS-based typing (NCIT:C101293), sequence-based typing (NCIT:C130180), PCR-SSO (NCIT:C130181), PCR-SSP (NCIT:C130179), PCR-based genotyping (NCIT:C17003)
-| values: NGS-based typing, sequence-based typing, PCR-SSO, PCR-SSP, ...
-|
-
-| `characteristics[antibody enrichment]`
-| recommended
-| Antibody clone used for MHC immunoprecipitation
-| pattern: Antibody clone name
-| W6/32, BB7.2
-
-|===
-
-[[template-crosslinking]]
-=== crosslinking
-
-**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/crosslinking/1.0.0/crosslinking.yaml[crosslinking/1.0.0/crosslinking.yaml] | **All versions:** 1.0.0
-
-SDRF template for crosslinking mass spectrometry (XL-MS) experiments. Extends ms-proteomics with crosslinking-specific columns for data analysis.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `comment[chemical cross-linking coupled with ms]`
-| recommended
-| MS-based cross-linking methodology used to identify this as a crosslinking dataset
-| values: cross-linking mass spectrometry
-|
-
-| `characteristics[enrichment process]`
-| recommended
-| _(override: requirement set to recommended)_
-|
-|
-
-| `comment[cross-linker]`
-| required
-| Cross-linker compound with structured properties for analysis tools.
-Format: NT=name;AC=accession;CL=cleavable;TA=targets;MH/ML=stub masses
-Uses XLMOD ontology (parent term XLMOD:00004).
-| structured_kv
-| NT=DSS;AC=XLMOD:02001, NT=BS3;AC=XLMOD:02000, NT=DSSO;AC=XLMOD:02126;CL=yes;TA=K,S,T,Y,nterm;MH=54.01;ML=85.98, NT=EDC;AC=XLMOD:02010;CL=no;TA=K,D,E
-
-| `comment[dissociation method]`
-| required
-| Fragmentation method used in MS2. Critical for cleavable crosslinkers (DSSO, DSBU)
-which generate diagnostic stub ions under specific fragmentation conditions.
-| ontology: ms, pride
-| HCD, CID, ETD, EThcD, ...
-
-| `comment[collision energy]`
-| recommended
-| Collision energy used for fragmentation. Important for cleavable crosslinker analysis.
-| pattern: Collision energy format: {value} {unit} where unit is NCE or eV. For stepped collision energies, use semicolon-separated values or 'stepped' prefix.
-| 30 NCE, 30% NCE, 27 eV, 25 NCE;27 NCE;30 NCE, ...
-
-| `comment[crosslink enrichment method]`
-| recommended
-| Method used to enrich crosslinked peptides before MS analysis
-| ontology: pride, ms
-| size exclusion chromatography, strong cation exchange chromatography, high-pH reversed-phase chromatography, FAIMS
-
-| `characteristics[crosslink distance]`
-| optional
-| Maximum Cα-Cα distance constraint provided by the crosslinker (for structural interpretation)
-| number with unit (Å)
-| 30 Å, 26.4 Å, 11.4 Å
-
-| `comment[crosslinker concentration]`
-| optional
-| Concentration of crosslinking reagent used
-| number with unit (mM, uM, µM)
-| 2 mM, 500 uM, 1 mM
-
-| `characteristics[crosslinking reaction time]`
-| optional
-| Duration of the crosslinking reaction
-| number with unit (min, h, s)
-| 30 min, 1 h, 45 min
-
-| `characteristics[crosslinking temperature]`
-| optional
-| Temperature at which crosslinking was performed
-| number with unit (°C)
-| 25°C, 4°C, 37°C, room temperature
-
-| `comment[crosslinker to protein ratio]`
-| optional
-| Molar ratio of crosslinker to protein
-| pattern: Ratio format (e.g., 50:1 or 1:1 w/w)
-| 3001, 6001, 1:1 w/w
-
-| `comment[quenching reagent]`
-| optional
-| Reagent used to quench the crosslinking reaction
-| pattern: Chemical name of quenching reagent
-| Tris-HCl, ammonium bicarbonate, glycine
-
-|===
-
-[[template-top-down]]
-=== top-down
-
-**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/top-down/1.0.0/top-down.yaml[top-down/1.0.0/top-down.yaml] | **All versions:** 1.0.0
-
-SDRF template for top-down and middle-down proteomics experiments, where intact proteins (proteoforms) or large protein fragments are analyzed without full tryptic digestion. Extends ms-proteomics with the approach and resolution columns and top-down guidance for cleavage agent, dissociation method and modifications.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `comment[top-down approach]`
-| required
-| Top-down family of the experiment: top-down (MS:1003351), native top-down (MS:1003352), non-native top-down (MS:1003353), middle-down (MS:1003354) or targeted top-down. PSI-MS has no term for targeted top-down yet, so it is accepted as free text.
-| values: top-down proteomics, native top-down proteomics, non-native top-down proteomics, middle-down proteomics, ...
-| NT=top-down proteomics;AC=MS:1003351, NT=middle-down proteomics;AC=MS:1003354, targeted top-down proteomics
-
-| `comment[cleavage agent details]`
-| required
-| Enzyme or chemical used for protein cleavage. Use `not applicable` for intact-protein (top-down) experiments; middle-down experiments use a restricted enzyme such as Glu-C, Asp-N, Lys-C or Arg-C.
-| ontology: ms
-| not applicable, NT=Glu-C;AC=MS:1001917, NT=Asp-N;AC=MS:1001304
-
-| `comment[dissociation method]`
-| required
-| Fragmentation method used in MS2 (ETD, ECD, EThcD, HCD, CID, UVPD). A run that combines several methods repeats the column, one column per method.
-| ontology: ms, pride
-| NT=electron transfer dissociation;AC=MS:1000598, NT=beam-type collision-induced dissociation;AC=MS:1000422, NT=collision-induced dissociation;AC=MS:1000133, NT=ultraviolet photodissociation;AC=MS:1003246, ...
-
-| `comment[fractionation method]`
-| optional
-| Fractionation of intact proteins before MS analysis (GELFrEE, ion exchange, RPLC, SEC, CZE)
-| ontology: pride, ms
-| Ion-exchange chromatography, Size-exclusion chromatography (SEC), GELFrEE
-
-| `comment[ms1 resolution]`
-| recommended
-| Mass resolving power of the MS1 scans, optionally with the m/z it is specified at. Isotopically unresolved MS1 ("medium/high" data) changes how the data must be searched.
-| pattern: Resolving power, optionally followed by ' at <m/z>m/z'
-| 120000, 120000 at 200m/z, 60000 at 400m/z
-
-| `comment[ms2 resolution]`
-| recommended
-| Mass resolving power of the MS2 (fragment) scans, optionally with the m/z it is specified at
-| pattern: Resolving power, optionally followed by ' at <m/z>m/z'
-| 60000, 60000 at 200m/z, 30000 at 400m/z
-
-| `comment[modification parameters]`
-| recommended
-| Modifications known or expected to be present in the sample, at least the common ones (N-terminal and lysine acetylation, methylation, phosphorylation), one column per modification, for example `NT=Acetyl;AC=UNIMOD:1;PP=Protein N-term;MT=Variable`. Unlike in ms-proteomics, where the column lists the modifications set in the search, here it describes the sample, because intact proteins carry their modifications.
-|
-|
-
-| `comment[separation method]`
-| recommended
-| Online separation of the proteins before MS, for example reversed-phase liquid chromatography or capillary zone electrophoresis. Offline fractionation goes in comment[fractionation method].
-| pattern: Separation method as a CHMO (or PSI-MS) term (NT=...;AC=CHMO:NNNNNNN) or one of the common names
-| NT=reversed-phase chromatography;AC=CHMO:0002302, NT=capillary electrophoresis;AC=CHMO:0001024, capillary zone electrophoresis
-
-| `comment[isolation window width]`
-| optional
-| Width of the precursor isolation window in m/z units
-| pattern: Width in m/z
-| 3, 15
-
-| `comment[faims compensation voltage]`
-| optional
-| FAIMS compensation voltage(s) in V. Several voltages used in the same run are separated by semicolons.
-| pattern: Compensation voltage in V, several values separated by semicolons
-| -50, -40;-60;-80, -45 V
-
-|===
-
-[[template-targeted-proteomics]]
-=== targeted-proteomics
-
-**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-proteomics | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/targeted-proteomics/1.0.0/targeted-proteomics.yaml[targeted-proteomics/1.0.0/targeted-proteomics.yaml] | **All versions:** 1.0.0
-
-SDRF template for targeted proteomics experiments that spike in labelled standards (recombinant proteins or peptides) for absolute quantification. Extends ms-proteomics with the spiked-in panel, its production technique and lot.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[spiked compound]`
-| recommended
-| Spiked-in standards, in the key-value format of sample-metadata (CT=compound type, CN=compound name, CV=vendor, QY=quantity, AC=UniProt accession, PS=peptide sequence). Describe the panel as a mixture, for example CT=mixture;CN=ApoEdge;CV=ProteomEdge;QY=1 pmol.
-|
-|
-
-| `comment[targeted technique]`
-| required
-| Technique used to produce the labelled recombinant proteins or peptides of the spiked-in panel. It defines the structure of the standards and which part of each target they cover.
-| pattern: Technique used to produce the spiked-in standards
-| SIS-PrEST, AQUA, FLEXIQuant, PSAQ
-
-| `comment[panel name]`
-| required
-| Name of the spiked-in panel, which identifies its list of target proteins or peptides
-| pattern: Panel name
-| ApoEdge, ComplemEdge, LiverEdge
-
-| `comment[lot number]`
-| recommended
-| Lot number of the spiked-in panel used in the experiment, for traceability
-| pattern: Lot number
-| 24001, lot_12345
-
-| `characteristics[sample matrix]`
-| recommended
-| Type of biological matrix used as input (e.g. serum, plasma, CSF, urine)
-| ontology: uberon, bto
-| blood serum, blood plasma, cerebrospinal fluid, urine
-
-| `comment[plate]`
-| optional
-| Plate identifier for batch effect analysis
-| pattern: Plate identifier
-| 1, 2
-
-|===
-
-[[template-cell-lines]]
-=== cell-lines
-
-**Version:** 1.1.0 (Released) | **Layer:** experiment | **Extends:** sample-metadata | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/cell-lines/1.1.0/cell-lines.yaml[cell-lines/1.1.0/cell-lines.yaml] | **All versions:** 1.1.0
-
-SDRF template for cell line samples with Cellosaurus-based annotation. Cell lines can originate from any organism - combine with appropriate organism template (human for HeLa, vertebrates for NIH 3T3, invertebrates for Sf9).
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[cell line]`
-| required
-| Name of the cell line
-| ontology: clo, bto, efo
-| HeLa, HEK293, MCF7, A549
-
-| `characteristics[disease]`
-| required
-| Disease state of the donor tissue from which the cell line was established
-|
-|
-
-| `characteristics[cellosaurus accession]`
-| required
-| Cellosaurus accession number for the cell line
-| accession: cellosaurus
-| CVCL_0030, CVCL_0004
-
-| `characteristics[cellosaurus name]`
-| recommended
-| Official Cellosaurus name for the cell line
-|
-|
-
-| `characteristics[sampling site]`
-| optional
-| Original source term, local provenance, or finer tissue-of-origin context for the cell line
-| ontology: uberon, bto
-| cervix, kidney, breast
-
-| `characteristics[passage number]`
-| recommended
-| Passage number of the cell line used in the experiment
-| pattern: Passage number should be an integer or range
-| 10, 15-20, 5
-
-| `characteristics[biorepository]`
-| optional
-| BioBank or source from which the cell line was obtained
-| pattern: Source of the cell line
-| ATCC, DSMZ, ECACC, Sigma-Aldrich
-
-| `characteristics[cell line authentication]`
-| optional
-| Method used to authenticate the cell line identity
-| pattern: Authentication method used
-| STR profiling, SNP fingerprinting, cytogenetic analysis
-
-| `characteristics[culture medium]`
-| recommended
-| Culture medium used to grow the cell line
-| ontology: ncit
-| DMEM, RPMI 1640, MEM, Ham's F-12
-
-| `characteristics[developmental stage]`
-| optional
-| Developmental stage of the donor from which the cell line was derived
-| ontology: efo
-| adult, embryonic, fetal, neonatal
-
-| `characteristics[ancestry category]`
-| optional
-| Ancestry category of the cell line donor (if known)
-| ontology: hancestro
-| European, African, East Asian, South Asian
-
-| `characteristics[sample storage temperature]`
-| recommended
-| Storage temperature of the cell line (in Celsius)
-| number with unit (°C)
-| -80 °C, -20 °C, 4 °C
-
-|===
-
-[[template-metaproteomics]]
-=== metaproteomics
-
-**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** base | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/metaproteomics/1.0.0/metaproteomics.yaml[metaproteomics/1.0.0/metaproteomics.yaml] | **All versions:** 1.0.0
-
-Base SDRF template for metaproteomics experiments (microbial community proteomics). Extends base directly and defines MIxS-aligned sample metadata. When combined with ms-proteomics, sample-metadata columns (organism, disease, cell type) are excluded. Use a child template (human-gut, soil, water) for environment-specific fields.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[sample name]`
-| required
-| Identifier of the sample, provided for backward compatibility with MIxS samp_name (MIXS:0001107). May be identical to `source name` (defined in base); use this column when preserving the original MIxS sample label is required.
-| identifier
-| Sample_1, Sample_2
-
-| `characteristics[environmental medium]`
-| required
-| Environmental material from which the sample was obtained (ENVO term). Corresponds to MIxS env_medium (MIXS:0000014).
-| ontology: envo
-| soil, seawater, freshwater, feces, ...
-
-| `characteristics[project name]`
-| recommended
-| Name of the project within which the sequencing was organized (MIXS:0000092).
-| identifier
-| Bermuda_Atlantic_Time-series_Study, Metaproteomes_of_Seawater_Microbial_Communities
-
-| `characteristics[geographic location]`
-| recommended
-| Geographic location where sample was collected (GAZ term or coordinates). Corresponds to MIxS geo_loc_name (MIXS:0000010).
-| ontology: gaz
-| Pacific Ocean, Amazon rainforest, 47.6062 N, 122.3321 W
-
-| `characteristics[collection date]`
-| optional
-| Date when sample was collected (ISO 8601)
-| date
-| 2024, 2024-01, 2024-01-15
-
-| `characteristics[sample collection method]`
-| optional
-| Method used to collect the environmental sample
-| pattern: Collection method description
-| grab sample, core sample, swab, filtration
-
-| `characteristics[depth]`
-| optional
-| Depth at which sample was collected. Corresponds to MIxS depth (MIXS:0000018).
-| number with unit (m, cm, mm)
-| 10 m, 50 cm, 100 m
-
-| `characteristics[altitude]`
-| optional
-| Altitude or elevation of sampling site. Corresponds to MIxS elevation (MIXS:0000093).
-| number with unit (m)
-| 500 m, 1200 m, 0 m
-
-| `characteristics[temperature]`
-| optional
-| Temperature at sampling location. Corresponds to MIxS temperature (MIXS:0000113).
-| number with unit (°C)
-| 25 °C, 4 °C, -20 °C
-
-| `characteristics[ph]`
-| optional
-| pH at sampling location
-| pattern: pH value
-| 7.0, 5.5, 8.2
-
-| `characteristics[broad-scale environmental context]`
-| optional
-| Report the major environmental system the sample or specimen came from. This term describes the broad ecological context or biome and is typically represented using controlled vocabulary terms such as ENVO.
-| pattern: Broad environmental context or biome
-| temperate forest biome, marine pelagic biome, agricultural field, desert biome
-
-| `characteristics[local environmental context]`
-| optional
-| Report the specific environmental setting or feature surrounding the sample within the broader ecosystem. This term provides finer-scale environmental context and is typically represented using controlled vocabulary terms such as ENVO.
-| pattern: Local environmental context
-| rhizosphere, estuarine sediment, leaf litter, coral reef
-
-| `characteristics[sample storage]`
-| optional
-| Storage conditions for the sample before analysis
-| pattern: Storage conditions
-| -80C, liquid nitrogen, 4C
-
-| `comment[metagenome accession]`
-| optional
-| Accession number for matched metagenome data
-| accession:
-| MGYA00001234, SRP123456
-
-| `characteristics[microbiome source]`
-| optional
-| Source of the microbiome being studied (e.g., gut microbiome, rhizosphere microbiome)
-| pattern: Microbiome source description
-| gut microbiome, rhizosphere microbiome, oral microbiome, skin microbiome
-
-| `characteristics[biomass estimation]`
-| optional
-| Estimated microbial biomass in the sample
-| pattern: Biomass estimation
-| 1e9 cells/g, high biomass, low biomass
-
-| `characteristics[host contamination]`
-| optional
-| Level of host protein contamination if known
-| pattern: Host contamination level
-| low (<5%), moderate (5-20%), high (>20%)
-
-| `comment[contaminant database]`
-| optional
-| Contaminant database(s) used in database search
-| pattern: Contaminant database name(s)
-| cRAP, MaxQuant contaminants, cRAP;MaxQuant contaminants
-
-| `characteristics[mock community]`
-| optional
-| Identifier or name of mock community standard used
-| pattern: Mock community identifier
-| ZymoBIOMICS Microbial Community Standard, ATCC MSA-1000
-
-| `characteristics[mock community composition]`
-| optional
-| Description of mock community composition (species and ratios)
-| pattern: Community composition description
-| 8 bacteria + 2 yeasts at defined ratios, even mix of 10 species
-
-| `comment[expected organism list]`
-| optional
-| Semicolon-separated list of organisms expected in mock community
-| pattern: Semicolon-separated organism list
-| E. coli;B. subtilis;S. cerevisiae;L. fermentum, Bacillus subtilis;Staphylococcus aureus
-
-|===
-
-[[template-human-gut]]
-=== human-gut
-
-**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** metaproteomics | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/human-gut/1.0.0/human-gut.yaml[human-gut/1.0.0/human-gut.yaml] | **All versions:** 1.0.0
-
-SDRF template for human gut metaproteomics. Extends metaproteomics with host-associated columns aligned with the GSC MIxS human-gut extension (0016004). Combine with ms-proteomics for MS acquisition columns.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[host organism]`
-| required
-| Host organism for host-associated microbiome samples
-| ontology: ncbitaxon
-| Homo sapiens
-
-| `characteristics[host subject id]`
-| recommended
-| De-identified unique identifier for the host subject. Corresponds to MIxS host_subject_id (MIXS:0000861).
-| identifier
-| subject_001, patient_A, anonymized
-
-| `characteristics[host disease status]`
-| recommended
-| Host disease diagnoses. Corresponds to MIxS host_disease_stat (MIXS:0000031).
-| ontology: mondo, doid
-| inflammatory bowel disease, colorectal cancer, healthy
-
-| `characteristics[host body site]`
-| recommended
-| Body site where sample was obtained. Corresponds to MIxS host_body_site (MIXS:0000867).
-| ontology: uberon, bto
-| stool, oral cavity, colon
-
-| `characteristics[host genotype]`
-| recommended
-| Observed genotype MIXS:0000365.
-| ontology: efo, gene
-| homozygous, heterozygous
-
-| `characteristics[host phenotype]`
-| recommended
-| Phenotype of human or other host MIXS:0000274.
-| ontology: pato, hp
-| polydactyly, arachnodactyly
-
-| `characteristics[host age]`
-| optional
-| Age of host at the time of sampling. Corresponds to MIxS host_age (MIXS:0000255).
-| pattern: Age in standard format (Y=year, M=month, W=week, D=day, H=hour)
-| 45Y, 8W, 3M
-
-| `characteristics[host sex]`
-| optional
-| Sex of the host organism. Corresponds to MIxS host_sex (MIXS:0000811).
-| values: male, female, intersex
-|
-
-| `characteristics[host body-mass index]`
-| optional
-| Body mass index (weight/height^2). Corresponds to MIxS host_body_mass_index (MIXS:0000317).
-| pattern: BMI numeric value
-| 22.5, 30.1, 18.5
-
-| `characteristics[host height]`
-| optional
-| Height of the host. Corresponds to MIxS host_height (MIXS:0000264).
-| number with unit (cm, m)
-| 175 cm, 1.75 m
-
-| `characteristics[host total mass]`
-| optional
-| Total mass of the host. Corresponds to MIxS host_tot_mass (MIXS:0000263).
-| number with unit (kg, g)
-| 70 kg, 85 kg
-
-| `characteristics[ethnicity]`
-| optional
-| Ethnicity of the host. Corresponds to MIxS ethnicity (MIXS:0000895).
-| pattern: Ethnicity description
-| European, East Asian, African
-
-| `characteristics[host diet]`
-| optional
-| Diet type of the host. Corresponds to MIxS host_diet (MIXS:0000869).
-| pattern: Diet description
-| omnivore, vegan, western diet, high-fiber
-
-| `characteristics[special diet]`
-| optional
-| Special dietary restrictions. Corresponds to MIxS special_diet (MIXS:0000905).
-| pattern: Special diet description
-| gluten-free, low FODMAP, ketogenic
-
-| `characteristics[host last meal]`
-| optional
-| Content of last meal and time since feeding. Corresponds to MIxS host_last_meal (MIXS:0000870).
-| pattern: Last meal description
-| breakfast 4 hours prior, fasting 12 hours
-
-| `characteristics[host family relationship]`
-| optional
-| Relationships to other hosts in the same study; can include multiple relationships MIXS:0000872.
-| pattern: family relationship description
-| father, daughter
-
-| `characteristics[host occupation]`
-| optional
-| Most frequent job performed by subject MIXS:0000896.
-| pattern: occupation description
-| teacher, engineer
-
-| `characteristics[gastrointestinal tract disorder]`
-| optional
-| History of GI tract disorders. Corresponds to MIxS gastroint_disord (MIXS:0000280).
-| pattern: GI disorder description
-| Crohn's disease, ulcerative colitis, irritable bowel syndrome, none
-
-| `characteristics[liver disorder]`
-| optional
-| History of liver disorders. Corresponds to MIxS liver_disord (MIXS:0000282).
-| pattern: Liver disorder description
-| none, fatty liver disease, hepatitis
-
-| `characteristics[antibiotic treatment]`
-| optional
-| Recent antibiotic exposure of the host
-| pattern: Antibiotic treatment description
-| none, amoxicillin 7 days prior, broad-spectrum
-
-| `characteristics[ihmc medication code]`
-| optional
-| Medication codes (IHMC). Corresponds to MIxS ihmc_medication_code (MIXS:0000884).
-| pattern: Medication code(s)
-| none, A02BC01, N02BE01
-
-| `characteristics[host body product]`
-| optional
-| Substance produced by the body where sample was obtained. Corresponds to MIxS host_body_product (MIXS:0000888).
-| pattern: Body product description
-| stool, mucus, saliva
-
-| `characteristics[host body temperature]`
-| optional
-| Core body temperature at sample collection. Corresponds to MIxS host_body_temp (MIXS:0000874).
-| number with unit (°C)
-| 36.6 °C, 37.2 °C
-
-| `characteristics[perturbation]`
-| optional
-| Type of perturbation applied. Corresponds to MIxS perturbation (MIXS:0000754).
-| pattern: Perturbation description
-| antibiotic administration, dietary intervention, none
-
-| `characteristics[chemical administration]`
-| optional
-| Chemical compounds administered to the host. Corresponds to MIxS chem_administration (MIXS:0000751).
-| pattern: Chemical administration description
-| metformin 500mg daily, probiotics
-
-| `characteristics[host pulse]`
-| optional
-| Resting pulse, measured as beats per minutes (MIXS:0000333).
-| number with unit (bpm)
-| 65 bpm, 72 bpm, 85 bpm
-
-| `characteristics[observed host symbionts]`
-| optional
-| The taxonomic name of the organism(s) found living in mutualistic, commensalistic, or parasitic symbiosis with the specific host (MIXS:0001298).
-| ontology: ncbitaxon
-| Bifidobacterium, Lactobacillus
-
-| `characteristics[medical history performed]`
-| optional
-| Whether full medical history was collected (MIXS:0000897).
-| pattern: Medical history performed description
-| 45 year old male with a 2 week history of stomach pain.
-
-| `comment[sample storage temperature]`
-| optional
-| Temperature at which sample was stored (MIXS:0000110).
-| number with unit (°C)
-| -80 °C, -20 °C
-
-| `comment[sample storage location]`
-| optional
-| Location at which sample was stored (MIXS:0000755).
-| pattern: storage location description
-| freezer, room
-
-| `comment[sample storage duration]`
-| optional
-| Duration for which the sample was stored (MIXS:0000116).
-| pattern: storage duration description
-| 40 days, 6 months
-
-| `comment[sample volume or weight for DNA extraction]`
-| optional
-| Volume (ml) or mass (g) of total collected sample processed for DNA extraction (MIXS:0000111).
-| number with unit (ml,g)
-| 1 ml, 2 g
-
-| `comment[organism count]`
-| optional
-| Total cell count of any organism per gram, volume, or area of sample, including count (MIXS:0000103).
-| number with unit (CFU/ml)
-| 500 CFU/ml, 2000 CFU/ml
-
-| `comment[oxygenation status of sample]`
-| optional
-| Oxygenation status of sample (MIXS:0000753).
-| number with unit (mmHg)
-| 80 mmHg, 100 mmHg
-
-| `comment[miscellaneous parameter]`
-| optional
-| Any other measurement performed or parameter collected, that is not listed here (MIXS:0000752).
-| pattern: miscellaneous parameter description
-| none
-
-|===
-
-[[template-soil]]
-=== soil
-
-**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** metaproteomics | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/soil/1.0.0/soil.yaml[soil/1.0.0/soil.yaml] | **All versions:** 1.0.0
-
-SDRF template for soil metaproteomics. Extends metaproteomics with soil-specific columns aligned with the GSC MIxS soil extension (0016012). Combine with ms-proteomics for MS acquisition columns.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[soil type]`
-| recommended
-| Soil classification type (ENVO term)
-| ontology: envo
-| sandy loam, clay, peat, silt
-
-| `characteristics[elevation]`
-| optional
-| Height of the sampling site above mean sea level.
-| values: 10 feet, 30 feet, 2 cm
-|
-
-| `characteristics[slope gradient]`
-| optional
-| The angle between ground surface and a horizontal line (MIxS:0000646).
-| values: 10 %, 30 %
-|
-
-| `characteristics[slope aspect]`
-| optional
-| The direction a slope faces (MIxS:0000647).
-| values: 300 degrees, north west, south
-|
-
-| `characteristics[profile position]`
-| optional
-| Cross-sectional position in the hillslope where sample was collected (MIxS:0001084).
-| values: summit, shoulder, backslope
-|
-
-| `characteristics[drainage classification]`
-| optional
-| Drainage classification from a standard system such as the USDA system (MIxS:0001085).
-| values: well drained, poorly drained, very poorly drained
-|
-
-| `characteristics[soil type method]`
-| optional
-| Method used to determine or classify soil type, including the classification system, field assessment protocol, or laboratory procedure applied (MIXS:0000334).
-| pattern: Description of the soil type determination or classification method
-| USDA Soil Taxonomy classification, WRB soil classification system, Field assessment according to FAO Guidelines for Soil Description, National Soil Resources Institute classification protocol
-
-| `characteristics[current land use]`
-| optional
-| Present state of sample site (MIXS:0001080).
-| pattern: Land use type
-| agricultural, forest, urban, grassland, ...
-
-| `characteristics[current vegetation]`
-| optional
-| Current vegetation type at sampling site. Corresponds to MIxS cur_vegetation (MIXS:0000312).
-| ontology: envo
-| grassland, deciduous forest, cropland
-
-| `comment[current vegetation method]`
-| optional
-| method used in vegetation classification (MIXS:0000314).
-| values: vegetation survey, quadrant sampling
-|
-
-| `characteristics[history of previous land use]`
-| optional
-| Previous land use and dates (MIXS:0000315).
-| values: agricultural land 15 years, grassland forest 5 years
-|
-
-| `comment[history of previous land use method]`
-| optional
-| Reference or method used in determining previous land use (MIXS:0000316).
-| values: land registry records, historical archives
-|
-
-| `characteristics[crop rotation]`
-| optional
-| Crop rotation history. Corresponds to MIxS crop_rotation (MIXS:0000318).
-| pattern: Crop rotation description
-| corn-soybean rotation, wheat-fallow, continuous corn
-
-| `characteristics[history of agrochemical additions]`
-| optional
-| Addition of fertilizers, pesticides, etc. - amount and time of applications (MIXS:0000639).
-| values: urea 2mg/L, 2020-01-01, superphosphate 5mg/L, 2019-02-19
-|
-
-| `characteristics[history of tillage]`
-| optional
-| tilling methods (MIXS:0001081).
-| values: chisel, digging spade
-|
-
-| `characteristics[history of fire]`
-| optional
-| evidence of fire (MIXS:0001086).
-| date
-| 09-10-2025, 10-02-2002
-
-| `characteristics[history of flooding]`
-| optional
-| evidence of flooding (MIXS:0000319).
-| date
-| 09-10-2025, 10-02-2002
-
-| `characteristics[history of extreme event]`
-| optional
-| events that may have affected microbial populations (MIXS:0000320).
-| date
-| 09-10-2025, 10-02-2002
-
-| `characteristics[soil horizon]`
-| optional
-| Soil horizon from which sample was collected
-| values: O horizon, A horizon, B horizon, C horizon, ...
-|
-
-| `comment[horizon method]`
-| optional
-| method used in determining the horizon (MIXS:0000321).
-| pattern: Horizon method description
-| USDA Field Book, FAO Guidelines for Soil Profile Description, none
-
-| `characteristics[soil taxonomic of FAO classification]`
-| optional
-| Soil classification from the FAO World soil distribution (MIxS:0001083)
-| values: acrisols, calcisols, durisols, gleysols
-|
-
-| `characteristics[link classification information]`
-| optional
-| Link to digitized soil maps or other soil classification information (MIXS:0000329).
-| pattern: URL, DOI, or PMID linking to classification information
-| https://example.com/soil-map, doi:10.1000/xyz123, PMID:12345678
-
-| `characteristics[soil taxonomic local classification]`
-| optional
-| Soil classification based on local soil classification system (MIXS:0000330).
-| pattern: Local soil classification term or description
-| Chernozem, Podzol, Local classification type A
-
-| `characteristics[soil local classification method]`
-| optional
-| Method used for local soil classification, including reference to the classification system or methodology applied (MIXS:0000331).
-| pattern: Description or reference to the local soil classification method
-| FAO soil classification guidelines, USDA Soil Taxonomy methodology, National soil classification system (UK)
-
-| `characteristics[soil texture]`
-| optional
-| The relative proportion of different grain sizes of mineral particles in a soil, expressed as percentages of sand, silt, and clay, optionally including a textural class (MIXS:0000335).
-| pattern: Soil texture expressed as percentages and/or textural class
-| 40% sand 40% silt 20% clay, 30-50 silty clay loam, silty clay loam
-
-| `characteristics[soil texture method]`
-| optional
-| Method used to determine soil texture, including reference to the analytical or classification approach applied.(MIXS:0000336)
-| pattern: Description or reference to the soil texture determination method
-| Hydrometer method, Laser diffraction particle size analysis, Pipette method
-
-| `characteristics[link climate information]`
-| optional
-| Link to climate resource associated with the sampling site. (MIXS:0000328)
-| pattern: URL, DOI, or PMID linking to climate information
-| https://climate-data.org/location123, doi:10.1000/climate456, PMID:98765432
-
-| `characteristics[mean annual temperature]`
-| optional
-| Mean annual temperature at the sampling site, typically expressed in degrees Celsius.(MIXS:0000135)
-| values:
-| 12.5 oC, 25 oC
-
-| `characteristics[mean seasonal temperature]`
-| optional
-| Mean seasonal temperature range or average during a defined season at the sampling site. (MIXS:0000136)
-| pattern: Seasonal temperature description or value
-| summer 18°C, winter -2 to 5°C
-
-| `characteristics[mean annual precipitation]`
-| optional
-| Total annual precipitation at the sampling site, typically measured in millimeters per year.(MIXS:0000140)
-| number with unit (mm/year)
-| 800/year, 1200.5/year
-
-| `characteristics[mean seasonal precipitation]`
-| optional
-| Precipitation amount during a defined season at the sampling site. (MIXS:0000141)
-| pattern: Seasonal precipitation description or value
-| summer 120 mm, winter 300 mm
-
-| `characteristics[pH method]`
-| optional
-| Method used to determine pH in the sample.(MIXS:0001106)
-| pattern: Description of pH measurement method
-| pH measured in water (1:2.5 soil:solution ratio), pH measured in CaCl2 solution
-
-| `characteristics[organic matter]`
-| optional
-| Organic matter content of the sample.(MIXS:0000204)
-| number with unit (%)
-| 5.2 %, 12 %
-
-| `characteristics[total organic carbon]`
-| optional
-| Total organic carbon content. Corresponds to MIxS tot_org_carb (MIXS:0000533).
-| pattern: Total organic carbon with unit
-| 15.2 g/kg, 2.5 %
-
-| `characteristics[total organic carbon method]`
-| optional
-| Method used to determine total organic carbon.(MIXS:0000337)
-| pattern: Description of TOC measurement method
-| dry combustion method, Walkley-Black method
-
-| `characteristics[organic nitrogen]`
-| optional
-| Organic nitrogen content of the sample.(MIXS:0000205)
-| number with unit (%)
-| 0.2 %, 1.5 %
-
-| `characteristics[total nitrogen content]`
-| optional
-| Total nitrogen content of the sample.(MIXS:0000530)
-| number with unit (%)
-| 0.5 %, 2.1 %
-
-| `characteristics[total nitrogen content method]`
-| optional
-| Method used to determine total nitrogen content.(MIXS:0000338)
-| pattern: Description of nitrogen measurement method
-| Kjeldahl method, Dumas combustion method
-
-| `characteristics[water content]`
-| optional
-| Water content of soil sample. Corresponds to MIxS water_content (MIXS:0000185).
-| pattern: Water content with unit
-| 25 %, 0.25 g/g
-
-| `characteristics[soil water content method]`
-| optional
-| Method used to determine soil water content.(MIXS:0000323)
-| pattern: Description of water content measurement method
-| gravimetric method, time-domain reflectometry
-
-| `comment[microbial biomass]`
-| optional
-| Microbial biomass present in the sample.(MIXS:0000650)
-| number with unit (mg/kg)
-| 250 mg/kg, 1200 mg/kg
-
-| `comment[microbial biomass method]`
-| optional
-| Method used to determine microbial biomass.(MIXS:0000339)
-| pattern: Description of microbial biomass measurement method
-| chloroform fumigation extraction, substrate-induced respiration
-
-| `characteristics[extreme unusual properties of heavy metals]`
-| optional
-| Concentration of heavy metals in the sample, including elements such as lead, cadmium, mercury, and others.(MIXS:0000652)
-| pattern: Heavy metal concentrations with units or description
-| Pb 50 mg/kg; Cd 2 mg/kg, Hg 0.5 mg/kg
-
-| `characteristics[extreme unusual properties of heavy metals method]`
-| optional
-| Method used to determine heavy metal concentrations in the sample.(MIXS:0000343)
-| pattern: Description of heavy metal measurement method
-| ICP-MS analysis, Atomic absorption spectroscopy
-
-| `characteristics[aluminum saturation]`
-| optional
-| Aluminum saturation of the soil, typically expressed as a percentage of cation exchange capacity occupied by aluminum.(MIXS:0000607)
-| number with unit (%)
-| 15 %, 45.5 %
-
-| `characteristics[aluminum saturation method]`
-| optional
-| Method used to determine aluminum saturation in the sample.(MIXS:0000324)
-| pattern: Description of aluminum saturation measurement method
-| KCl extraction followed by titration, ICP-OES after extraction
-
-| `characteristics[sieving]`
-| optional
-| Size of mesh used to sieve the sample prior to analysis.(MIXS:0000322)
-| pattern: Sieve size or description
-| 2 mm mesh, 500 µm sieve
-
-| `comment[sample volume or weight for DNA extraction]`
-| optional
-| Volume or weight of sample used for DNA extraction.(MIXS:0000111)
-| pattern: Sample amount with unit
-| 0.5 g, 10 mL
-
-| `characteristics[pooling of DNA extracts]`
-| optional
-| Whether multiple DNA extracts were pooled prior to sequencing.(MIXS:0000325)
-| pattern: Indication of DNA extract pooling
-| yes, pooled from 3 replicates, no
-
-| `comment[storage conditions]`
-| optional
-| Storage conditions of the sample prior to analysis, including temperature and duration if known.(MIXS:0000327)
-| pattern: Storage condition description
-| -80°C for 6 months, 4°C short-term storage, room temperature
-
-| `comment[link to additional analysis]`
-| optional
-| Link to additional analysis results or external resources related to the sample.(MIXS:0000340)
-| pattern: URL, DOI, or PMID linking to additional analysis
-| https://example.com/analysis-results, doi:10.1000/analysis123, PMID:12345678
-
-| `comment[miscellaneous parameter]`
-| optional
-| Any additional parameter not captured by other fields; should include a name and value.(MIXS:0000752)
-| pattern: Parameter name and value in key:value format
-| enzyme_activity: high, soil_color: dark brown
-
-|===
-
-[[template-water]]
-=== water
-
-**Version:** 1.0.0 (Released) | **Layer:** sample | **Extends:** metaproteomics | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/water/1.0.0/water.yaml[water/1.0.0/water.yaml] | **All versions:** 1.0.0
-
-SDRF template for aquatic metaproteomics. Extends metaproteomics with water-specific columns aligned with the GSC MIxS water extension (0016014). Combine with ms-proteomics for MS acquisition columns.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `characteristics[water body type]`
-| required
-| Type of water body from which the sample was collected. Use ocean or ocean water for ocean samples; this value selects which sampling and chemistry columns are required.
-| values: ocean, ocean water, lake, river, ...
-|
-
-| `characteristics[filter type]`
-| optional
-| The material and format of the filter used to retain the sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
-| pattern: Filter membrane or device
-| polycarbonate, glass fiber, PES, cellulose nitrate
-
-| `characteristics[filter size]`
-| optional
-| The pore size of the filter used to collect particulate material from a sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
-| number with unit (um)
-| 0.22 um, 0.7 um
-
-| `characteristics[prefilter type]`
-| optional
-| The material and format of each upstream filter used before the collection filter. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
-| pattern: Prefilter type
-| nylon mesh, 200 um mesh, none
-
-| `characteristics[sample collection time]`
-| optional
-| The time the sample was collected. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies. Date is recorded in characteristics[collection date].
-| pattern: Collection time as HH:MM or HH:MM:SS, optional timezone
-| 13:33, 08:15:00, 14:05:00Z
-
-| `characteristics[sampling depth zone]`
-| recommended
-| Ecological depth zone of the sampling site
-| values: epipelagic, mesopelagic, bathypelagic, abyssopelagic, ...
-|
-
-| `characteristics[elevation]`
-| recommended
-| Height of the sampling site above mean sea level.
-| number with unit (feet, cm)
-| 10 feet, 30 feet, 2 cm
-
-| `characteristics[tidal stage]`
-| recommended
-| Stage of tide (MIXS:0000750).
-| values: high tide, low tide
-|
-
-| `characteristics[total depth of water volume]`
-| recommended
-| Measurement of total depth of water column (MIXS:0000634).
-| number with unit (m)
-| 35 m, 10 m, 200 m
-
-| `characteristics[water current]`
-| recommended
-| Measured speed and direction of water flow
-| number with unit (m/s)
-| 0.35 m/s, 0.10 m/s
-
-| `characteristics[mean friction velocity]`
-| recommended
-| Measurement of mean friction velocity (MIXS:0000498).
-| number with unit (m/s)
-| 0.035 m/s, 0.010 m/s
-
-| `characteristics[mean peak friction velocity]`
-| recommended
-| Measurement of mean peak friction velocity (MIXS:0000502).
-| number with unit (m/s)
-| 0.015 m/s, 0.045 m/s
-
-| `characteristics[pressure]`
-| recommended
-| Pressure to which the sample is subject to, in atmospheres (MIXS:0000412)
-| number with unit (dbar)
-| 15 dbar, 25 dbar
-
-| `characteristics[salinity]`
-| optional
-| Salinity measurement. Corresponds to MIxS salinity (MIXS:0000183).
-| pattern: Salinity value with unit or descriptive term
-| 35 PSU, freshwater, brackish
-
-| `characteristics[conductivity]`
-| optional
-| Electrical conductivity of water sample. Corresponds to MIxS conduc (MIXS:0000544).
-| pattern: Conductivity with unit
-| 450 uS/cm, 1.2 mS/cm
-
-| `characteristics[density]`
-| optional
-| Density of the sample, which is its mass per unit volume (aka volumetric mass density) (MIXS:0000435).
-| number with unit (kg/m3)
-| 1022 kg/m3, 1050 kg/m3
-
-| `characteristics[redox potential]`
-| optional
-| Redox potential, measured relative to a hydrogen cell, indicating oxidation or reduction potential (MIXS:0000182).
-| number with unit (V)
-| 1.2 V, 0.80 V
-
-| `characteristics[fluorescence]`
-| optional
-| Raw or converted fluorescence of water (MIXS:0000704).
-| number with unit (RFU)
-| 1.2 RFU, 3.8 RFU
-
-| `characteristics[light intensity]`
-| optional
-| Light intensity at sampling depth. Corresponds to MIxS light_intensity (MIXS:0000706).
-| pattern: Light intensity with unit
-| 500 lux, 100 umol/m2/s
-
-| `characteristics[turbidity]`
-| optional
-| Turbidity measurement. Corresponds to MIxS turbidity (MIXS:0000191).
-| pattern: Turbidity with unit
-| 5.2 NTU, 12 FNU
-
-| `characteristics[downward PAR]`
-| optional
-| Visible waveband radiance and irradiance measurements in the water column (MIXS:0000703).
-| number with unit (µmol)
-| 120 µmol, 15 µmol
-
-| `characteristics[photon flux]`
-| optional
-| Measurement of photon flux (MIXS:0000725).
-| number with unit (µmol)
-| 120 µmol, 15 µmol
-
-| `characteristics[nitrate]`
-| optional
-| Nitrate concentration. Corresponds to MIxS nitrate (MIXS:0000425).
-| number with unit (mg/L, umol/L)
-| 0.5 mg/L, 10 umol/L
-
-| `characteristics[nitrite]`
-| optional
-| Nitrite concentration. Corresponds to MIxS nitrite (MIXS:0000426).
-| number with unit (mg/L)
-| 0.5 mg/L, 1 mg/L
-
-| `characteristics[nitrogen]`
-| optional
-| Nitrogen concentration. Corresponds to MIxS nitrogen (MIXS:0000504).
-| number with unit (mg/L)
-| 10 mg/L, 15 mg/L
-
-| `characteristics[ammonium]`
-| optional
-| Ammonium concentration. Corresponds to MIxS ammonium (MIXS:0000427).
-| number with unit (mg/L)
-| 1 mg/L, 1.5 mg/L
-
-| `characteristics[phosphate]`
-| optional
-| Phosphate concentration. Corresponds to MIxS phosphate (MIXS:0000505).
-| number with unit (mg/L, umol/L)
-| 0.1 mg/L, 1.5 umol/L
-
-| `characteristics[dissolved inorganic nitrogen]`
-| optional
-| Dissolved inorganic nitrogen concentration (MIXS:0000698).
-| number with unit (mmol/L)
-| 761 mmol/L, 500 mmol/L
-
-| `characteristics[total inorganic nitrogen]`
-| optional
-| total inorganic nitrogen concentration (MIXS:0000745).
-| number with unit (mg/L)
-| 76 mg/L, 40 mg/L
-
-| `characteristics[total dissolved nitrogen]`
-| optional
-| total dissolved nitrogen concentration (MIXS:0000744).
-| number with unit (mg/L)
-| 76 mg/L, 40 mg/L
-
-| `characteristics[dissolved inorganic phosphorus]`
-| optional
-| Dissolved inorganic phosphorus concentration (MIXS:0000106).
-| number with unit (mmol/L)
-| 76 mmol/L, 56 mmol/L
-
-| `characteristics[total nitrogen concentration]`
-| optional
-| total nitrogen concentration (MIXS:0000102).
-| number with unit (mmol/L)
-| 76 mmol/L, 56 mmol/L
-
-| `characteristics[total phosphorus]`
-| optional
-| total phosphorus concentration. Corresponds to MIxS total phosphorus (MIXS:0000117).
-| number with unit (mg/L)
-| 0.03 mg/L, 0.05mg/L
-
-| `characteristics[soluble reactive phosphorus]`
-| optional
-| soluble reactive phosphorus concentration (MIXS:0000738).
-| number with unit (mg/L)
-| 0.1 mg/L, 0.2 mg/L
-
-| `characteristics[silicate]`
-| optional
-| ssilicate concentration. Corresponds to MIxS(MIXS:0000184).
-| number with unit (mmol/L)
-| 0.05 mmol/L, 0.08 mmol/L
-
-| `characteristics[alkalinity]`
-| optional
-| Alkalinity measurement. Corresponds to MIxS alkalinity (MIXS:0000421).
-| number with unit (mg/L, meq/L)
-| 120 mg/L, 2.5 meq/L
-
-| `characteristics[alkalinity method]`
-| optional
-| Method used for alkalinity measurement (MIXS:0000298).
-| identifier
-| titration
-
-| `characteristics[calcium]`
-| optional
-| Calcium concentration. Corresponds to MIxS:0000432.
-| number with unit (mmol/L)
-| 0.2 mmol/L, 2.5 mmol/L
-
-| `characteristics[magnesium]`
-| optional
-| Magnesium concentration. Corresponds to MIxS:0000431.
-| number with unit (mmol/kg)
-| 25 mmol/kg, 52.8 mmol/kg
-
-| `characteristics[potassium]`
-| optional
-| Potassium concentration. Corresponds to MIxS(MIXS:0000430).
-| number with unit (mg/L)
-| 463 mg/L, 300 mg/L
-
-| `characteristics[sodium]`
-| optional
-| Sodium concentration. Corresponds to MIxS(MIXS:0000428).
-| number with unit (mg/L)
-| 10.5 mg/L, 12 mg/L
-
-| `characteristics[chloride]`
-| optional
-| Sodium concentration. Corresponds to MIxS(MIXS:0000429).
-| number with unit (mg/L)
-| 5000 mg/L, 3500 mg/L
-
-| `characteristics[sulfate]`
-| optional
-| Sulfate concentration. Corresponds to MIxS(MIXS:0000423).
-| number with unit (mmol/L)
-| 5 mmol/L, 3.5 mmol/L
-
-| `characteristics[sulfide]`
-| optional
-| Sulfide concentration. Corresponds to MIxS(MIXS:0000424).
-| number with unit (mmol/L)
-| 2 mmol/L, 1.5 mmol/L
-
-| `characteristics[bromide]`
-| optional
-| Bromide concentration. Corresponds to MIxS(MIXS:0000176).
-| number with unit (ppm)
-| 0.05 ppm, 0.01 ppm
-
-| `characteristics[total dissolved iron concentration]`
-| optional
-| Concentration of iron (Fe) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
-| number with unit (nmol/L, umol/L)
-| 0.5 nmol/L, 1.2 nmol/L
-
-| `characteristics[total dissolved zinc concentration]`
-| optional
-| Concentration of zinc (Zn) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
-| number with unit (nmol/L, umol/L)
-| 5 nmol/L, 2.3 nmol/L
-
-| `characteristics[total dissolved cobalt concentration]`
-| optional
-| Concentration of cobalt (Co) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
-| number with unit (nmol/L, umol/L)
-| 0.03 nmol/L, 0.05 nmol/L
-
-| `characteristics[total dissolved cadmium concentration]`
-| optional
-| Concentration of cadmium (Cd) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
-| number with unit (nmol/L, umol/L)
-| 0.6 nmol/L, 0.2 nmol/L
-
-| `characteristics[total dissolved copper concentration]`
-| optional
-| Concentration of copper (Cu) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
-| number with unit (nmol/L, umol/L)
-| 1.2 nmol/L, 0.8 nmol/L
-
-| `characteristics[total dissolved nickel concentration]`
-| optional
-| Concentration of nickel (Ni) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
-| number with unit (nmol/L, umol/L)
-| 4 nmol/L, 2 nmol/L
-
-| `characteristics[total dissolved manganese concentration]`
-| optional
-| Concentration of manganese (Mn) present in the dissolved fraction of a water sample. Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
-| number with unit (nmol/L, umol/L)
-| 0.4 nmol/L, 2.5 nmol/L
-
-| `characteristics[atmospheric data]`
-| optional
-| Measurement of atmospheric data; can include multiple data (MIXS:0001097).
-| pattern: Diet description
-| wind speed; 9 knots, humidity; 75%
-
-| `characteristics[dissolved organic carbon]`
-| optional
-| Dissolved organic carbon concentration. Corresponds to MIxS (MIXS:0000433)
-| number with unit (mmol/L)
-| 197 mmol/L, 75 mmol/L
-
-| `characteristics[dissolved inorganic carbon]`
-| optional
-| Dissolved inorganic carbon concentration. Corresponds to MIxS (MIXS:0000434)
-| number with unit (mmol/kg)
-| 2059 mmol/kg, 1075 mmol/kg
-
-| `characteristics[dissolved carbon dioxide]`
-| optional
-| Dissolved carbon dioxide concentration. Corresponds to MIxS (MIXS:0000436)
-| number with unit (mg/L)
-| 5 mg/L, 10 mg/L
-
-| `characteristics[dissolved oxygen]`
-| optional
-| Dissolved oxygen concentration. Corresponds to MIxS diss_oxygen (MIXS:0000119). Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
-| pattern: Dissolved oxygen with unit or descriptive term
-| 8.5 mg/L, hypoxic, anoxic
-
-| `characteristics[dissolved hydrogen]`
-| optional
-| Dissolved hydrogen concentration. Corresponds to MIxS (MIXS:0000179).
-| number with unit (mmol/L)
-| 0.3 mmol/L, 0.5 mmol/L
-
-| `characteristics[dissolved organic nitrogen]`
-| optional
-| Dissolved organic nitrogen concentration. Corresponds to MIxS (MIXS:0000162).
-| number with unit (mmol/L)
-| 0.04 mmol/L, 0.05 mmol/L
-
-| `characteristics[organic carbon]`
-| optional
-| Organic carbon concentration. Corresponds to MIxS (MIXS:0000508).
-| number with unit (ug/L)
-| 1.5 ug/L, 1 ug/L
-
-| `characteristics[organic matter]`
-| optional
-| Organic matter concentration. Corresponds to MIxS (MIXS:0000204).
-| number with unit (ug/L)
-| 1.75 ug/L, 1 ug/L
-
-| `characteristics[organic nitrogen]`
-| optional
-| Organic nitrogen concentration. Corresponds to MIxS (MIXS:0000205).
-| number with unit (umol/L)
-| 4 umol/L, 1 umol/L
-
-| `characteristics[particulate organic carbon]`
-| optional
-| Particulate organic carbon concentration. Corresponds to MIxS (MIXS:0000515).
-| number with unit (umol/L)
-| 1.92 umol/L, 1 umol/L
-
-| `characteristics[particulate organic nitrogen]`
-| optional
-| Particulate organic nitrogen concentration. Corresponds to MIxS (MIXS:0000719).
-| number with unit (umol/L)
-| 0.3 umol/L, 0.5 umol/L
-
-| `characteristics[total particulate carbon]`
-| optional
-| Total particulate carbon content. Corresponds to MIxS (MIXS:0000747).
-| number with unit (umol/L, ug/L)
-| 35 umol/L, 5 ug/L
-
-| `characteristics[carbon nitrogen ratio]`
-| optional
-| Carbon to nitrogen concentration. Corresponds to MIxS (MIXS:0000310).
-| pattern: carbon nitrogen measurement value
-| 0.475, 0.34576
-
-| `characteristics[suspended particulate matter]`
-| optional
-| Suspended particulate matter concentration. Corresponds to MIxS (MIXS:0000741).
-| number with unit (mg/L)
-| 0.5 mg/L, 1 mg/L
-
-| `characteristics[n-alkanes]`
-| optional
-| Concentration or composition of n-alkanes present in the sample. n-Alkanes are straight-chain saturated hydrocarbons that can be used as indicators of organic matter sources and environmental conditions.
-| pattern: n-alkane concentration, composition, or distribution
-| C15-C35 n-alkane profile determined by GC-MS, Total n-alkanes 150 µg/g dry weight
-
-| `characteristics[chlorophyll]`
-| optional
-| Chlorophyll concentration (MIXS:0000177). Required when characteristics[water body type] is ocean or ocean water. Optional for all other water bodies.
-| number with unit (ug/L, mg/L)
-| 2.5 ug/L, 0.1 mg/L
-
-| `characteristics[primary production]`
-| optional
-| Primary production measurement
-| number with unit (mg/m3/day, g/m2/day)
-| 100 mg/m3/day, 10 g/m2/day
-
-| `comment[bacterial production]`
-| optional
-| bacterial production measurement (MIXS:0000683)
-| number with unit (mg/m3/day)
-| 5 mg/m3/day, 10 mg/m3/day
-
-| `characteristics[bacterial respiration]`
-| optional
-| bacterial respiration measurement (MIXS:0000684)
-| number with unit (ug/m3/day, umolO2/L/hr)
-| 300 umolO2/L/hr, 100 umolO2/L/hr
-
-| `characteristics[bacterial carbon production]`
-| optional
-| bacterial carbon production measurement (MIXS:0000173)
-| number with unit (ug/L/hr)
-| 2.53 ug/L/hr, 1.23 ug/L/hr
-
-| `characteristics[aminopeptidase activity]`
-| optional
-| Aminopeptidase activity measurement (MIXS:0000172)
-| number with unit (mol/L/hr)
-| 0.253 mol/L/hr, 0.123 mol/L/hr
-
-| `characteristics[glucosidase activity]`
-| optional
-| glucosidase activity measurement (MIXS:0000137)
-| number with unit (mol/L/hr)
-| 5 mol/L/hr, 3 mol/L/hr
-
-| `characteristics[phaeopigments]`
-| optional
-| phaeopigments concentration (MIXS:0000180)
-| number with unit (mg/m3)
-| 2.5 mg/m3, 3 mg/m3
-
-| `characteristics[biomass]`
-| optional
-| Total cell count of any organism (MIXS:0000174)
-| number with unit (ton, kg, g)
-| 25 g, 3 kg
-
-| `comment[organism count]`
-| optional
-| phaeopigments concentration (MIXS:0000103)
-| number with unit (CFU/ml)
-| 500 CFU/ml, 2000 CFU/ml
-
-| `comment[oxygenation status of sample]`
-| optional
-| Oxygenation status of sample (MIXS:0000753).
-| number with unit (mmHg)
-| 80 mmHg, 100 mmHg
-
-| `characteristics[alkyl diethers]`
-| optional
-| Alkyl diethers concentration (MIXS:0000490).
-| number with unit (mol/L)
-| 0.005 mol/L, 0.003 mol/L
-
-| `characteristics[diether lipids]`
-| optional
-| Diether lipids concentration (MIXS:0000178).
-| number with unit (ng/L)
-| 0.5 ng/L, 0.3 ng/L
-
-| `characteristics[bishomohopanol]`
-| optional
-| Bishomohopanol concentration (MIXS:0000175).
-| number with unit (ug/L, ug/g)
-| 14 ug/L, 4 ug/g
-
-| `characteristics[phospholipid fatty acid]`
-| optional
-| Phospholipid fatty acid concentration (MIXS:0000181).
-| pattern: Phospholipid fatty acid name and measurement value
-| Linoleic acid; 2.8 mg/L, Palmitic acid; 1.5 mg/L
-
-| `characteristics[petroleum hydrocarbon]`
-| optional
-| Petroleum hydrocarbon concentration (MIXS:0000516).
-| number with unit (umol/L)
-| 0.05 umol/L, 0.02 umol/L
-
-| `comment[sample storage temperature]`
-| optional
-| Temperature at which sample was stored (MIXS:0000110).
-| number with unit (°C)
-| -80 °C, -20 °C
-
-| `comment[sample storage location]`
-| optional
-| Location at which sample was stored (MIXS:0000755).
-| pattern: storage location description
-| freezer, room
-
-| `comment[sample storage duration]`
-| optional
-| Duration for which the sample was stored (MIXS:0000116).
-| pattern: storage duration description
-| 40 days, 6 months
-
-| `comment[sample volume or weight for DNA extraction]`
-| optional
-| Volume or weight of sample used for DNA extraction.(MIXS:0000111)
-| pattern: Sample amount with unit
-| 0.5 g, 10 mL
-
-| `comment[size-fraction lower threshold]`
-| optional
-| mesh/pore size used to pre-filter/pre-sort the sample (MIXS:0000735).
-| number with unit (um)
-| 0.1 um, 0.2 um
-
-| `comment[size-fraction upper threshold]`
-| optional
-| Mesh or pore size of the device used to retain the sample (MIXS:0000736).
-| number with unit (um)
-| 10 um, 20 um
-
-| `characteristics[perturbation]`
-| optional
-| Type of perturbation applied. Corresponds to MIxS perturbation (MIXS:0000754).
-| pattern: Perturbation description
-| antibiotic administration, dietary intervention, none
-
-| `comment[miscellaneous parameter]`
-| optional
-| Any additional parameter not captured by other fields; should include a name and value.(MIXS:0000752)
-| pattern: Parameter name and value in key:value format
-| enzyme_activity: high, soil_color: dark brown
-
-|===
-
-[[template-ms-metabolomics]]
-=== ms-metabolomics
-
-**Version:** 1.0.0 (Released) | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/ms-metabolomics/1.0.0/ms-metabolomics.yaml[ms-metabolomics/1.0.0/ms-metabolomics.yaml] | **All versions:** 1.0.0
-
-Base SDRF template for mass spectrometry-based metabolomics. This is the parent template for LC-MS and GC-MS metabolomics experiments.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `technology type`
-| required
-| Type of technology used
-| single value only; values: metabolite profiling by mass spectrometry, LC-MS-based metabolomics, GC-MS-based metabolomics
-|
-
-| `comment[instrument]`
-| required
-| Mass spectrometer instrument used
-| ontology: psi-ms, pride
-| Q Exactive, Xevo G2-S QTof, Orbitrap Fusion Lumos, timsTOF Pro
-
-| `comment[ion source]`
-| required
-| Ion source used for ionization (e.g. ESI, APCI, EI, MALDI). Should be a child of MS:1000008.
-| ontology: psi-ms
-| electrospray ionization, atmospheric pressure chemical ionization, electron ionization, matrix-assisted laser desorption ionization
-
-| `comment[scan polarity]`
-| required
-| Scan polarity (positive scan, negative scan, or polarity switching). Polarity switching is reserved for true in-method switching producing a single file; otherwise use two rows per sample (one per polarity).
-| values: positive scan, negative scan, polarity switching
-|
-
-| `comment[acquisition method]`
-| required
-| Mass spectrometry acquisition method (DDA, DIA, SIM, MRM, full scan)
-| ontology: pride
-| data-dependent acquisition, data-independent acquisition, selected reaction monitoring, parallel reaction monitoring, ...
-
-| `comment[metabolite assignment file]`
-| recommended
-| Pointer to the metabolite assignment file (MAF) for this assay. Per-assay constant — the same value is repeated across all rows of the same assay. Mirrors the MetaboBank semantics of Comment[Metabolite Assignment File].
-| pattern: Path or filename of the MAF file
-| m_MTBLS1129_LC-MS_positive_reverse-phase_metabolite_profiling_v2_maf.tsv, maf_pos_lipidomics.tsv
-
-| `comment[extraction method]`
-| recommended
-| Sample extraction method used to obtain the metabolite fraction
-| pattern: Free-text extraction method, optionally CHMO-style NT=...;AC=CHMO:NNNNNNN
-| methanol-water extraction, MTBE extraction, Bligh-Dyer extraction, Folch extraction, ...
-
-| `comment[extraction solvent]`
-| optional
-| Solvent or solvent mixture used for metabolite extraction
-| ontology: chebi
-| methanol, chloroform, methyl tert-butyl ether, acetonitrile
-
-| `characteristics[analyte class]`
-| recommended
-| Class of metabolites targeted by the extraction and acquisition method
-| values: polar metabolites, lipids, amino acids, fatty acids, ...
-|
-
-| `comment[internal standard]`
-| optional
-| Internal standard(s) spiked into the sample for normalization or retention-time calibration
-| ontology: chebi
-| caffeine-d9, L-tryptophan-d5, palmitic acid-d31
-
-| `characteristics[sample matrix]`
-| recommended
-| Type of biological matrix used as input (e.g. serum, plasma, CSF, urine, tissue extract)
-| ontology: uberon, bto
-| serum, plasma, cerebrospinal fluid, urine, ...
-
-| `comment[sample preparation batch]`
-| optional
-| Batch identifier for sample preparation (plate, chip, processing batch). Useful for batch-effect correction.
-| pattern: Sample preparation batch identifier
-| plate1, batch_20220601, prep_A
-
-| `comment[lc batch]`
-| optional
-| Liquid chromatography batch identifier for batch-effect tracking (e.g. column changes, LC system swaps)
-| pattern: LC batch identifier
-| LC1, column_A
-
-| `comment[acquisition date]`
-| optional
-| Date of MS data acquisition (ISO 8601 format recommended). Useful for tracking instrument drift and batch effects.
-| pattern: Acquisition date/time
-| 2022-06-01, 2022-06-01T18:28:37
-
-| `comment[ms2 mass analyzer]`
-| optional
-| Mass analyzer used for MS2 acquisition
-| ontology: psi-ms
-| orbitrap, ion trap, TOF
-
-| `comment[ms min mz]`
-| optional
-| MS method-defined minimum precursor (MS1) m/z setting used to acquire the data
-| m/z value
-| 100m/z, 200m/z
-
-| `comment[ms max mz]`
-| optional
-| MS method-defined maximum precursor (MS1) m/z setting used to acquire the data
-| m/z value
-| 1200m/z, 1600m/z
-
-| `comment[ms1 scan range]`
-| optional
-| m/z scan range for MS1 spectra as an interval. Alternative to separate ms min mz / ms max mz columns.
-| m/z range interval
-| 70m/z-1000m/z, 100m/z-1500m/z
-
-| `comment[ms2 scan range]`
-| optional
-| m/z scan range for MS2 spectra as an interval. Alternative to separate ms2 min mz / ms2 max mz columns.
-| m/z range interval
-| 50m/z-1000m/z, 100m/z-1500m/z
-
-| `comment[precursor mass tolerance]`
-| optional
-| Precursor mass tolerance for feature detection / database search
-| number with unit (ppm, Da, mmu)
-| 5 ppm, 10 ppm, 0.01 Da
-
-| `comment[fragment mass tolerance]`
-| optional
-| Fragment mass tolerance for feature detection / database search
-| number with unit (ppm, Da, mmu)
-| 0.02 Da, 20 ppm
-
-| `comment[collision energy]`
-| optional
-| Collision energy used for fragmentation
-| pattern: Collision energy format: {value} {unit} where unit is NCE or eV. For multiple values, use semicolon-separated entries.
-| 30 NCE, 25 eV, 25 NCE;27 NCE;30 NCE
-
-| `comment[raw data file md5]`
-| optional
-| MD5 integrity hash for the raw data file referenced in comment[data file]. Mirrors MetaboBank Comment[Raw Data File md5].
-| pattern: 32-character hex MD5 hash
-| d41d8cd98f00b204e9800998ecf8427e, 9e107d9d372bb6826bd81d3542a419d6
-
-| `comment[processed data file]`
-| optional
-| Pointer to the processed data file (e.g. peak table, feature matrix). Mirrors MetaboBank Comment[Processed Data File].
-| pattern: Path or filename of the processed data file
-| features_pos.tsv, peak_table_lipidomics.csv
-
-| `comment[processed data file md5]`
-| optional
-| MD5 integrity hash for the processed data file. Mirrors MetaboBank Comment[Processed Data File md5].
-| pattern: 32-character hex MD5 hash
-| d41d8cd98f00b204e9800998ecf8427e
-
-| `comment[metabolite assignment file md5]`
-| optional
-| MD5 integrity hash for the metabolite assignment file. Mirrors MetaboBank Comment[Metabolite Assignment File md5].
-| pattern: 32-character hex MD5 hash
-| d41d8cd98f00b204e9800998ecf8427e
-
-|===
-
-[[template-lc-ms-metabolomics]]
-=== lc-ms-metabolomics
-
-**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-metabolomics | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/lc-ms-metabolomics/1.0.0/lc-ms-metabolomics.yaml[lc-ms-metabolomics/1.0.0/lc-ms-metabolomics.yaml] | **All versions:** 1.0.0
-
-SDRF template for LC-MS-based metabolomics experiments. Extends ms-metabolomics with chromatography-specific columns.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `technology type`
-| required
-| _(override: requirement set to required)_
-| single value only; values: LC-MS-based metabolomics
-|
-
-| `comment[chromatography type]`
-| required
-| Chromatography mode used for separation. Should be a CHMO term (e.g. CHMO:0002302 reversed-phase chromatography, CHMO:0001025 hydrophilic interaction chromatography).
-| pattern: Chromatography type as a CHMO-style ontology term (NT=...;AC=CHMO:NNNNNNN) or one of the common short names. Strict CHMO ontology validation is a follow-up.
-| NT=reversed-phase chromatography;AC=CHMO:0002302, NT=hydrophilic interaction chromatography;AC=CHMO:0001025, reversed-phase chromatography, hydrophilic interaction chromatography
-
-| `comment[chromatography column]`
-| recommended
-| LC column used for separation, including manufacturer, model, and dimensions
-| pattern: Free-text chromatography column description
-| Waters ACQUITY HSS T3 100 x 2.1 mm 1.8 um, Phenomenex Kinetex C18 150 x 2.1 mm 2.6 um, SeQuant ZIC-pHILIC 150 x 2.1 mm 5 um
-
-| `comment[mobile phase a]`
-| optional
-| Composition of mobile phase A
-| pattern: Free-text composition of mobile phase A
-| 0.1% formic acid in water, 10 mM ammonium acetate in water pH 9.0, 5 mM ammonium formate in water
-
-| `comment[mobile phase b]`
-| optional
-| Composition of mobile phase B
-| pattern: Free-text composition of mobile phase B
-| 0.1% formic acid in acetonitrile, 10 mM ammonium acetate in 90% acetonitrile pH 9.0, methanol
-
-| `comment[gradient]`
-| optional
-| Free-text description of the chromatographic gradient program
-| pattern: Free-text gradient description
-| 5% B 0-1 min, ramp to 95% B at 15 min, hold 3 min, re-equilibrate, isocratic 50% B for 10 min, 0-100% B in 30 min
-
-| `comment[flow rate]`
-| optional
-| Mobile-phase flow rate
-| number with unit (nL/min, uL/min, mL/min)
-| 300 nL/min, 250 uL/min, 0.4 mL/min
-
-|===
-
-[[template-gc-ms-metabolomics]]
-=== gc-ms-metabolomics
-
-**Version:** 1.0.0 (Released) | **Layer:** experiment | **Extends:** ms-metabolomics | **Usable alone:** No
-
-**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/gc-ms-metabolomics/1.0.0/gc-ms-metabolomics.yaml[gc-ms-metabolomics/1.0.0/gc-ms-metabolomics.yaml] | **All versions:** 1.0.0
-
-SDRF template for GC-MS-based metabolomics experiments. Extends ms-metabolomics with derivatization and GC-specific columns.
-
-[cols="4,3,6,4,4", options="header"]
-|===
-| Column Name | Req. | Description | Validators | Examples
-
-| `technology type`
-| required
-| _(override: requirement set to required)_
-| single value only; values: GC-MS-based metabolomics
-|
-
-| `comment[ion source]`
-| required
-| _(override: requirement set to required)_
-| values: electron ionization, chemical ionization, electron impact ionization
-|
-
-| `comment[derivatization]`
-| required
-| Derivatization protocol applied to the sample prior to GC injection. Use `none` if no derivatization was performed (e.g. volatiles analysis).
-| pattern: Free-text derivatization protocol
-| MSTFA, MOX + MSTFA, BSTFA, methoximation followed by trimethylsilylation, ...
-
-| `comment[derivatization agent]`
-| recommended
-| Chemical reagent(s) used for derivatization
-| ontology: chebi
-| N-methyl-N-(trimethylsilyl)trifluoroacetamide, N,O-bis(trimethylsilyl)trifluoroacetamide, methoxyamine hydrochloride
-
-| `comment[gc column]`
-| recommended
-| GC column used for separation, including stationary phase and dimensions
-| pattern: Free-text GC column description
-| DB-5MS 30 m x 0.25 mm x 0.25 um, HP-5MS 30 m x 0.25 mm x 0.25 um, Rxi-5Sil MS 30 m x 0.25 mm x 0.25 um
-
-| `comment[carrier gas]`
-| optional
-| Carrier gas used in the GC system
-| values: helium, hydrogen, nitrogen
-|
-
-| `comment[oven program]`
-| optional
-| Free-text description of the GC oven temperature program
-| pattern: Free-text oven program description
-| 60C 1 min, ramp 10C/min to 300C, hold 5 min, 70C 2 min, ramp 5C/min to 320C, hold 10 min
-
-|===
-
-// AUTO-GENERATED: End of Template Definitions
 
 == Intellectual Property Statement
 
@@ -4413,11 +1722,17 @@ This document and translations of it may be copied and furnished to others, and 
 
 The limited permissions granted above are perpetual and will not be revoked by the PSI or its successors or assigns.
 
+The source of this document is kept in the https://github.com/bigbio/proteomics-sample-metadata[SDRF-Proteomics repository] so that the PSI working groups can maintain it. The repository licence applies to the software in the repository; this notice applies to this document.
+
 This document and the information contained herein is provided on an "AS IS" basis and THE PROTEOMICS STANDARDS INITIATIVE DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTY THAT THE USE OF THE INFORMATION HEREIN WILL NOT INFRINGE ANY RIGHTS OR ANY IMPLIED WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE."
 
 == How to cite
 
 Please cite this document as:
+
+HUPO Proteomics Standards Initiative. Sample and Data Relationship Format for Proteomics (SDRF-Proteomics), version {spec-version}. PSI Recommendation. https://github.com/bigbio/proteomics-sample-metadata/releases/tag/v{spec-version}
+
+and the publication that introduced the format:
 
 Dai C, Füllgrabe A, Pfeuffer J, Solovyeva EM, Deng J, Moreno P, Kamatchinathan S, Kundu DJ, George N, Fexova S, Grüning B, Föll MC, Griss J, Vaudel M, Audain E, Locard-Paulet M, Turewicz M, Eisenacher M, Uszkoreit J, Van Den Bossche T, Schwämmle V, Webel H, Schulze S, Bouyssié D, Jayaram S, Duggineni VK, Samaras P, Wilhelm M, Choi M, Wang M, Kohlbacher O, Brazma A, Papatheodorou I, Bandeira N, Deutsch EW, Vizcaíno JA, Bai M, Sachsenberg T, Levitsky LI, Perez-Riverol Y. A proteomics sample metadata representation for multiomics integration and big data analysis. Nat Commun. 2021 Oct 6;12(1):5854. doi: 10.1038/s41467-021-26111-3. PMID: 34615866; PMCID: PMC8494749. [Manuscript - https://www.nature.com/articles/s41467-021-26111-3]
 
@@ -4425,7 +1740,7 @@ Dai C, Füllgrabe A, Pfeuffer J, Solovyeva EM, Deng J, Moreno P, Kamatchinathan 
 [bibliography]
 == References
 
-- [[[ref1,1]]] Y. Perez-Riverol, S. European Bioinformatics Community for Mass, Toward a Sample Metadata Standard in Public Proteomics Repositories, J Proteome Res 19(10) (2020) 3906-3909. https://doi.org/10.1021/acs.jproteome.0c00376[doi:10.1021/acs.jproteome.0c00376]
+- [[[ref1,1]]] Y. Perez-Riverol, European Bioinformatics Community for Mass Spectrometry (EuBIC-MS), Toward a Sample Metadata Standard in Public Proteomics Repositories, J Proteome Res 19(10) (2020) 3906-3909. https://doi.org/10.1021/acs.jproteome.0c00376[doi:10.1021/acs.jproteome.0c00376]
 - [[[ref2,2]]] A. Gonzalez-Beltran, E. Maguire, S.A. Sansone, P. Rocca-Serra, linkedISA: semantic representation of ISA-Tab experimental metadata, BMC Bioinformatics 15 Suppl 14 (2014) S4. https://doi.org/10.1186/1471-2105-15-S14-S4[doi:10.1186/1471-2105-15-S14-S4]
 - [[[ref3,3]]] T.F. Rayner, P. Rocca-Serra, P.T. Spellman, et al., A simple spreadsheet-based, MIAME-supportive format for microarray data: MAGE-TAB, BMC Bioinformatics 7 (2006) 489. https://doi.org/10.1186/1471-2105-7-489[doi:10.1186/1471-2105-7-489]
 - [[[ref4,4]]] P. Blainey, M. Krzywinski, N. Altman, Points of significance: replication, Nat Methods 11(9) (2014) 879-80. https://doi.org/10.1038/nmeth.3091[doi:10.1038/nmeth.3091]

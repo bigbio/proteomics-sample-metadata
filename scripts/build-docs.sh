@@ -180,6 +180,10 @@ cp site/sdrf-builder.html "$OUTPUT_DIR/"
 cp sdrf-proteomics/metadata-guidelines/sdrf-terms.tsv "$OUTPUT_DIR/" 2>/dev/null || true
 cp sdrf-proteomics/TERMS.tsv "$OUTPUT_DIR/TERMS.tsv" 2>/dev/null || true
 
+# Publish the PDFs of the specification: GitHub serves repository files as downloads, so links
+# such as specification.pdf#row-uniqueness only open at the section when served from this site
+cp -r psi-document "$OUTPUT_DIR/"
+
 # Auto-generate index.html template section from YAML
 echo "Updating index template section..."
 python3 scripts/build_index_templates.py \
