@@ -1591,7 +1591,7 @@ Beyond these three representations, SDRF columns may accept additional structure
 <td class="tableblock halign-left valign-top"><p class="tableblock">Target amino acid</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">TA</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>TA=S,T,Y</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">REQUIRED, except for a modification at a terminal position (<code>PP</code> other than <code>Anywhere</code>) that applies to any residue. The target residue; several residues of one modification are separated by commas.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">REQUIRED, except for a modification at a terminal position (<code>PP</code> other than <code>Anywhere</code>) that applies to any residue. The target residue; several residues of one modification are separated by commas. <code>TA</code> holds residues only; a position goes in <code>PP</code>. <code>TA=N-term</code> or <code>TA=C-term</code> (the Unimod site of a terminal modification) means any residue at the terminus that <code>PP</code> gives, and is the same as leaving <code>TA</code> out.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Monoisotopic mass</p></td>
@@ -1607,6 +1607,46 @@ Beyond these three representations, SDRF columns may accept additional structure
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>The site (<code>TA</code>) and the position (<code>PP</code>) follow the specificities of Unimod, which records each as a site (a residue, or <code>N-term</code> or <code>C-term</code>) and a position. Examples:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 42.8571%;">
+<col style="width: 57.1429%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Modification</th>
+<th class="tableblock halign-left valign-top">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Protein N-terminal acetylation, any residue</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NT=Acetyl;AC=UNIMOD:1;PP=Protein N-term;MT=variable</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lysine acetylation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NT=Acetyl;AC=UNIMOD:1;TA=K;MT=variable</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">TMT on every peptide N-terminus</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NT=TMT6plex;AC=UNIMOD:737;PP=Any N-term;MT=fixed</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pyro-glu from glutamine at the peptide N-terminus</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NT=Gln&#8594;pyro-Glu;AC=UNIMOD:28;TA=Q;PP=Any N-term;MT=variable</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Protein C-terminal amidation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NT=Amidated;AC=UNIMOD:2;PP=Protein C-term;MT=variable</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A position written in <code>TA</code> (for example <code>TA=Protein N-term</code> or <code>TA=K,Protein N-term</code>) is not valid: write the residues in <code>TA</code> and the position in <code>PP</code>, one column per position. A modification at a residue and at a terminus (TMT on lysine and on the peptide N-terminus) takes two columns.</p>
+</div>
 </div>
 </div>
 </div>
@@ -3409,7 +3449,7 @@ Use the <a href="https://sdrf.quantms.org/sdrf-explorer.html">SDRF Explorer</a> 
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-13 20:03:08 UTC
+Last updated 2026-12-14 16:21:09 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
