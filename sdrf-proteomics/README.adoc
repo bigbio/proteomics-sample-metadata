@@ -840,10 +840,25 @@ The keys of `comment[modification parameters]` are the same as in version 1.0.0:
 |Chemical formula |CF |`CF=H(2)C(2)O` |The atoms added or removed, written as in Unimod.
 |Modification type |MT |`MT=fixed` |One of `fixed`, `variable`, `custom` or `annotated`. `annotated` searches every occurrence of the modification recorded in an annotated protein database such as UniProt XML or PEFF.
 |Position in the polypeptide |PP |`PP=Any N-term` |One of `Anywhere` (the default), `Protein N-term`, `Protein C-term`, `Any N-term` or `Any C-term`.
-|Target amino acid |TA |`TA=S,T,Y` |REQUIRED, except for a modification at a terminal position (`PP` other than `Anywhere`) that applies to any residue. The target residue; several residues of one modification are separated by commas.
+|Target amino acid |TA |`TA=S,T,Y` |REQUIRED, except for a modification at a terminal position (`PP` other than `Anywhere`) that applies to any residue. The target residue; several residues of one modification are separated by commas. `TA` holds residues only; a position goes in `PP`. `TA=N-term` or `TA=C-term` (the Unimod site of a terminal modification) means any residue at the terminus that `PP` gives, and is the same as leaving `TA` out.
 |Monoisotopic mass |MM |`MM=42.010565` |The exact monoisotopic mass shift, with at least five decimals. It SHOULD be used only when the chemical formula is not known.
 |Target site |TS |`TS=N[^P][ST]` |A regular expression for complex site rules.
 |===
+
+The site (`TA`) and the position (`PP`) follow the specificities of Unimod, which records each as a site (a residue, or `N-term` or `C-term`) and a position. Examples:
+
+[cols="3,4", options="header"]
+|===
+|Modification |Value
+
+|Protein N-terminal acetylation, any residue |`NT=Acetyl;AC=UNIMOD:1;PP=Protein N-term;MT=variable`
+|Lysine acetylation |`NT=Acetyl;AC=UNIMOD:1;TA=K;MT=variable`
+|TMT on every peptide N-terminus |`NT=TMT6plex;AC=UNIMOD:737;PP=Any N-term;MT=fixed`
+|Pyro-glu from glutamine at the peptide N-terminus |`NT=Gln->pyro-Glu;AC=UNIMOD:28;TA=Q;PP=Any N-term;MT=variable`
+|Protein C-terminal amidation |`NT=Amidated;AC=UNIMOD:2;PP=Protein C-term;MT=variable`
+|===
+
+A position written in `TA` (for example `TA=Protein N-term` or `TA=K,Protein N-term`) is not valid: write the residues in `TA` and the position in `PP`, one column per position. A modification at a residue and at a terminus (TMT on lysine and on the peptide N-terminus) takes two columns.
 
 [[validation]]
 == Validating SDRF Files

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- `comment[modification parameters]`: `TA` holds residues only and a position goes in `PP`; `TA=N-term`/`TA=C-term` (the Unimod site of a terminal modification) is the same as leaving `TA` out; a position written in `TA` (`TA=Protein N-term`) is not valid. The section gives examples for protein N-terminal acetylation, lysine acetylation, TMT, pyro-glu and protein C-terminal amidation.
 - The specification lists its documents and their status: the specification and the YAML templates are normative; the supplementary documents S1-S5 are informative.
 - The supplementary PDFs are numbered S1-S5, say on their cover that they are supplementary, and are published in `psi-document/v<version>/supplementary-information/`. Links between the PDFs point to the published PDFs.
 - Links between the PDFs point to the PDFs on the documentation site (sdrf.quantms.org/psi-document), which opens them at the linked section; GitHub serves them as downloads and drops the section. The links to the template files point to the sdrf-templates repository; the old `sdrf-proteomics/templates` path no longer exists.
