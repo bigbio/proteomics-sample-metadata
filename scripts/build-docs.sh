@@ -156,6 +156,10 @@ cp site/js/sdrf-builder.js "$OUTPUT_DIR/js/"
 cp -r sdrf-proteomics/images/* "$OUTPUT_DIR/images/" 2>/dev/null || true
 cp -r images/* "$OUTPUT_DIR/images/" 2>/dev/null || true
 
+# Copy spec assets (figures referenced as assets/... in the AsciiDoc sources)
+mkdir -p "$OUTPUT_DIR/assets"
+cp sdrf-proteomics/assets/*.svg "$OUTPUT_DIR/assets/"
+
 # Copy static HTML pages
 echo "Copying static pages..."
 cp site/index.html "$OUTPUT_DIR/"
