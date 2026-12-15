@@ -174,6 +174,8 @@ def merge_columns(
             else:
                 # New column
                 merged_columns[col_name] = copy.deepcopy(col)
+                # Provenance: the template that first defined the column
+                merged_columns[col_name]["origin_template"] = tname
             # Update source_template to this template (last one to define/override)
             merged_columns[col_name]["source_template"] = tname
 
