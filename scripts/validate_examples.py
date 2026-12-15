@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Validate the SDRF examples against the templates listed in examples/manifest.tsv.
+"""
+Validate the SDRF examples against the templates listed in examples/manifest.tsv.
 
 Status ``checked``: the file must pass with all listed templates.
 Status ``historical``: the file predates 2.0.0; it must pass with ms-proteomics
@@ -9,7 +10,7 @@ Every SDRF file under examples/ must be listed in the manifest.
 """
 
 import csv
-import subprocess
+import subprocess  # nosec B404 - runs parse_sdrf with a fixed argument list
 import sys
 from pathlib import Path
 
@@ -21,7 +22,7 @@ def validate(path, templates, extra):
     cmd = ["parse_sdrf", "validate-sdrf", "-s", str(path), *extra]
     for template in templates:
         cmd += ["-t", template]
-    return subprocess.run(cmd, check=False).returncode
+    return subprocess.run(cmd, check=False).returncode  # nosec B603 - no shell, fixed command
 
 
 def main():
