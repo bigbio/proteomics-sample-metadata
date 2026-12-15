@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""
-Validate the SDRF examples against the templates listed in examples/manifest.tsv.
+"""Validate the SDRF examples against the templates listed in examples/manifest.tsv."""
 
-Status ``checked``: the file must pass with all listed templates.
-Status ``historical``: the file predates 2.0.0; it must pass with ms-proteomics
-and its failure with the listed templates is reported as a warning.
-Status ``failing``: the file is reported as a warning and not validated.
-Every SDRF file under examples/ must be listed in the manifest.
-"""
+# Status ``checked``: the file must pass with all listed templates.
+# Status ``historical``: the file predates 2.0.0; it must pass with ms-proteomics
+# and its failure with the listed templates is reported as a warning.
+# Status ``failing``: the file is reported as a warning and not validated.
+# Every SDRF file under examples/ must be listed in the manifest.
 
 import csv
 import subprocess  # nosec B404 - runs parse_sdrf with a fixed argument list
