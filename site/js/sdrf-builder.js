@@ -256,9 +256,13 @@
         }
 
         // Template declarations are on by default and removable like recommended columns
-        if (allColMap[TEMPLATE_DECLARATION]) {
-            var declCol = Object.assign({}, allColMap[TEMPLATE_DECLARATION], { requirement: 'recommended' });
-            allColMap[TEMPLATE_DECLARATION] = declCol;
+        var declarationColumn = Object.prototype.hasOwnProperty.call(allColMap, TEMPLATE_DECLARATION)
+            ? Object.getOwnPropertyDescriptor(allColMap, TEMPLATE_DECLARATION).value : null;
+        if (declarationColumn) {
+            Object.defineProperty(allColMap, TEMPLATE_DECLARATION, {
+                value: Object.assign({}, declarationColumn, { requirement: 'recommended' }),
+                enumerable: true, writable: true, configurable: true
+            });
         }
 
         // Store full template column map for the picker to use
