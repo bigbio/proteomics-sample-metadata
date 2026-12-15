@@ -28,6 +28,7 @@ def inline(text: str) -> str:
 
 
 def page(title: str, css: str, body: str) -> str:
+    """Return a complete HTML page with the site stylesheet."""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -50,44 +51,57 @@ def page(title: str, css: str, body: str) -> str:
 """
 
 
-def version_page(folder: Path) -> str:
-    readme = folder / "README.md"
+def readme_table(readme: Path) -> tuple[list[list[str]], list[str]]:
+    """Return the table rows and the other paragraphs of a version's README.md."""
     rows, notes = [], []
-    if readme.exists():
-        for line in readme.read_text(encoding="utf-8").splitlines():
-            if line.startswith("|"):
-                cells = [c.strip() for c in line.strip().strip("|").split("|")]
-                if cells and not set(cells[0]) <= set("-: "):
-                    rows.append(cells)
-            elif line.strip() and not line.startswith("#"):
-                notes.append(line.strip())
-    else:
-        rows.append(["File"])
-        files = sorted(
-            p for p in folder.rglob("*") if p.suffix.lower() in {".pdf", ".docx"}
-        )
-        rows += [[f"[{p.name}]({p.relative_to(folder).as_posix()})"] for p in files]
-    head = "".join(f"<th>{inline(c)}</th>" for c in rows[0]) if rows else ""
+    for line in readme.read_text(encoding="utf-8").splitlines():
+        if line.startswith("|"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if not set(cells[0]) <= set("-: "):
+                rows.append(cells)
+        elif line.strip() and not line.startswith("#"):
+            notes.append(line.strip())
+    return rows, notes
+
+
+def file_table(folder: Path) -> list[list[str]]:
+    """Return a one-column table of the PDF and DOCX files in a folder."""
+    files = sorted(
+        p for p in folder.rglob("*") if p.suffix.lower() in {".pdf", ".docx"}
+    )
+    return [["File"]] + [
+        [f"[{p.name}]({p.relative_to(folder).as_posix()})"] for p in files
+    ]
+
+
+def version_page(folder: Path) -> str:
+    """Return the index page of one version folder."""
+    readme = folder / "README.md"
+    rows, notes = readme_table(readme) if readme.exists() else (file_table(folder), [])
+    head = "".join(f"<th>{inline(c)}</th>" for c in rows[0])
     body_rows = "\n".join(
         "<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in rows[1:]
     )
+    paragraphs = "".join(f"<p>{inline(n)}</p>" for n in notes)
     title = f"SDRF-Proteomics {folder.name}"
     body = f"""<p><a href="../index.html">All versions</a> · <a href="../../index.html">SDRF-Proteomics home</a></p>
 <h1>{html.escape(title)}</h1>
 <table><thead><tr>{head}</tr></thead><tbody>
 {body_rows}
 </tbody></table>
-{"".join(f"<p>{inline(n)}</p>" for n in notes)}"""
+{paragraphs}"""
     return page(title, "../../css/style.css", body)
 
 
 def version_key(name: str) -> tuple:
+    """Sort key for folder names such as v2.0.0."""
     return tuple(
         int(x) if x.isdigit() else 0 for x in re.split(r"[.\-]", name.lstrip("v"))
     )
 
 
 def main() -> None:
+    """Write the index pages under the folder given on the command line."""
     root = Path(sys.argv[1])
     versions = sorted(
         (d for d in root.iterdir() if d.is_dir() and d.name.startswith("v")),
