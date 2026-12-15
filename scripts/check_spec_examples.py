@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""
-Check that each annotated example linked in sdrf-proteomics/README.adoc shows its advertised design.
+"""Check that each annotated example in the specification shows its advertised design."""
 
-Usage: python scripts/check_spec_examples.py   (needs network access)
-"""
+# Usage: python scripts/check_spec_examples.py   (needs network access)
 
 import csv
 import io
