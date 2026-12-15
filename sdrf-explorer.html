@@ -321,7 +321,7 @@
             <div class="datasets-grid" id="datasetsGrid"></div>
             <div class="datasets-table-wrapper" id="datasetsTableWrapper">
                 <table id="datasetsTable">
-                    <thead><tr><th>ID</th><th>Samples</th><th>Organisms</th><th>Experiment</th><th>Label</th><th>Template</th></tr></thead>
+                    <thead><tr><th>ID</th><th>Rows</th><th>Organisms</th><th>Experiment</th><th>Label</th><th>Template</th></tr></thead>
                     <tbody id="datasetsTableBody"></tbody>
                 </table>
             </div>
@@ -340,6 +340,7 @@
                 <div class="viewer-table-wrapper">
                     <table id="viewerTable"><thead id="viewerTableHead"></thead><tbody id="viewerTableBody"></tbody></table>
                 </div>
+                <div id="viewerRowInfo" style="margin: 8px 0; font-size: 0.9em;"></div>
                 <div class="viewer-links" id="viewerLinks"></div>
             </div>
         </div>
@@ -404,13 +405,17 @@
             };
         }
 
-        function findDataset(id, rawUrl) {
+        function findDataset(id, rawUrl, file) {
             if (!indexData) return null;
             if (rawUrl) {
                 const byUrl = indexData.datasets.find((dataset) => dataset.raw_url === rawUrl);
                 if (byUrl) return byUrl;
             }
             const matches = indexData.datasets.filter((dataset) => dataset.id === id);
+            if (file) {
+                const byFile = matches.find((dataset) => dataset.file === file);
+                if (byFile) return byFile;
+            }
             return matches.find((dataset) => dataset.file === `${id}.sdrf.tsv`) || matches[0] || null;
         }
 
@@ -458,9 +463,11 @@
         }
 
         function checkUrlParameters() {
-            const viewParam = new URLSearchParams(window.location.search).get('view');
+            const params = new URLSearchParams(window.location.search);
+            const viewParam = params.get('view');
             if (!viewParam) return;
-            const dataset = findDataset(viewParam);
+            // Optional &file=<name>.sdrf.tsv selects one SDRF when an accession has several.
+            const dataset = findDataset(viewParam, null, params.get('file'));
             if (dataset) viewDataset(dataset.raw_url, dataset.id);
         }
 
@@ -472,7 +479,9 @@
             document.getElementById('statsDashboard').innerHTML = `
                 <div class="stat-card primary"><div class="stat-value">${(stats.total_accessions ?? stats.total_datasets ?? 0).toLocaleString()}</div><div class="stat-label">Dataset Accessions</div></div>
                 <div class="stat-card primary"><div class="stat-value">${(stats.total_sdrf_files ?? stats.total_datasets ?? 0).toLocaleString()}</div><div class="stat-label">SDRF Files</div></div>
-                <div class="stat-card primary"><div class="stat-value">${(stats.total_samples ?? 0).toLocaleString()}</div><div class="stat-label">Total Samples</div></div>
+                <div class="stat-card primary"><div class="stat-value">${(stats.total_samples ?? 0).toLocaleString()}</div><div class="stat-label">SDRF Rows</div></div>
+                ${stats.total_sources_per_file != null ? `<div class="stat-card" title="Sum over SDRF files of the distinct source names in each file; names are not deduplicated across files"><div class="stat-value">${stats.total_sources_per_file.toLocaleString()}</div><div class="stat-label">Source Names (per-file sum)</div></div>` : ''}
+                ${stats.total_data_files_per_file != null ? `<div class="stat-card" title="Sum over SDRF files of the distinct data files in each file"><div class="stat-value">${stats.total_data_files_per_file.toLocaleString()}</div><div class="stat-label">Data Files (per-file sum)</div></div>` : ''}
                 <div class="stat-card"><div class="stat-value">${uniqueOrganisms.toLocaleString()}</div><div class="stat-label">Unique Organisms</div></div>
                 <div class="stat-card"><div class="stat-value">${uniqueInstruments.toLocaleString()}</div><div class="stat-label">Instruments</div></div>
                 <div class="stat-card"><div class="stat-value">${uniqueDiseases.toLocaleString()}</div><div class="stat-label">Diseases Studied</div></div>
@@ -509,10 +518,10 @@
                 count
             }));
             document.getElementById('chartsSection').innerHTML = [
-                renderBarChart('Top Organisms (by samples)', topOrganisms, ''),
+                renderBarChart('Top Organisms (by rows)', topOrganisms, ''),
                 renderBarChart('Experiment Types (by datasets)', expTypes, 'secondary'),
                 renderBarChart('Labeling Strategies (by datasets)', labelTypes, 'tertiary'),
-                renderBarChart('Top Instruments (by samples)', topInstruments, '')
+                renderBarChart('Top Instruments (by rows)', topInstruments, '')
             ].join('');
         }
 
@@ -575,7 +584,7 @@
             document.getElementById('datasetsTableWrapper').classList.remove('visible');
             document.getElementById('datasetsGrid').innerHTML = datasets.map((dataset) => `
                 <div class="dataset-card" data-dataset-id="${escapeHtml(dataset.id)}" data-raw-url="${escapeHtml(dataset.raw_url)}">
-                    <div class="dataset-header"><span class="dataset-id">${escapeHtml(dataset.id)}</span><span class="dataset-samples">${dataset.num_samples.toLocaleString()} samples</span></div>
+                    <div class="dataset-header"><span class="dataset-id">${escapeHtml(dataset.id)}</span><span class="dataset-samples">${dataset.num_samples.toLocaleString()} rows</span></div>
                     <div class="dataset-meta">
                         <span class="meta-tag experiment">${escapeHtml(dataset.experiment_type)}</span>
                         <span class="meta-tag label">${escapeHtml(dataset.label_type)}</span>
@@ -656,7 +665,8 @@
         }
 
         async function viewDataset(url, id) {
-            document.getElementById('modalTitle').textContent = id;
+            const shown = findDataset(id, url);
+            document.getElementById('modalTitle').textContent = shown ? `${id} \u2014 ${shown.file}` : id;
             document.getElementById('viewerModal').classList.add('visible');
             document.getElementById('viewerMetadata').style.display = '';
             document.getElementById('viewerMetadata').innerHTML = '<p>Loading...</p>';
@@ -685,6 +695,10 @@
             }
         }
 
+        const PREVIEW_ROWS = 100;
+        let viewerAllRows = [];
+        let viewerHeaders = [];
+
         function parseAndDisplaySDRF(content) {
             const lines = content.trim().split('\n');
             const metadata = {};
@@ -702,9 +716,20 @@
                 document.getElementById('viewerMetadata').style.display = 'none';
             }
             const headers = (lines[dataStart] || '').split('\t');
-            const rows = lines.slice(dataStart + 1).filter((line) => line.trim()).slice(0, 100).map((line) => line.split('\t'));
+            viewerAllRows = lines.slice(dataStart + 1).filter((line) => line.trim()).map((line) => line.split('\t'));
+            viewerHeaders = headers;
             document.getElementById('viewerTableHead').innerHTML = `<tr>${headers.map((header) => `<th>${escapeHtml(header)}</th>`).join('')}</tr>`;
-            document.getElementById('viewerTableBody').innerHTML = rows.map((row) => `<tr>${headers.map((_, index) => `<td title="${escapeHtml(row[index] || '')}">${escapeHtml(row[index] || '')}</td>`).join('')}</tr>`).join('');
+            renderViewerRows(PREVIEW_ROWS);
+        }
+
+        function renderViewerRows(limit) {
+            const rows = viewerAllRows.slice(0, limit);
+            document.getElementById('viewerTableBody').innerHTML = rows.map((row) => `<tr>${viewerHeaders.map((_, index) => `<td title="${escapeHtml(row[index] || '')}">${escapeHtml(row[index] || '')}</td>`).join('')}</tr>`).join('');
+            const info = document.getElementById('viewerRowInfo');
+            const total = viewerAllRows.length;
+            info.innerHTML = rows.length < total
+                ? `Showing ${rows.length.toLocaleString()} of ${total.toLocaleString()} rows <button type="button" class="viewer-link-btn secondary" onclick="renderViewerRows(Infinity)">Show all rows</button>`
+                : `Showing all ${total.toLocaleString()} rows`;
         }
 
         function closeModal() {
