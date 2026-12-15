@@ -94,9 +94,7 @@
         if (state.technology) ids.push(state.technology);
         if (state.organism) ids.push(state.organism);
         if (state.technology === 'ms-proteomics') {
-            for (var i = 0; i < state.experiments.length; i++) {
-                ids.push(state.experiments[i]);
-            }
+            ids = ids.concat(state.experiments);
         }
         return ids;
     }
