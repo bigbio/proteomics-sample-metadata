@@ -203,21 +203,17 @@
 
     function mergeColumnDefinitions(prev, next) {
         var winner = specificity(next) >= specificity(prev) ? next : prev;
-        var merged = {};
-        for (var key in winner) merged[key] = winner[key];
+        var merged = Object.assign({}, winner);
         var rp = REQUIREMENT_RANK[prev.requirement || 'optional'] || 0;
         var rn = REQUIREMENT_RANK[next.requirement || 'optional'] || 0;
         merged.requirement = rn > rp ? next.requirement : prev.requirement;
-        var seen = {};
-        var validators = [];
-        var all = (prev.validators || []).concat(next.validators || []);
-        for (var v = 0; v < all.length; v++) {
-            var sig = JSON.stringify(all[v]);
-            if (seen[sig]) continue;
-            seen[sig] = true;
-            validators.push(all[v]);
-        }
-        merged.validators = validators;
+        var signatures = [];
+        merged.validators = (prev.validators || []).concat(next.validators || []).filter(function (validator) {
+            var sig = JSON.stringify(validator);
+            if (signatures.indexOf(sig) !== -1) return false;
+            signatures.push(sig);
+            return true;
+        });
         return merged;
     }
 
@@ -233,13 +229,12 @@
         // Columns that selected templates exclude by origin (e.g. metaproteomics
         // drops everything inherited from sample-metadata)
         var excludedOrigins = [];
-        var excludeRules = (builderData.combination_rules || {}).excludes || {};
-        for (var x = 0; x < templateIds.length; x++) {
-            var rules = excludeRules[templateIds[x]] || [];
-            for (var xr = 0; xr < rules.length; xr++) {
-                excludedOrigins = excludedOrigins.concat(rules[xr].templates || []);
-            }
-        }
+        var excludeRules = new Map(Object.entries((builderData.combination_rules || {}).excludes || {}));
+        templateIds.forEach(function (templateId) {
+            (excludeRules.get(templateId) || []).forEach(function (rule) {
+                excludedOrigins = excludedOrigins.concat(rule.templates || []);
+            });
+        });
 
         // Collect ALL template columns (for picker) and build resolved column set
         var allColMap = {};   // all columns from templates (for picker reference)
@@ -262,9 +257,7 @@
 
         // Template declarations are on by default and removable like recommended columns
         if (allColMap[TEMPLATE_DECLARATION]) {
-            var declCol = {};
-            for (var dk in allColMap[TEMPLATE_DECLARATION]) declCol[dk] = allColMap[TEMPLATE_DECLARATION][dk];
-            declCol.requirement = 'recommended';
+            var declCol = Object.assign({}, allColMap[TEMPLATE_DECLARATION], { requirement: 'recommended' });
             allColMap[TEMPLATE_DECLARATION] = declCol;
         }
 
@@ -281,14 +274,14 @@
             if (colName === TEMPLATE_DECLARATION) {
                 // One declaration column per selected template: NT=<name>;VV=v<version>
                 if (state.removedColumns.indexOf(colName) !== -1) continue;
-                for (var di = 0; di < templateIds.length; di++) {
-                    var declTmpl = builderData.templates[templateIds[di]];
-                    if (!declTmpl || !declTmpl.version) continue;
-                    var decl = {};
-                    for (var dkey in col2) decl[dkey] = col2[dkey];
-                    decl.example_value = 'NT=' + templateIds[di] + ';VV=v' + declTmpl.version;
-                    result.push(decl);
-                }
+                var templatesById = new Map(Object.entries(builderData.templates));
+                templateIds.forEach(function (templateId) {
+                    var declTmpl = templatesById.get(templateId);
+                    if (!declTmpl || !declTmpl.version) return;
+                    result.push(Object.assign({}, col2, {
+                        example_value: 'NT=' + templateId + ';VV=v' + declTmpl.version
+                    }));
+                });
                 continue;
             }
             if (req === 'optional') {
@@ -324,14 +317,12 @@
         var affExamples = state.technology === 'affinity-proteomics'
             ? AFFINITY_EXAMPLES[state.affinitySubtype || 'generic'] : null;
         if (affExamples) {
-            for (var ae = 0; ae < result.length; ae++) {
-                if (affExamples[result[ae].name]) {
-                    var acopy = {};
-                    for (var akey in result[ae]) acopy[akey] = result[ae][akey];
-                    acopy.example_value = affExamples[result[ae].name];
-                    result[ae] = acopy;
-                }
-            }
+            var affMap = new Map(Object.entries(affExamples));
+            result = result.map(function (column) {
+                return affMap.has(column.name)
+                    ? Object.assign({}, column, { example_value: affMap.get(column.name) })
+                    : column;
+            });
         }
 
         // Apply organism-specific example overrides (shallow copy to avoid mutating JSON)
@@ -512,18 +503,13 @@
     function rerenderGrid(containerId, options, onSelect, isMulti) {
         var container = document.getElementById(containerId);
         if (!container) return;
-        var kept = [];
-        var selected = container.querySelectorAll('.option-card.selected');
-        for (var i = 0; i < selected.length; i++) {
-            kept.push(selected[i].getAttribute('data-id'));
-        }
+        var kept = Array.prototype.map.call(container.querySelectorAll('.option-card.selected'), function (card) {
+            return card.getAttribute('data-id');
+        });
         renderOptionGrid(containerId, options, onSelect, isMulti);
-        var cards = container.querySelectorAll('.option-card');
-        for (var c = 0; c < cards.length; c++) {
-            if (kept.indexOf(cards[c].getAttribute('data-id')) !== -1) {
-                cards[c].classList.add('selected');
-            }
-        }
+        Array.prototype.forEach.call(container.querySelectorAll('.option-card'), function (card) {
+            if (kept.indexOf(card.getAttribute('data-id')) !== -1) card.classList.add('selected');
+        });
     }
 
     function onTechnologySelect(id, card, container) {
