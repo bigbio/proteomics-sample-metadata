@@ -94,7 +94,7 @@ def version_page(folder: Path) -> str:
 
 
 def version_key(name: str) -> tuple:
-    """Sort key for folder names such as v2.0.0."""
+    """Return the sort key of a folder name such as v2.0.0."""
     return tuple(
         int(x) if x.isdigit() else 0 for x in re.split(r"[.\-]", name.lstrip("v"))
     )
