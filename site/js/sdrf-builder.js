@@ -88,19 +88,49 @@
        Combination rules
        --------------------------------------------------------------- */
 
+    // Every template currently selected, across all UI sections
+    function selectedTemplateIds() {
+        var ids = [];
+        if (state.technology) ids.push(state.technology);
+        if (state.organism) ids.push(state.organism);
+        if (state.technology === 'ms-proteomics') {
+            for (var i = 0; i < state.experiments.length; i++) {
+                ids.push(state.experiments[i]);
+            }
+        }
+        return ids;
+    }
+
+    // Single-select sections replace their own choice, so members of the
+    // same section never block each other.
+    function inSameSingleSelect(a, b) {
+        var sections = [TECHNOLOGY_OPTIONS, ORGANISM_OPTIONS];
+        for (var s = 0; s < sections.length; s++) {
+            var hasA = false;
+            var hasB = false;
+            for (var i = 0; i < sections[s].length; i++) {
+                if (sections[s][i].id === a) hasA = true;
+                if (sections[s][i].id === b) hasB = true;
+            }
+            if (hasA && hasB) return true;
+        }
+        return false;
+    }
+
     function isDisabledByRules(templateId) {
-        if (!builderData || !builderData.combination_rules) return null;
+        if (!builderData || !builderData.combination_rules || !templateId) return null;
         var groups = builderData.combination_rules.mutually_exclusive;
         if (!groups) return null;
+        var selected = selectedTemplateIds();
         for (var i = 0; i < groups.length; i++) {
             var group = groups[i];
             var members = group.templates || group;
             if (members.indexOf(templateId) === -1) continue;
-            // check if another member is already selected
+            // check if another member is already selected in any section
             for (var j = 0; j < members.length; j++) {
                 var m = members[j];
-                if (m === templateId) continue;
-                if (state.experiments.indexOf(m) !== -1) {
+                if (m === templateId || inSameSingleSelect(templateId, m)) continue;
+                if (selected.indexOf(m) !== -1) {
                     return group.reason || ('Cannot combine with ' + m);
                 }
             }
@@ -135,21 +165,88 @@
     };
 
     /* ---------------------------------------------------------------
+       Affinity platform example overrides (no mass spectrometry values)
+       --------------------------------------------------------------- */
+    var AFFINITY_EXAMPLES = {
+        'olink': {
+            'technology type': 'protein expression profiling by antibody array',
+            'comment[platform]': 'Olink Target 96',
+            'comment[panel name]': 'Target 96 Inflammation',
+            'comment[quantification unit]': 'NPX',
+            'comment[dilution]': 'not applicable',
+            'comment[normalization method]': 'plate control normalized',
+            'comment[data file]': 'olink_npx.csv'
+        },
+        'somascan': {
+            'technology type': 'protein expression profiling by aptamer array',
+            'comment[platform]': 'SomaScan Assay 11K',
+            'comment[panel name]': 'SomaScan 11K',
+            'comment[quantification unit]': 'RFU',
+            'comment[dilution]': '0.005%',
+            'comment[normalization method]': 'median normalization',
+            'comment[instrument]': 'not applicable',
+            'comment[data file]': 'raw_data.adat'
+        },
+        'generic': {
+            'technology type': 'protein expression profiling by antibody array',
+            'comment[platform]': 'NULISAseq',
+            'comment[panel name]': 'NULISAseq Inflammation Panel 250',
+            'comment[quantification unit]': 'NPQ',
+            'comment[dilution]': 'not applicable',
+            'comment[normalization method]': 'median normalization',
+            'comment[data file]': 'sample1.csv'
+        }
+    };
+
+    var REQUIREMENT_RANK = { optional: 0, recommended: 1, required: 2, mandatory: 2 };
+    var TEMPLATE_DECLARATION = 'comment[sdrf template]';
+
+    // Merge one column defined by several selected templates: strictest
+    // requirement, union of validators, and the most specific definition
+    // (deepest source template) supplies the other fields, e.g. the default.
+    function specificity(col) {
+        var tmpl = builderData.templates[col.source_template];
+        return tmpl && tmpl.inheritance_chain ? tmpl.inheritance_chain.length : 0;
+    }
+
+    function mergeColumnDefinitions(prev, next) {
+        var winner = specificity(next) >= specificity(prev) ? next : prev;
+        var merged = {};
+        for (var key in winner) merged[key] = winner[key];
+        var rp = REQUIREMENT_RANK[prev.requirement || 'optional'] || 0;
+        var rn = REQUIREMENT_RANK[next.requirement || 'optional'] || 0;
+        merged.requirement = rn > rp ? next.requirement : prev.requirement;
+        var seen = {};
+        var validators = [];
+        var all = (prev.validators || []).concat(next.validators || []);
+        for (var v = 0; v < all.length; v++) {
+            var sig = JSON.stringify(all[v]);
+            if (seen[sig]) continue;
+            seen[sig] = true;
+            validators.push(all[v]);
+        }
+        merged.validators = validators;
+        return merged;
+    }
+
+    /* ---------------------------------------------------------------
        Column resolution
        --------------------------------------------------------------- */
 
     function resolveColumns() {
         if (!builderData || !state.technology) return [];
 
-        var templateIds = [state.technology];
-        if (state.organism) templateIds.push(state.organism);
-        if (state.technology === 'ms-proteomics') {
-            for (var i = 0; i < state.experiments.length; i++) {
-                templateIds.push(state.experiments[i]);
+        var templateIds = selectedTemplateIds();
+
+        // Columns that selected templates exclude by origin (e.g. metaproteomics
+        // drops everything inherited from sample-metadata)
+        var excludedOrigins = [];
+        var excludeRules = (builderData.combination_rules || {}).excludes || {};
+        for (var x = 0; x < templateIds.length; x++) {
+            var rules = excludeRules[templateIds[x]] || [];
+            for (var xr = 0; xr < rules.length; xr++) {
+                excludedOrigins = excludedOrigins.concat(rules[xr].templates || []);
             }
-        }
-        if (state.technology === 'affinity-proteomics' && state.affinitySubtype) {
-            templateIds.push(state.affinitySubtype);
         }
 
         // Collect ALL template columns (for picker) and build resolved column set
@@ -161,11 +258,22 @@
             if (!tmpl || !tmpl.columns) continue;
             for (var c = 0; c < tmpl.columns.length; c++) {
                 var col = tmpl.columns[c];
+                if (col.origin_template && excludedOrigins.indexOf(col.origin_template) !== -1) continue;
                 if (!allColMap[col.name]) {
                     allColOrder.push(col.name);
+                    allColMap[col.name] = col;
+                } else {
+                    allColMap[col.name] = mergeColumnDefinitions(allColMap[col.name], col);
                 }
-                allColMap[col.name] = col;
             }
+        }
+
+        // Template declarations are on by default and removable like recommended columns
+        if (allColMap[TEMPLATE_DECLARATION]) {
+            var declCol = {};
+            for (var dk in allColMap[TEMPLATE_DECLARATION]) declCol[dk] = allColMap[TEMPLATE_DECLARATION][dk];
+            declCol.requirement = 'recommended';
+            allColMap[TEMPLATE_DECLARATION] = declCol;
         }
 
         // Store full template column map for the picker to use
@@ -178,6 +286,19 @@
             var colName = allColOrder[k];
             var col2 = allColMap[colName];
             var req = col2.requirement || 'optional';
+            if (colName === TEMPLATE_DECLARATION) {
+                // One declaration column per selected template: NT=<name>;VV=v<version>
+                if (state.removedColumns.indexOf(colName) !== -1) continue;
+                for (var di = 0; di < templateIds.length; di++) {
+                    var declTmpl = builderData.templates[templateIds[di]];
+                    if (!declTmpl || !declTmpl.version) continue;
+                    var decl = {};
+                    for (var dkey in col2) decl[dkey] = col2[dkey];
+                    decl.example_value = 'NT=' + templateIds[di] + ';VV=v' + declTmpl.version;
+                    result.push(decl);
+                }
+                continue;
+            }
             if (req === 'optional') {
                 // Only include if user explicitly added it
                 if (state.addedOptionals.indexOf(colName) === -1) continue;
@@ -207,6 +328,20 @@
             }
         }
 
+        // Affinity platform defaults replace the MS-oriented base examples
+        var affExamples = state.technology === 'affinity-proteomics'
+            ? AFFINITY_EXAMPLES[state.affinitySubtype || 'generic'] : null;
+        if (affExamples) {
+            for (var ae = 0; ae < result.length; ae++) {
+                if (affExamples[result[ae].name]) {
+                    var acopy = {};
+                    for (var akey in result[ae]) acopy[akey] = result[ae][akey];
+                    acopy.example_value = affExamples[result[ae].name];
+                    result[ae] = acopy;
+                }
+            }
+        }
+
         // Apply organism-specific example overrides (shallow copy to avoid mutating JSON)
         var orgExamples = state.organism ? ORGANISM_EXAMPLES[state.organism] : null;
         if (orgExamples) {
@@ -230,12 +365,15 @@
             var fvName = 'factor value[' + bare + ']';
             // Find matching characteristics column for example value
             var fvExample = '';
+            var fvFound = false;
             for (var fx = 0; fx < result.length; fx++) {
                 if (result[fx].name === charName) {
                     fvExample = result[fx].example_value || '';
+                    fvFound = true;
                     break;
                 }
             }
+            if (!fvFound) continue; // characteristic no longer in the selection
             factorCols.push({
                 name: fvName,
                 description: 'Experimental variable: ' + bare,
@@ -378,9 +516,28 @@
        Step handlers
        --------------------------------------------------------------- */
 
+    // Re-render a grid (to refresh disabled states) and keep its selection
+    function rerenderGrid(containerId, options, onSelect, isMulti) {
+        var container = document.getElementById(containerId);
+        if (!container) return;
+        var kept = [];
+        var selected = container.querySelectorAll('.option-card.selected');
+        for (var i = 0; i < selected.length; i++) {
+            kept.push(selected[i].getAttribute('data-id'));
+        }
+        renderOptionGrid(containerId, options, onSelect, isMulti);
+        var cards = container.querySelectorAll('.option-card');
+        for (var c = 0; c < cards.length; c++) {
+            if (kept.indexOf(cards[c].getAttribute('data-id')) !== -1) {
+                cards[c].classList.add('selected');
+            }
+        }
+    }
+
     function onTechnologySelect(id, card, container) {
         selectOption(id, card, container, false);
         state.technology = id;
+        state.organism = null; // the organism grid is re-rendered without a selection
         state.experiments = [];
         state.affinitySubtype = null;
         state.addedOptionals = [];
@@ -408,6 +565,9 @@
     function onOrganismSelect(id, card, container) {
         selectOption(id, card, container, false);
         state.organism = id; // null for Skip
+        if (state.technology === 'ms-proteomics') {
+            rerenderGrid('experiment-options', MS_EXPERIMENT_OPTIONS, onExperimentSelect, true);
+        }
         showStep('step-customize');
         showStep('step-factors');
         scrollTo('step-customize');
@@ -429,6 +589,8 @@
                 cards[i].classList.add('selected');
             }
         }
+        // organisms that clash with the experiments (e.g. metaproteomics) are disabled
+        rerenderGrid('organism-options', ORGANISM_OPTIONS, onOrganismSelect, false);
 
         showStep('step-customize');
         showStep('step-factors');

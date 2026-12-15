@@ -69,6 +69,7 @@ def _serialize_column(col: dict) -> dict:
         "allow_not_applicable": col.get("allow_not_applicable", False),
         "allow_not_available": col.get("allow_not_available", False),
         "source_template": col.get("source_template", ""),
+        "origin_template": col.get("origin_template", ""),
         "validators": _compact_validators(col.get("validators")),
         "example_value": _example_value(col),
     }
@@ -104,30 +105,36 @@ def _extract_combination_rules(
     }
 
 
-def _load_terms(repo_root: Path) -> list[dict]:
-    """Load sdrf-terms.tsv from known locations."""
-    candidates = [
-        repo_root / "sdrf-proteomics" / "metadata-guidelines" / "sdrf-terms.tsv",
-        repo_root / "local-info" / "demo_web" / "sdrf-terms.tsv",
-    ]
-    terms_path = None
-    for p in candidates:
-        if p.exists():
-            terms_path = p
-            break
+TERM_TYPES = ("characteristics", "comment", "anchor column")
 
-    if terms_path is None:
-        print("Warning: sdrf-terms.tsv not found, terms list will be empty.")
+
+def _term_header(term: str, term_type: str) -> str:
+    """Return the SDRF column header for a bare term and its type."""
+    if term_type in ("characteristics", "comment"):
+        return f"{term_type}[{term}]"
+    return term  # anchor columns are used as they are
+
+
+def _load_terms(repo_root: Path) -> list[dict]:
+    """Load the terms catalogue from sdrf-proteomics/TERMS.tsv."""
+    terms_path = repo_root / "sdrf-proteomics" / "TERMS.tsv"
+    if not terms_path.exists():
+        print(f"Error: {terms_path} not found.", file=sys.stderr)
         return []
 
     terms: list[dict] = []
     with open(terms_path, newline="") as f:
         reader = csv.DictReader(f, delimiter="\t")
         for row in reader:
+            term = (row.get("term") or "").strip()
+            term_type = (row.get("type") or "").strip()
+            if not term or term_type not in TERM_TYPES:
+                continue
             terms.append(
                 {
-                    "term": row.get("term", ""),
-                    "type": row.get("type", ""),
+                    "term": _term_header(term, term_type),
+                    "name": term,
+                    "type": term_type,
                     "description": row.get("description", ""),
                     "values": row.get("values", ""),
                     "ontology_accession": row.get("ontology_term_accession", ""),
@@ -164,6 +171,7 @@ def main() -> None:
     for name, tpl in all_templates.items():
         templates_json[name] = {
             "description": tpl.get("description", ""),
+            "version": str(tpl.get("version", "")),
             "layer": tpl.get("layer"),
             "usable_alone": tpl.get("usable_alone", False),
             "extends": tpl.get("extends"),
@@ -177,6 +185,9 @@ def main() -> None:
 
     # Load terms
     terms = _load_terms(repo_root)
+    if not terms:
+        print("Error: the terms catalogue is empty.", file=sys.stderr)
+        sys.exit(1)
 
     # Write output
     output = {
