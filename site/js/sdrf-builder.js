@@ -103,16 +103,10 @@
     // same section never block each other.
     function inSameSingleSelect(a, b) {
         var sections = [TECHNOLOGY_OPTIONS, ORGANISM_OPTIONS];
-        for (var s = 0; s < sections.length; s++) {
-            var hasA = false;
-            var hasB = false;
-            for (var i = 0; i < sections[s].length; i++) {
-                if (sections[s][i].id === a) hasA = true;
-                if (sections[s][i].id === b) hasB = true;
-            }
-            if (hasA && hasB) return true;
-        }
-        return false;
+        return sections.some(function (options) {
+            var ids = options.map(function (option) { return option.id; });
+            return ids.indexOf(a) !== -1 && ids.indexOf(b) !== -1;
+        });
     }
 
     function isDisabledByRules(templateId) {
