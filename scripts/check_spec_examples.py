@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check that each annotated example linked in sdrf-proteomics/README.adoc shows its advertised design.
+"""
+Check that each annotated example linked in sdrf-proteomics/README.adoc shows its advertised design.
 
 Usage: python scripts/check_spec_examples.py   (needs network access)
 """
@@ -36,7 +37,10 @@ EXAMPLES = [
 def main():
     failed = 0
     for pxd, name, column, ok in EXAMPLES:
-        with urllib.request.urlopen(f"{BASE}/{pxd}/{name}") as response:
+        url = f"{BASE}/{pxd}/{name}"
+        if not url.startswith("https://"):
+            raise ValueError(f"unexpected URL scheme: {url}")
+        with urllib.request.urlopen(url) as response:  # nosec B310 - fixed https URL
             text = response.read().decode("utf-8-sig")
         rows = list(csv.reader(io.StringIO(text), delimiter="\t"))
         indexes = [
