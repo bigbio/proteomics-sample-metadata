@@ -172,6 +172,7 @@ cp sdrf-proteomics/TERMS.tsv "$OUTPUT_DIR/TERMS.tsv" 2>/dev/null || true
 # Publish the PDFs of the specification: GitHub serves repository files as downloads, so links
 # such as specification.pdf#row-uniqueness only open at the section when served from this site
 cp -r psi-document "$OUTPUT_DIR/"
+python3 scripts/build_psi_index.py "$OUTPUT_DIR/psi-document"
 
 # Auto-generate index.html template section from YAML
 echo "Updating index template section..."
