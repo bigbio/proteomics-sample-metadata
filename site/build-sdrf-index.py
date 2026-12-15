@@ -30,6 +30,10 @@ COLUMN_BUCKETS = (
     ('acquisition', ('comment[proteomics data acquisition method]',)),
     ('modification', ('comment[modification parameters]', 'comment[modification identifier]')),
     ('cleavage', ('comment[cleavage agent details]',)),
+    ('source', ('source name',)),
+    ('data_file', ('comment[data file]',)),
+    ('declared_template', ('comment[sdrf template]',)),
+    ('declared_version', ('comment[sdrf version]',)),
 )
 
 
@@ -187,6 +191,26 @@ def _count_terms(counter, values, extra_skip=()):
             counter[term] += 1
 
 
+def declared_templates(values):
+    """Return (names, versions) from ``NT=human;VV=v1.1.0`` or legacy ``human v1.1.0`` cells."""
+    names, versions = [], []
+    for value in values:
+        value = value.strip()
+        if not value or value.lower() in SKIP_VALUES:
+            continue
+        if 'NT=' in value:
+            name = parse_ontology_term(value)
+            match = re.search(r'VV=([^;]+)', value)
+            version = match.group(1).strip() if match else ''
+        else:
+            name, _, version = value.partition(' ')
+        if name not in names:
+            names.append(name)
+        if version and version not in versions:
+            versions.append(version)
+    return names, versions
+
+
 def dataset_entry(project_id, filename, parsed, file_count):
     collected = parsed['collected']
     organisms = _unique_terms(collected['organism'])
@@ -195,11 +219,22 @@ def dataset_entry(project_id, filename, parsed, file_count):
     acquisitions = _unique_terms(collected['acquisition'])
     template = parsed['metadata'].get('template') or 'unknown'
     version = parsed['metadata'].get('version') or 'unknown'
+    # Column declarations (comment[sdrf template] / comment[sdrf version]) win over preambles.
+    names, template_versions = declared_templates(collected['declared_template'])
+    spec_versions = _unique_terms(collected['declared_version'])
+    if names:
+        template = ', '.join(names)
+    if spec_versions:
+        version = spec_versions[0]
+    elif version == 'unknown' and template_versions:
+        version = template_versions[0]
 
     entry = {
         'id': project_id,
         'file': filename,
         'samples': parsed['num_rows'],
+        'sources': len({v for v in collected['source'] if v}),
+        'data_files': len({v for v in collected['data_file'] if v}),
         'columns': len(parsed['headers']),
         'experiment_type': classify_experiment(acquisitions),
         'label_type': classify_label(_unique_terms(collected['label'])),
@@ -236,6 +271,8 @@ def build_catalog(datasets_dir, datasets_repo, datasets_branch):
     cleavage_agents = Counter()
     pending = []
     total_samples = 0
+    total_sources = 0
+    total_data_files = 0
 
     counters = {
         'organism': organisms,
@@ -258,8 +295,11 @@ def build_catalog(datasets_dir, datasets_repo, datasets_branch):
         filename = os.path.basename(filepath)
         for bucket, counter in counters.items():
             _count_terms(counter, parsed['collected'][bucket], extra_skips.get(bucket, ()))
-        pending.append((project_id, dataset_entry(project_id, filename, parsed, 1)))
+        entry = dataset_entry(project_id, filename, parsed, 1)
+        pending.append((project_id, entry))
         total_samples += parsed['num_rows']
+        total_sources += entry['sources']
+        total_data_files += entry['data_files']
         if index % 500 == 0:
             print(f'Indexed {index} of {len(paths)} SDRF files...', flush=True)
 
@@ -274,7 +314,9 @@ def build_catalog(datasets_dir, datasets_repo, datasets_branch):
         'total_accessions': len(file_counts),
         'total_sdrf_files': len(datasets),
         'split_accessions': sum(1 for count in file_counts.values() if count > 1),
-        'total_samples': total_samples,
+        'total_samples': total_samples,  # SDRF rows; field name kept for catalog compatibility
+        'total_sources_per_file': total_sources,  # sum of per-file distinct source names
+        'total_data_files_per_file': total_data_files,  # sum of per-file distinct data files
         'organism_count': casefold_total(organisms),
         'instrument_count': casefold_total(instruments),
         'disease_count': casefold_total(diseases),
@@ -322,7 +364,7 @@ def main():
     stats = catalog['statistics']
     print(
         f"Generated SDRF catalog with {stats['total_accessions']} accessions, "
-        f"{stats['total_sdrf_files']} SDRF files, and {stats['total_samples']} samples"
+        f"{stats['total_sdrf_files']} SDRF files, and {stats['total_samples']} SDRF rows"
     )
     print(f'Output written to: {output_path} ({os.path.getsize(output_path)} bytes)')
     return 0
