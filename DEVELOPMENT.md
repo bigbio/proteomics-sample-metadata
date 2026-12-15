@@ -84,7 +84,7 @@ The easiest way to build the documentation is using the provided build script. T
 
 1. **Converts AsciiDoc to HTML** using Asciidoctor with proper styling options
 2. **Copies static assets** (CSS, JavaScript, images)
-3. **Copies static HTML pages** (index.html, quickstart.html, sdrf-explorer.html, sdrf-editor.html, sdrf-terms.html)
+3. **Copies static HTML pages** (index.html, quickstart.html, sdrf-explorer.html, sdrf-editor.html redirect, sdrf-terms.html)
 4. **Builds SDRF Explorer index** using annotated project metadata and links
 5. **Injects navigation headers** into all generated HTML pages
 6. **Transforms SDRF links** to use the SDRF Explorer viewer
@@ -294,73 +294,18 @@ If the local build looks different from the deployed version:
 | Dev banner missing | Use `--dev` flag when building |
 | Search not working | Ensure `search-index.json` was generated |
 
-## SDRF Editor Integration
+## SDRF Editor
 
-The website includes an embedded SDRF Editor at `/sdrf-editor.html`. The editor is loaded from the [sdrfedit](https://github.com/bigbio/sdrfedit) repository via jsDelivr CDN.
+The SDRF Editor is developed in [PRIDE-Archive/sdrfedit](https://github.com/PRIDE-Archive/sdrfedit) and hosted by PRIDE at <https://www.ebi.ac.uk/pride/services/sdrf-editor/>. This site no longer embeds a copy of the editor.
 
-### Architecture
+`site/sdrf-editor.html` is a redirect page. It forwards its query string, so existing links keep working:
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  sdrfedit repo (bigbio/sdrfedit)                                │
-│                                                                  │
-│  Developer workflow:                                             │
-│  1. Make changes to editor source code                           │
-│  2. npm run build -- --configuration=production                  │
-│  3. git add dist/ && git commit && git push to main              │
-│                                                                  │
-│  The dist/ folder is committed:                                  │
-│  dist/sdrf-editor/browser/                                       │
-│  ├── main.js                                                     │
-│  ├── polyfills.js                                                │
-│  └── styles.css                                                  │
-└─────────────────────────────────────────────────────────────────┘
-                              ↓
-              jsDelivr CDN (automatic, no deployment needed)
-              https://cdn.jsdelivr.net/gh/bigbio/sdrfedit@main/...
-                              ↓
-┌─────────────────────────────────────────────────────────────────┐
-│  proteomics-sample-metadata                                      │
-│                                                                  │
-│  site/sdrf-editor.html loads the editor:                         │
-│  <script src="https://cdn.jsdelivr.net/gh/bigbio/sdrfedit@main/ │
-│               dist/sdrf-editor/browser/main.js" type="module">   │
-│                                                                  │
-│  When this repo is rebuilt, it pulls the latest editor version   │
-└─────────────────────────────────────────────────────────────────┘
-```
+| Parameter | Used by | Meaning |
+|-----------|---------|---------|
+| `?url=<raw SDRF URL>` | Explorer ("Open in Editor") | Load an SDRF file from a URL |
+| `?content=<base64 TSV>` | Template Builder ("Open in Editor") | Load the generated template |
 
-### Updating the Editor
-
-When changes are made to the sdrfedit repository:
-
-1. **sdrfedit maintainer** builds and commits the `dist/` folder to main
-2. **jsDelivr** automatically serves the new files (cached ~24 hours)
-3. **This website** gets the updated editor on next rebuild/redeploy
-
-To force an immediate update, the specification website needs to be rebuilt:
-- Push to `dev` branch → triggers rebuild → pulls latest editor
-- Push to `master` branch → triggers rebuild → pulls latest editor
-
-### Editor Files
-
-| File | Purpose |
-|------|---------|
-| `site/sdrf-editor.html` | Editor page (loads Angular app from jsDelivr) |
-| `scripts/inject-headers.py` | Adds Editor link to navigation |
-
-### Testing Editor Changes Locally
-
-To test editor changes before publishing:
-
-```bash
-# In sdrfedit repo
-cd ../sdrfedit
-npm run build -- --configuration=production
-
-# Serve locally and update sdrf-editor.html to point to local files
-# (temporarily change jsDelivr URLs to local paths for testing)
-```
+Validation in the editor runs either on the PRIDE SDRF validator service, which receives the SDRF content, or locally in the browser. Editor behaviour (validation backends, template detection) is changed and reported in the sdrfedit repository.
 
 ## Interactive SDRF Builder
 
