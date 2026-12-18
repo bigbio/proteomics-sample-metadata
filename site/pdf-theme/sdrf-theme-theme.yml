@@ -8,9 +8,12 @@ page:
   initial_zoom: FitH
   margin: [0.75in, 0.75in, 0.75in, 0.75in]
   size: A4
-  # Number pages from the cover, so the footer matches the page numbers of a PDF viewer
+  # The PDFs have no cover page: the first page follows the HUPO-PSI document template
+  # (header block, title, status, abstract and contents). Number pages from it.
   numbering:
-    start_at: cover
+    start_at: 1
+running_content:
+  start_at: 1
 base:
   font_color: 333333
   font_family: Noto Serif
@@ -71,20 +74,22 @@ title_page:
     font_size: 11
     font_color: 555555
     margin_top: 6
+# Running header and footer of the HUPO-PSI document template:
+# title on the left and date on the right; contact on the left and page number on the right.
 header:
   height: 0.5in
   line_height: 1
   vertical_align: middle
   recto:
-    right:
-      content: '{running-title}'
     left:
-      content: ''
+      content: '{running-title}'
+    right:
+      content: '{revdate}'
   verso:
     left:
-      content: $header_recto_right_content
-    right:
       content: $header_recto_left_content
+    right:
+      content: $header_recto_right_content
   font_size: 9
   font_color: 64748b
   border_width: 0
@@ -94,18 +99,15 @@ footer:
   line_height: 1
   vertical_align: middle
   recto:
-    center:
-      content: '{page-number} / {page-count}'
-    right:
-      content: ''
-  verso:
-    # Set every slot: the default theme puts the page number on the left of even pages
     left:
-      content: ''
-    center:
-      content: $footer_recto_center_content
+      content: 'https://github.com/bigbio/proteomics-sample-metadata'
     right:
-      content: ''
+      content: '{page-number}'
+  verso:
+    left:
+      content: $footer_recto_left_content
+    right:
+      content: $footer_recto_right_content
   font_size: 9
   font_color: 64748b
   border_width: 0.5
@@ -131,6 +133,9 @@ table:
   cell:
     padding: [3, 4, 3, 4]
 role:
+  psi-title:
+    font_size: 14
+    font_style: bold
   required:
     font_color: 92400e
     background_color: fef3c7

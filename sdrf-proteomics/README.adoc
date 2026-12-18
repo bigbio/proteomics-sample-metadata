@@ -10,6 +10,8 @@
 :figure-caption: Figure
 :pdf-page-size: A4
 :spec-version: 2.0.0
+// Status in the PSI Document Process: Draft while the document is under review, Final once approved
+:psi-status: Draft
 :revremark: PSI Recommendation
 ifdef::backend-pdf[]
 :title: SDRF-Proteomics: Sample and Data Relationship Format for Proteomics
@@ -45,6 +47,23 @@ ifdef::env-github[]
 :warning-caption: :warning:
 endif::[]
 
+ifdef::backend-pdf[]
+:psi-category: Recommendation
+:psi-doc-title: SDRF-Proteomics: Sample and Data Relationship Format for Proteomics, version {spec-version}
+include::psi-front-page.adoc[]
+
+[.underline]#Status of This Document#
+
+This document provides information to the proteomics community about the Sample and Data Relationship Format for Proteomics (SDRF-Proteomics), a proposed standard for sample metadata annotations in public repositories. Distribution is unlimited. Comments are welcome as https://github.com/bigbio/proteomics-sample-metadata/issues[GitHub issues] of the SDRF-Proteomics repository.
+
+[.underline]#Obsoletes#
+
+This document obsoletes SDRF-Proteomics v1.0.0 (PSI Recommendation, final, 24 May 2023).
+
+[.underline]#Abstract#
+endif::[]
+
+ifndef::backend-pdf[]
 [[status]]
 == Status of this document
 
@@ -53,7 +72,7 @@ This document is a PSI Recommendation. It specifies the Sample and Data Relation
 [cols="1,3"]
 |===
 | Document type | PSI Recommendation
-| Status | Final
+| Status | {psi-status}
 | Version | v{spec-version}
 ifdef::revdate[]
 | Date | {revdate}
@@ -65,10 +84,17 @@ endif::[]
 
 [[abstract]]
 == Abstract
+endif::[]
 
-The Human Proteome Organisation (HUPO) Proteomics Standards Initiative (PSI) defines community standards for data representation in proteomics to facilitate data comparison, exchange, and verification. This document presents a specification for the Sample and Data Relationship Format (SDRF-Proteomics).
+The Human Proteome Organisation (HUPO) Proteomics Standards Initiative (PSI) defines community standards for data representation in proteomics to facilitate data comparison, exchange, and verification. This document specifies version {spec-version} of the Sample and Data Relationship Format for Proteomics (SDRF-Proteomics), a tab-delimited format that links each data file of an experiment to the sample it was acquired from, and records the sample characteristics, the protocol and the study variables needed to understand and reanalyse the data.
+
+Version {spec-version} replaces the column tables of v1.0.0 with versioned, machine-readable templates in YAML. A file combines one technology template (mass spectrometry proteomics, affinity proteomics, mass spectrometry metabolomics or mass spectrometry imaging) with sample templates (organism, cell lines, clinical metadata) and experiment templates (for example DIA, single-cell, immunopeptidomics, cross-linking and metaproteomics), and declares the specification version and templates it follows, so that validators apply the right rules. This document defines the format rules, the reserved words, the formats of cell values and the columns common to all experiments; the templates define the columns of each experiment type and their requirement levels.
 
 Further detailed information, including any updates to this document, implementations, and examples is available at https://github.com/bigbio/proteomics-sample-metadata[SDRF GitHub Repository]. The official PSI web page for the document is: https://www.psidev.info/sdrf-sample-data-relationship-format[HUPO-PSI SDRF].
+
+ifdef::backend-pdf[]
+toc::[]
+endif::[]
 
 [[motivation]]
 == Motivation
@@ -90,12 +116,13 @@ The format is fully compatible with the SDRF of https://www.ebi.ac.uk/arrayexpre
 [[scope]]
 === Scope
 
-SDRF-Proteomics was designed for mass spectrometry proteomics: to make public proteomics datasets reusable and to support their reanalysis. Version {spec-version} keeps that focus. It also has templates for two related technologies, because studies increasingly measure the same samples with more than one technology, and the sample-to-data-file model of SDRF does not depend on the technology:
+SDRF-Proteomics was designed for mass spectrometry proteomics: to make public proteomics datasets reusable and to support their reanalysis. Version {spec-version} keeps that focus. It also has templates for three related technologies, because studies increasingly measure the same samples with more than one technology, and the sample-to-data-file model of SDRF does not depend on the technology:
 
 - **Affinity proteomics**: proteomics that does not use mass spectrometry. Proteins are measured with antibody- or aptamer-based assays, such as Olink proximity extension assays or SomaScan.
 - **Mass spectrometry metabolomics**: LC-MS and GC-MS metabolomics, both targeted (for example selected or parallel reaction monitoring, selected ion monitoring) and untargeted (full scan, data-dependent or data-independent acquisition). The approach is recorded in `comment[acquisition method]`; there is no separate column for targeted or untargeted analysis (<<limitations>>).
+- **Mass spectrometry imaging**: MALDI, DESI and SIMS imaging, with the spatial acquisition parameters of the imaging experiment (the `ms-imaging` template).
 
-Describing the samples of a multi-omics study in one format lets the proteomics, affinity and metabolomics data files of the same samples be linked through the same sample metadata. The rules of this specification apply to all three technologies; each technology has its own template with the columns its data files need (<<templates>>).
+Describing the samples of a multi-omics study in one format lets the proteomics, affinity, metabolomics and imaging data files of the same samples be linked through the same sample metadata. The rules of this specification apply to all of these technologies; each technology has its own template with the columns its data files need (<<templates>>).
 
 [[use-cases]]
 == Use cases
@@ -297,7 +324,7 @@ Version 2.0.0 is a major release: a file valid under v1.0.0 can need changes to 
 
 |Technologies
 |Mass spectrometry proteomics
-|Mass spectrometry proteomics, affinity proteomics (not mass spectrometry) and mass spectrometry metabolomics, each with its own technology template (<<scope>>)
+|Mass spectrometry proteomics, affinity proteomics (not mass spectrometry), mass spectrometry metabolomics and mass spectrometry imaging, each with its own technology template (<<scope>>)
 
 |Experiment types
 |Covered by the general columns
@@ -1171,7 +1198,7 @@ sample_1	...	v2.0.0	ms-proteomics v2.0.0	human v1.1.0	crosslinking v1.0.0
 [[available-templates]]
 === Available Templates
 
-The tables below are generated from https://github.com/bigbio/sdrf-templates/tree/9d8cee5e43bdffdf0d2f58ed338da254649d62bc[sdrf-templates commit 9d8cee5]. Each template links to its column definitions in link:{doc-s1}#template-definitions[S1, Template Definitions] and to its YAML file. A released template version is never changed; a version with a pre-release suffix (for example `1.0.0-dev`) is a *Draft* and may still change.
+The tables below are generated from https://github.com/bigbio/sdrf-templates/tree/574c9fc456cc7afbf394846ca7830f98dab77d1c[sdrf-templates commit 574c9fc]. Each template links to its column definitions in link:{doc-s1}#template-definitions[S1, Template Definitions] and to its YAML file. A released template version is never changed; a version with a pre-release suffix (for example `1.0.0-dev`) is a *Draft* and may still change.
 
 ==== Technology templates
 
@@ -1199,6 +1226,13 @@ The tables below are generated from https://github.com/bigbio/sdrf-templates/tre
 | sample-metadata
 | ms-proteomics, affinity-proteomics
 | Base SDRF template for mass spectrometry-based metabolomics.
+
+| link:{doc-s1}#template-ms-imaging[ms-imaging]
+| https://github.com/bigbio/sdrf-templates/blob/main/ms-imaging/1.0.0/ms-imaging.yaml[1.0.0]
+| Released
+| sample-metadata
+| ms-proteomics, affinity-proteomics
+| SDRF template for mass spectrometry imaging (MSI) experiments including MALDI, DESI, and SIMS imaging.
 
 |===
 
@@ -1641,14 +1675,12 @@ endif::[]
 * Yasset Perez-Riverol, EMBL-EBI, UK (https://github.com/ypriverol[GitHub ypriverol])
 * Alexandra Naba, University of Illinois at Chicago (https://github.com/Matrisome[GitHub Matrisome])
 * Nithu Sara John, EMBL-EBI (https://github.com/nithujohn[GitHub nithujohn])
+* Thanadol Sutantiwanichkul, KTH Royal Institute of Technology (https://github.com/thanadol-git[GitHub thanadol-git])
 * Toan Phung, University of Dundee (https://github.com/noatgnu[GitHub noatgnu])
-* Jonas Scheid, Tübingen University, Quantitative Biology Center (QBiC) (https://github.com/jonasscheid[GitHub jonasscheid])
 * Chengxin Dai, Chongqing University of Posts and Telecommunications, Chongqing, China (https://github.com/daichengxin[GitHub daichengxin])
 * Lev Levitsky, INEPCP FRCCP RAS, Moscow, Russia (https://github.com/levitsky[GitHub levitsky])
-* Alejandro Brenes, Centre for Inflammation Research, University of Edinburgh, UK (https://github.com/alebremu[GitHub alebremu])
 * Asier Larrea, EMBL-EBI (https://github.com/asierlarrea[GitHub asierlarrea])
 * Deepti Jaiswal Kundu, EMBL-EBI (https://github.com/deeptijk[GitHub deeptijk])
-* Timo Sachsenberg, Tübingen University, Germany (https://github.com/timosachsenberg[GitHub timosachsenberg])
 * Henry Webel, Novo Nordisk Foundation Center for Protein Research, University of Copenhagen, Denmark (https://github.com/enryH[GitHub enryH])
 * Diogo Borges Lima, Exact Sciences Corp. (https://github.com/diogobor[GitHub diogobor])
 * Caroline Jachmann, CompOmics, Ghent University (https://github.com/Cajac102[GitHub Cajac102])
@@ -1665,6 +1697,8 @@ endif::[]
 * Enrique Audain, University of Oldenburg, Germany (https://github.com/enriquea[GitHub enriquea])
 * Juan Antonio Vizcaíno, EMBL-EBI, UK (https://github.com/javizca[GitHub javizca])
 * Eric W. Deutsch, Institute for Systems Biology, USA
+* Jonas Scheid, Tübingen University, Quantitative Biology Center (QBiC) (https://github.com/jonasscheid[GitHub jonasscheid])
+* Timo Sachsenberg, Tübingen University, Germany (https://github.com/timosachsenberg[GitHub timosachsenberg])
 
 ifdef::backend-pdf[]
 The past contributors and the authors of the components of SDRF-Proteomics (sdrf-templates, sdrf-pipelines and sdrf-annotated-datasets) are listed in the https://github.com/bigbio/proteomics-sample-metadata/blob/master/sdrf-proteomics/README.adoc#authors[full list of authors and contributors].
@@ -1696,6 +1730,7 @@ https://github.com/bigbio/sdrf-templates[sdrf-templates]: YAML definitions of th
 * Mary Lipton, Pacific North West National Laboratories
 * Mak Saito, Woods Hole Oceanographic Institute
 * Mathias Mattano, University of Southern Denmark
+* Lisa Boatner, Chan Zuckerberg Initiative
 
 [[authors-sdrf-pipelines]]
 === sdrf-pipelines
@@ -1760,6 +1795,7 @@ https://github.com/bigbio/sdrf-annotated-datasets[sdrf-annotated-datasets]: Comm
 * Qi-Xuan Yue, [TO BE FILLED] (https://github.com/yueqixuan[GitHub yueqixuan])
 * Miguel Cosenza-Contreras, University of Freiburg (https://github.com/MiguelCos[GitHub MiguelCos])
 * Asier Larrea, EMBL-EBI (https://github.com/asierlarrea[GitHub asierlarrea])
+* Alejandro Brenes, Centre for Inflammation Research, University of Edinburgh, UK (https://github.com/alebremu[GitHub alebremu])
 
 [[past-contributors]]
 === Past contributors

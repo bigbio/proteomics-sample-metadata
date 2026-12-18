@@ -98,6 +98,8 @@ jobs:
           OUT="psi-document/v${VERSION}"
           mkdir -p "$OUT"
 
+          # No cover page: each document opens with the first page of the HUPO-PSI document
+          # template (header block, title, status, abstract), then its contents (toc::[]).
           build() {
             asciidoctor-pdf \
               -a pdf-themesdir=site/pdf-theme \
@@ -105,7 +107,9 @@ jobs:
               -a pdf-fontsdir=GEM_FONTS_DIR \
               -a allow-uri-read \
               -a source-highlighter=rouge \
-              -a toc \
+              -a notitle \
+              -a toc=macro \
+              -a toc-title=Contents \
               -a toclevels=3 \
               -a sectnums \
               -a revnumber=$VERSION \
