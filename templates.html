@@ -151,6 +151,7 @@
 <li><a href="#template-ms-metabolomics">12.22. ms-metabolomics</a></li>
 <li><a href="#template-lc-ms-metabolomics">12.23. lc-ms-metabolomics</a></li>
 <li><a href="#template-gc-ms-metabolomics">12.24. gc-ms-metabolomics</a></li>
+<li><a href="#template-ms-imaging">12.25. ms-imaging</a></li>
 </ul>
 </li>
 <li><a href="#_references">13. References</a></li>
@@ -6184,6 +6185,360 @@ which generate diagnostic stub ions under specific fragmentation conditions. <em
 </tbody>
 </table>
 </div>
+<div class="sect2">
+<h3 id="template-ms-imaging"><a class="anchor" href="#template-ms-imaging"></a><a class="link" href="#template-ms-imaging">12.25. ms-imaging</a></h3>
+<div class="paragraph">
+<p><strong>Version:</strong> 1.0.0 (Released) | <strong>Layer:</strong> technology | <strong>Extends:</strong> sample-metadata | <strong>Usable alone:</strong> Yes</p>
+</div>
+<div class="paragraph">
+<p><strong>Definition:</strong> <a href="https://github.com/bigbio/sdrf-templates/blob/main/ms-imaging/1.0.0/ms-imaging.yaml">ms-imaging/1.0.0/ms-imaging.yaml</a> | <strong>All versions:</strong> 1.0.0</p>
+</div>
+<div class="paragraph">
+<p>SDRF template for mass spectrometry imaging (MSI) experiments including MALDI, DESI, and SIMS imaging. Extends sample-metadata with MSI-specific spatial acquisition parameters derived from the IMS ontology.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 19.0476%;">
+<col style="width: 14.2857%;">
+<col style="width: 28.5714%;">
+<col style="width: 19.0476%;">
+<col style="width: 19.0477%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Column Name</th>
+<th class="tableblock halign-left valign-top">Req.</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Validators</th>
+<th class="tableblock halign-left valign-top">Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>technology type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Type of MSI technology. Overrides the base proteomics vocabulary with mass spectrometry imaging terms. The generic value is the existing PRIDE term 'Mass spectrometry imaging' (PRIDE:0000631, equivalent to MS:1002521); the 'mass spectrometry imaging' (MSI) wording avoids the IMS abbreviation, which also denotes ion mobility spectrometry. Modality-specific children: 'MALDI mass spectrometry imaging' (PRIDE:0001046), 'DESI mass spectrometry imaging' (PRIDE:0001047) and 'SIMS mass spectrometry imaging' (PRIDE:0001048). <em>(Overrides the parent column: ontology_accession, description, requirement, allow_not_applicable, allow_not_available, validators.)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">single value only; values: Mass spectrometry imaging, MALDI mass spectrometry imaging, DESI mass spectrometry imaging, SIMS mass spectrometry imaging</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>characteristics[sample stabilization]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Method used to stabilize the tissue sample prior to sectioning. PRIDE:0001076 sample storage condition (mirrors IMS:1002010; 'fresh frozen' is PRIDE:0001077). The IMS ontology declares the remaining values as free text, so they are accepted with a warning. Corresponds to METASPACE Sample_Stabilisation field.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">values: fresh frozen, snap frozen, FFPE, fresh, &#8230;&#8203;; reserved words: not applicable</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[matrix]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MALDI matrix compound applied to the tissue section prior to acquisition (PSI-MS MS:1000834 matrix solution). Use the ChEBI compound name where possible (e.g. '2,5-dihydroxybenzoic acid' rather than 'DHB'); common abbreviations are accepted but raise a warning. Use 'not applicable' for DESI, SIMS and matrix-free laser desorption experiments. Corresponds to METASPACE MALDI_Matrix field.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ontology: chebi; reserved words: not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2,5-dihydroxybenzoic acid, alpha-cyano-4-hydroxycinnamic acid, trans-sinapic acid, 9-aminoacridine, &#8230;&#8203;</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[imaging ion source]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ionization method used for MSI acquisition. Use PSI-MS ionization type terms (MS:1000008 hierarchy) validated against the ms ontology. Common values: 'matrix-assisted laser desorption ionization' (MS:1000075), 'desorption electrospray ionization' (MS:1002011), 'secondary ionization' (MS:1000402), 'atmospheric pressure matrix-assisted laser desorption ionization' (MS:1000239), 'laser desorption ionization' (MS:1000393). The IMS parent concept is IMS:1000012 (imaging ion source); the ionization type terms themselves are owned by PSI-MS. Techniques without a PSI-MS term yet (e.g. MALDI-2 / laser post-ionization, IR-MALDESI, LAESI, nano-DESI) can be written as free text, which raises a warning rather than an error; request a term from HUPO-PSI/psi-ms-CV and switch to it once released.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ontology: ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">matrix-assisted laser desorption ionization, desorption electrospray ionization, secondary ionization, atmospheric pressure matrix-assisted laser desorption ionization, &#8230;&#8203;</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[instrument]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mass spectrometer instrument used for MSI acquisition. Use PSI-MS instrument model terms validated against the ms ontology.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ontology: ms, pride</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">timsTOF, rapifleX, solariX, Q Exactive, &#8230;&#8203;</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[scan polarity]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Scan polarity (positive scan MS:1000130, negative scan MS:1000129, or polarity switching PRIDE:0001049). Same column as ms-metabolomics. Polarity switching is reserved for true in-method switching producing a single file; otherwise use two rows per sample (one per polarity).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">single value only; values: positive scan, negative scan, polarity switching</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[pixel size x]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spatial resolution (raster step size) in the X direction. PRIDE:0001050 pixel size (x), mirroring IMS:1000046. Format '{integer or decimal} µm'.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">number with unit (µm, μm, um)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">140 µm, 10 µm, 50 µm, 25 µm, &#8230;&#8203;</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[pixel size y]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spatial resolution (raster step size) in the Y direction. PRIDE:0001051 pixel size y, mirroring IMS:1000047. Format '{integer or decimal} µm'.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">number with unit (µm, μm, um)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">140 µm, 10 µm, 50 µm, 25 µm, &#8230;&#8203;</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[ms min mz]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MS method-defined minimum m/z of the acquired range (PRIDE:0000476). Same column and format as ms-proteomics and ms-metabolomics. Use 'not available' only when the range cannot be extracted from the data file (e.g. continuous imzML where the m/z axis is stored in the binary ibd file only).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">m/z value; reserved words: not available</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">100m/z, 200m/z, 800.0m/z</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[ms max mz]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MS method-defined maximum m/z of the acquired range (PRIDE:0000477). Same column and format as ms-proteomics and ms-metabolomics. Use 'not available' only when the range cannot be extracted from the data file (e.g. continuous imzML where the m/z axis is stored in the binary ibd file only).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">m/z value; reserved words: not available</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1849.5m/z, 2000m/z, 3000m/z</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[ms min im]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MS method-defined minimum ion mobility setting used to acquire the data (1/K0 or Vs/cm2). Same column as ms-proteomics. Use 'not applicable' when ion mobility separation was not used.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pattern: Numeric ion mobility value; reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.6, 0.7</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[ms max im]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MS method-defined maximum ion mobility setting used to acquire the data (1/K0 or Vs/cm2). Same column as ms-proteomics. Use 'not applicable' when ion mobility separation was not used.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pattern: Numeric ion mobility value; reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.3, 1.6</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[ion mobility separation]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Type of ion mobility separation used during acquisition (PSI-MS MS:1003219 ion mobility separation), or 'none'. Complements comment[ms min im] / comment[ms max im], which hold the range. Use 'not available' if unrecorded.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">values: none, trapped ion mobility, travelling wave ion mobility, drift tube ion mobility, FAIMS; reserved words: not available</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[scan pattern]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spatial scan pattern used during MSI acquisition. PRIDE:0001055 scan pattern hierarchy (PRIDE:0001056 meandering, PRIDE:0001057 random access, PRIDE:0001058 flyback), mirroring IMS:1000041; 'one way' IMS:1000411 is obsolete, use 'flyback'. Use 'not applicable' for acquisitions without a raster scan.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ontology: pride; reserved words: not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meandering, random access, flyback</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[ibd binary type]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">imzML binary data layout; PRIDE:0001052 ibd binary type (mirrors IMS:1000003), declared in the imzML fileContent. 'continuous' (PRIDE:0001053) stores one shared m/z array for all pixels; 'processed' (PRIDE:0001054) stores an m/z array per pixel, typically after peak picking. Use 'not applicable' if the data is not in imzML format.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ontology: pride; reserved words: not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">continuous, processed</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[spectrum representation]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether spectra are stored as profile or centroided (peak-picked) data; PSI-MS spectrum representation (MS:1000525), declared in the imzML fileContent. Independent of comment[ibd binary type].</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">values: profile spectrum, centroid spectrum; reserved words: not available</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[analyzer]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mass analyzer type used in the instrument. Use PSI-MS mass analyzer terms (MS:1000443 hierarchy) validated against the ms ontology. Common values: 'time-of-flight' (MS:1000084), 'orbitrap' (MS:1000484), 'fourier transform ion cyclotron resonance' (MS:1000079), 'ion trap' (MS:1000264), 'quadrupole' (MS:1000081). Corresponds to METASPACE Analyzer field.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ontology: ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">time-of-flight, orbitrap, fourier transform ion cyclotron resonance, ion trap, &#8230;&#8203;</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>characteristics[condition]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">recommended</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Experimental condition or treatment group (e.g. wildtype, diseased, treated); PRIDE:0001085 sample condition (mirrors IMS:1006007). Free text; use 'not applicable' for non-applicable contexts.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reserved words: not applicable</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>characteristics[analyte class]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">recommended</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Class of analytes the imaging experiment targeted through its matrix, sample preparation and acquisition method. Values are ChEBI class labels: protein (CHEBI:36080), peptide (CHEBI:16670), lipid (CHEBI:18059), metabolite (CHEBI:25212), glycan (CHEBI:167559), drug (CHEBI:23888), xenobiotic (CHEBI:35703). Use 'untargeted' for discovery acquisitions not aimed at a specific class. Same column name as ms-metabolomics, with MSI-appropriate values.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">values: protein, peptide, lipid, metabolite, &#8230;&#8203;; reserved words: not available</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>characteristics[tissue modification]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">recommended</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Chemical or enzymatic modification applied to the tissue section prior to MSI acquisition (PRIDE:0001078 on-sample chemistry, mirroring IMS:1002500, e.g. enzymatic digestion or derivatisation). Use 'none' if no on-sample chemistry was performed (IMS:1002501). Corresponds to METASPACE Tissue_Modification field.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">values: on-tissue digestion, chemical derivatization, none; reserved words: not applicable</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[linescan sequence]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">recommended</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Direction of line scan during acquisition. PRIDE:0001059 linescan sequence hierarchy (mirrors IMS:1000040): PRIDE:0001060 top down, PRIDE:0001061 bottom up, PRIDE:0001062 left right, PRIDE:0001063 right left. Determines pixel ordering when reconstructing the image from raw spectra. Evidenced in imzML scanSettings. Use 'not applicable' for acquisitions without a raster scan; use 'not available' if the raster setting was not recorded in the export.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ontology: pride; reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">top down, bottom up, left right, right left</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[line scan orientation]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">recommended</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Orientation of each line scan during acquisition. PRIDE:0001064 hierarchy (labelled 'scan type' in PRIDE and IMS, mirroring IMS:1000048): PRIDE:0001065 horizontal line scan or PRIDE:0001066 vertical line scan. Written to imzML scanSettings. Use 'not applicable' for acquisitions without a raster scan; use 'not available' if the raster setting was not recorded in the export.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ontology: pride; reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">horizontal line scan, vertical line scan</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[line scan direction]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Direction in which each line was scanned, as written to imzML scanSettings. PRIDE:0001067 line scan direction hierarchy (mirrors IMS:1000049): PRIDE:0001068 linescan right left, PRIDE:0001069 linescan left right, PRIDE:0001070 linescan bottom up, PRIDE:0001071 linescan top down. With a meandering scan pattern this is the direction of the first line. Use 'not applicable' for acquisitions without a raster scan; use 'not available' if the raster setting was not recorded in the export.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ontology: pride; reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">linescan right left, linescan left right, linescan bottom up, linescan top down</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[matrix application method]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">recommended</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Method used to apply the MALDI matrix to the tissue section, as a PSI-MS term from the matrix application type hierarchy (MS:1000833). Automated and manual sprayers (pneumatic, robotic, airbrush) are 'sprayed MALDI matrix preparation' (MS:1000838); inkjet and acoustic droplet deposition are 'printed MALDI matrix preparation' (MS:1000837); sublimation is 'sublimation MALDI matrix preparation' (MS:1003827, PSI-MS 4.2.21). Name the device, if relevant, in a free-text comment. Use 'not applicable' for DESI and SIMS experiments and 'not available' if the method was not recorded.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ontology: ms; reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sprayed MALDI matrix preparation, printed MALDI matrix preparation, dried droplet MALDI matrix preparation, sublimation MALDI matrix preparation</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[target material]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">recommended</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Substrate on which the tissue section is mounted for MSI acquisition (PRIDE:0001079 target material, mirroring IMS:1000202, a free-text attribute). Conductive substrates are typical for vacuum MALDI; standard histology glass (e.g. Superfrost Plus) is routine for DESI and other atmospheric-pressure acquisitions. Use 'not available' if unrecorded.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">values: ITO glass, indium tin oxide glass, PVDF membrane, stainless steel, &#8230;&#8203;; reserved words: not available</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[section thickness]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">recommended</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Thickness of the tissue section in micrometers (PRIDE:0001080 section thickness, mirroring IMS:1002107). Format '{integer or decimal} µm'. Use 'not applicable' for non-tissue substrates (e.g. PVDF membrane, cell culture). Use 'not available' if unrecorded.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">number with unit (µm, μm, um); reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10 µm, 12 µm, 20 µm, 5 µm</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[laser shots per spectrum]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">recommended</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of laser shots accumulated per pixel spectrum. PRIDE:0001072 (mirrors IMS:1006001). Primary reproducibility parameter for MALDI; changing it affects ion yield and SNR. Use 'not applicable' for DESI or SIMS experiments. Use 'not available' if unrecorded.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pattern: Integer number of laser shots per spectrum; reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">200, 500, 1000</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[laser repetition rate]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Laser pulse repetition rate (PRIDE:0001073 repetition rate, mirroring IMS:1006000, a laser attribute under MS:1000841). Acquisition parameter taken from the instrument method or vendor export when available. Use 'not applicable' for DESI or SIMS experiments.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">number with unit (Hz, kHz); reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10000 Hz, 10 kHz, 2000 Hz</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[laser focus diameter]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Diameter of the laser spot on the sample (PSI-MS MS:1000844 focus diameter x; give one value for a circular spot). Together with pixel size this shows whether pixels are oversampled. Acquisition parameter taken from the instrument method or vendor export when available. Use 'not applicable' for DESI or SIMS experiments.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">number with unit (µm, μm, um); reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20 µm, 10 µm, 50 µm</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[tissue section]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">recommended</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tissue section identifier (slide ID, section number, or file path reference). Allows linking an assay row to a specific physical section.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pattern: Tissue section identifier (free text); reserved words: not available</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">section_001, slide_A_section_3, HB1234_S01</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[optical image file]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">File name of the optical image (e.g. H&amp;E or brightfield scan) co-registered with the MSI acquisition (PRIDE:0001074 optical image location, mirroring IMS:1006008). Use 'not available' if no optical image was recorded or deposited.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pattern: Optical image file name; reserved words: not available</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">section_001_HE.tif, slide_A_brightfield.png</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>characteristics[sample growth conditions]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Growth or treatment conditions for cell cultures or model organisms. Free text. Corresponds to METASPACE Sample_Growth_Conditions field.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[acquisition date]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Date of MS data acquisition (ISO 8601 format recommended). Useful for tracking instrument drift and batch effects. Same column as ms-proteomics and ms-metabolomics.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pattern: Acquisition date/time; reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2025-07-01, 2025-07-01T09:30:00</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[mounting method]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Method used to mount the tissue section on the target substrate. PRIDE:0001081 mounting method hierarchy (PRIDE:0001082 thaw mounting, PRIDE:0001083 tape mounting), mirroring IMS:1002200. Use 'not applicable' if not relevant.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ontology: pride; reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">thaw mounting, tape mounting</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[washing method]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wash protocol applied to the tissue section prior to MSI acquisition. PRIDE:0001084 sample washing method (mirrors IMS:1002402; e.g. Carnoy&#8217;s wash, chloroform wash, ethanol wash). Affects which lipid/metabolite classes are detected. Use 'none' if no washing was performed (IMS:1002401); use 'not applicable' for non-tissue substrates where washing is not a meaningful step.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">values: Carnoy&#8217;s wash, chloroform wash, ethanol wash, graded ethanol series, &#8230;&#8203;; reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[solvent]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Solvent system used for DESI spray or matrix preparation. PRIDE:0001075 solvent (a DESI parameter, mirroring IMS:1001211). Use 'not applicable' for MALDI/SIMS experiments. Corresponds to METASPACE Solvent field.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[spray voltage]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Voltage applied to the DESI spray emitter (PRIDE:0001087 spray voltage, a DESI parameter mirroring IMS:1001212). Acquisition parameter taken from the instrument method when available. Use 'not applicable' for MALDI and SIMS experiments.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">number with unit (kV, V); reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.5 kV, 5 kV, 4500 V</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[solvent flow rate]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Flow rate of the DESI spray solvent (PRIDE:0001088 solvent flowrate, a DESI parameter mirroring IMS:1001213). Acquisition parameter taken from the instrument method when available. Use 'not applicable' for MALDI and SIMS experiments.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">number with unit (µL/min, μL/min, uL/min); reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2 µL/min, 1.5 µL/min, 3 uL/min</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[primary ion species]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Primary ion species of the SIMS ion gun (PRIDE:0001090 primary ion gun species, mirroring IMS:1001201), e.g. Bi3+, C60+, Ar2500+, Ga+. Use 'not applicable' for MALDI and DESI experiments.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pattern: Primary ion species (free text); reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Bi3+, C60+, Ar2500+, Ga+</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[beam energy]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kinetic energy of the SIMS primary ion beam (PRIDE:0001091 beam energy, a SIMS parameter mirroring IMS:1001202). Use 'not applicable' for MALDI and DESI experiments.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">number with unit (keV, eV); reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30 keV, 25 keV, 10 keV</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[beam current]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Current of the SIMS primary ion beam at the sample (PRIDE:0001092 beam current, a SIMS parameter mirroring IMS:1001203). Use 'not applicable' for MALDI and DESI experiments.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">number with unit (pA, nA); reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.3 pA, 20 pA, 1 nA</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[primary ion dose density]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Primary ion dose delivered per unit area in SIMS (PRIDE:0001093 primary ion dose density, a SIMS parameter mirroring IMS:1001207), the quantity that distinguishes static from dynamic SIMS. Use 'not applicable' for MALDI and DESI experiments.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pattern: Primary ion dose density with unit (ions per square centimetre), in decimal or exponent notation; reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1e12 ions/cm2, 5e11 ions/cm2, 1e13 ions/cm2</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[resolving power]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mass resolving power (MS:1000800) at a reference m/z. Format '{value} at {mz} m/z'. Use 'not available' if unrecorded. Corresponds to METASPACE Detector_Resolving_Power field.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pattern: Resolving power at reference m/z; reserved words: not available</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">140000 at 200 m/z, 50000 at 400 m/z, 30000 at 1000 m/z</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[mass calibration]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What the m/z axis of this data file was referenced against, whether applied during acquisition or by later recalibration: 'internal calibration' (reference ions in the spectra themselves, e.g. lock mass, matrix cluster ions, endogenous lipids), 'external calibration' (a separately acquired calibrant such as a red phosphorus or peptide spot, with no internal correction), or 'none' (no calibration step beyond the instrument&#8217;s standing calibration). Report the last calibration the file carries. Processing-stage column. Use 'not available' if unrecorded.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">values: internal calibration, external calibration, none; reserved words: not available</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[spectral alignment]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether spectra in this data file were aligned across pixels, which changes how m/z precision should be read. Processing-stage column. Use 'not available' if unrecorded.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">values: aligned, not aligned; reserved words: not available</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>comment[normalization method]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spectral intensity normalization method applied during data processing (PSI-MS MS:1001484 intensity normalization). Use 'none' if no normalization was applied.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">values: TIC, RMS, median, none; reserved words: not available, not applicable</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+</tbody>
+</table>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -6207,7 +6562,7 @@ which generate diagnostic stub ions under specific fragmentation conditions. <em
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-17 11:46:32 UTC
+Last updated 2026-12-18 07:11:01 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

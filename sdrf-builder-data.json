@@ -20299,6 +20299,3228 @@
         }
       ]
     },
+    "ms-imaging": {
+      "description": "SDRF template for mass spectrometry imaging (MSI) experiments including MALDI, DESI, and SIMS imaging. Extends sample-metadata with MSI-specific spatial acquisition parameters derived from the IMS ontology.",
+      "version": "1.0.0",
+      "layer": "technology",
+      "usable_alone": true,
+      "extends": "sample-metadata@>=2.0.0,<3.0.0",
+      "inheritance_chain": [
+        "base",
+        "sample-metadata",
+        "ms-imaging"
+      ],
+      "columns": [
+        {
+          "name": "source name",
+          "requirement": "required",
+          "description": "Unique identifier for the biological sample",
+          "ontology_accession": "PRIDE:0000623",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "base",
+          "origin_template": "base",
+          "validators": [],
+          "example_value": "sample_1"
+        },
+        {
+          "name": "characteristics[sample type]",
+          "requirement": "optional",
+          "description": "Classification of the sample role in the experiment. Distinguishes study samples under investigation from controls, references, and other roles in multiplexed or plate-based experiments.",
+          "ontology_accession": "PRIDE:0000895",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "sample-metadata",
+          "origin_template": "base",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride"
+                ],
+                "parent_term": "PRIDE:0000895",
+                "error_level": "error",
+                "description": "Sample type should be a child of PRIDE:0000895 (sample type)",
+                "examples": [
+                  "study sample",
+                  "single cell",
+                  "environmental sample",
+                  "reference",
+                  "bridge",
+                  "carrier",
+                  "pooled",
+                  "empty",
+                  "negative control",
+                  "positive control",
+                  "bulk control",
+                  "buffer control",
+                  "plate control",
+                  "quality control sample",
+                  "calibrator",
+                  "standard"
+                ]
+              }
+            }
+          ],
+          "example_value": "study sample"
+        },
+        {
+          "name": "assay name",
+          "requirement": "required",
+          "description": "Unique identifier for the data acquisition run",
+          "ontology_accession": "NCIT:C178857",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "base",
+          "origin_template": "base",
+          "validators": [],
+          "example_value": "run_1"
+        },
+        {
+          "name": "technology type",
+          "requirement": "required",
+          "description": "Type of MSI technology. Overrides the base proteomics vocabulary with mass spectrometry imaging terms. The generic value is the existing PRIDE term 'Mass spectrometry imaging' (PRIDE:0000631, equivalent to MS:1002521); the 'mass spectrometry imaging' (MSI) wording avoids the IMS abbreviation, which also denotes ion mobility spectrometry. Modality-specific children: 'MALDI mass spectrometry imaging' (PRIDE:0001046), 'DESI mass spectrometry imaging' (PRIDE:0001047) and 'SIMS mass spectrometry imaging' (PRIDE:0001048).",
+          "ontology_accession": "PRIDE:0000663",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "base",
+          "validators": [
+            {
+              "type": "single_cardinality_validator"
+            },
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "Mass spectrometry imaging",
+                  "MALDI mass spectrometry imaging",
+                  "DESI mass spectrometry imaging",
+                  "SIMS mass spectrometry imaging"
+                ],
+                "error_level": "error",
+                "description": "MSI technology type (PRIDE:0000631 and its children PRIDE:0001046 to PRIDE:0001048). Use 'Mass spectrometry imaging' when the specific modality is not known or not listed."
+              }
+            }
+          ],
+          "example_value": "Mass spectrometry imaging"
+        },
+        {
+          "name": "comment[technical replicate]",
+          "requirement": "recommended",
+          "description": "Identifier for the technical replicate (integer starting from 1). RECOMMENDED: annotate whenever the same sample was acquired more than once. Leave the column out when unknown; do not fill 1 as a placeholder. When absent, tools must not infer technical replicates.",
+          "ontology_accession": "MS:1001808",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "base",
+          "origin_template": "base",
+          "validators": [],
+          "example_value": "1"
+        },
+        {
+          "name": "comment[data file]",
+          "requirement": "required",
+          "description": "Name of the raw data file",
+          "ontology_accession": "MS:1003083",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "base",
+          "origin_template": "base",
+          "validators": [],
+          "example_value": "sample1.raw"
+        },
+        {
+          "name": "comment[sdrf version]",
+          "requirement": "recommended",
+          "description": "Version of the SDRF-Proteomics specification used to annotate this file",
+          "ontology_accession": "PRIDE:0000839",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "base",
+          "origin_template": "base",
+          "validators": [
+            {
+              "type": "semver",
+              "params": {
+                "prefix": "v",
+                "allow_prerelease": true,
+                "error_level": "error",
+                "description": "SDRF specification version",
+                "examples": [
+                  "v2.0.0"
+                ]
+              }
+            }
+          ],
+          "example_value": "v2.0.0"
+        },
+        {
+          "name": "comment[sdrf template]",
+          "requirement": "optional",
+          "description": "Template name and version used for annotation. Two formats are supported - key=value format (NT=template_name;VV=vX.Y.Z) or simple format (template_name vX.Y.Z). Multiple templates can be specified using multiple columns.",
+          "ontology_accession": "PRIDE:0000832",
+          "cardinality": "multiple",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "base",
+          "origin_template": "base",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^(NT=[\\w-]+;VV=v\\d+\\.\\d+\\.\\d+(-[\\w.]+)?|[\\w-]+ v\\d+\\.\\d+\\.\\d+(-[\\w.]+)?)$",
+                "description": "Template can be specified as 'NT=name;VV=vX.Y.Z' or 'name vX.Y.Z'",
+                "examples": [
+                  "NT=human;VV=v1.1.0",
+                  "human v1.1.0",
+                  "NT=ms-proteomics;VV=v2.0.0",
+                  "ms-proteomics v2.0.0"
+                ]
+              }
+            }
+          ],
+          "example_value": "NT=human;VV=v1.1.0"
+        },
+        {
+          "name": "comment[sdrf annotation tool]",
+          "requirement": "optional",
+          "description": "Software tool or method used to generate or annotate the SDRF file. Two formats are supported - key=value format (NT=tool_name;VV=vX.Y.Z) or simple format (tool_name vX.Y.Z).",
+          "ontology_accession": "PRIDE:0000840",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "base",
+          "origin_template": "base",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^(NT=[\\w-]+;VV=v[\\d.]+[\\w.-]*|[\\w-]+ v[\\d.]+[\\w.-]*|manual curation)$",
+                "description": "Annotation tool can be specified as 'NT=name;VV=vX.Y.Z' or 'name vX.Y.Z' or 'manual curation'",
+                "examples": [
+                  "NT=lesSDRF;VV=v0.1.0",
+                  "lesSDRF v0.1.0",
+                  "NT=sdrf-pipelines;VV=v1.0.0",
+                  "sdrf-pipelines v1.0.0",
+                  "manual curation"
+                ]
+              }
+            }
+          ],
+          "example_value": "NT=lesSDRF;VV=v0.1.0"
+        },
+        {
+          "name": "comment[sdrf validation hash]",
+          "requirement": "optional",
+          "description": "Hash value for SDRF validation integrity checking",
+          "ontology_accession": "",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "base",
+          "origin_template": "base",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^.+$",
+                "description": "Validation hash string"
+              }
+            }
+          ],
+          "example_value": ""
+        },
+        {
+          "name": "characteristics[organism]",
+          "requirement": "required",
+          "description": "Species of the sample using NCBI Taxonomy",
+          "ontology_accession": "COB:0000022",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "ncbitaxon"
+                ],
+                "error_level": "error",
+                "description": "The organism should be a valid NCBI Taxonomy term",
+                "examples": [
+                  "homo sapiens",
+                  "mus musculus",
+                  "rattus norvegicus",
+                  "saccharomyces cerevisiae"
+                ]
+              }
+            }
+          ],
+          "example_value": "homo sapiens"
+        },
+        {
+          "name": "characteristics[organism part]",
+          "requirement": "required",
+          "description": "Main normalized anatomical term for the sample",
+          "ontology_accession": "EFO:0000635",
+          "cardinality": "multiple",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "uberon",
+                  "bto"
+                ],
+                "error_level": "warning",
+                "description": "The organism part should be a valid UBERON or BTO term",
+                "examples": [
+                  "liver",
+                  "brain",
+                  "heart",
+                  "blood"
+                ]
+              }
+            }
+          ],
+          "example_value": "liver"
+        },
+        {
+          "name": "characteristics[tissue supergroup]",
+          "requirement": "optional",
+          "description": "Broader anatomical grouping or system-level bucket for the sample, used alongside the organism part for higher-level grouping",
+          "ontology_accession": "",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "uberon",
+                  "bto"
+                ],
+                "error_level": "warning",
+                "description": "Tissue supergroup should be a valid UBERON or BTO anatomy term such as heart, liver, brain, or gastrointestinal tract when possible",
+                "examples": [
+                  "heart",
+                  "liver",
+                  "brain",
+                  "gastrointestinal tract"
+                ]
+              }
+            }
+          ],
+          "example_value": "heart"
+        },
+        {
+          "name": "characteristics[cell type]",
+          "requirement": "recommended",
+          "description": "Cell type of the sample",
+          "ontology_accession": "EFO:0000324",
+          "cardinality": "multiple",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "cl",
+                  "bto",
+                  "clo"
+                ],
+                "error_level": "warning",
+                "description": "The cell type should be a valid Cell Ontology (CL), BRENDA Tissue Ontology (BTO), or Cell Line Ontology (CLO) term",
+                "examples": [
+                  "hepatocyte",
+                  "neuron",
+                  "fibroblast",
+                  "T cell"
+                ]
+              }
+            }
+          ],
+          "example_value": "hepatocyte"
+        },
+        {
+          "name": "characteristics[biological replicate]",
+          "requirement": "recommended",
+          "description": "Identifier for the biological replicate (integer starting from 1, or 'pooled' for pooled samples). RECOMMENDED: annotate whenever known. Leave the column out when unknown; do not fill 1 as a placeholder. When absent, each distinct source name is a distinct biological sample.",
+          "ontology_accession": "MS:1001809",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^\\d+$|^pooled$",
+                "description": "Biological replicate should be an integer or 'pooled' for pooled reference samples",
+                "examples": [
+                  1,
+                  2,
+                  "pooled"
+                ]
+              }
+            }
+          ],
+          "example_value": "1"
+        },
+        {
+          "name": "characteristics[pooled sample]",
+          "requirement": "optional",
+          "description": "Whether the sample is a pooled sample combining material from multiple biological sources. Use 'not pooled' for individual samples, 'pooled' when sources are unknown, or 'SN=sample1;SN=sample2' to list source names.",
+          "ontology_accession": "NCIT:C165587",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "not pooled",
+                  "pooled"
+                ],
+                "error_level": "warning"
+              }
+            },
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^(not pooled|pooled|SN=.+(;SN=.+)*)$",
+                "error_level": "warning",
+                "description": "Use 'not pooled', 'pooled', or list sample IDs with SN= prefix",
+                "examples": [
+                  "SN=sample1;SN=sample2"
+                ]
+              }
+            }
+          ],
+          "example_value": "not pooled"
+        },
+        {
+          "name": "characteristics[disease]",
+          "requirement": "recommended",
+          "description": "Disease state of the sample",
+          "ontology_accession": "MONDO:0000001",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "mondo",
+                  "efo",
+                  "doid",
+                  "ncit",
+                  "pato"
+                ],
+                "error_level": "warning",
+                "description": "The disease should be a valid MONDO, EFO, DOID, NCIT, or PATO ontology term. Use 'normal' (PATO:0000461) for healthy samples.",
+                "examples": [
+                  "normal",
+                  "breast cancer",
+                  "infection",
+                  "metabolic disease"
+                ]
+              }
+            }
+          ],
+          "example_value": "normal"
+        },
+        {
+          "name": "characteristics[material type]",
+          "requirement": "optional",
+          "description": "Type of biological material being analyzed",
+          "ontology_accession": "PRIDE:0000837",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "tissue",
+                  "cell",
+                  "cell line",
+                  "organism part",
+                  "whole organism",
+                  "synthetic"
+                ],
+                "error_level": "warning",
+                "description": "Material type"
+              }
+            }
+          ],
+          "example_value": "tissue"
+        },
+        {
+          "name": "characteristics[tissue mass]",
+          "requirement": "optional",
+          "description": "Mass of tissue used for extraction",
+          "ontology_accession": "OBA:2045411",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "mg",
+                  "g",
+                  "ug"
+                ],
+                "error_level": "warning",
+                "description": "Tissue mass with unit",
+                "examples": [
+                  "50 mg",
+                  "1 g",
+                  "500 ug"
+                ]
+              }
+            }
+          ],
+          "example_value": "50 mg"
+        },
+        {
+          "name": "characteristics[biosample accession number]",
+          "requirement": "optional",
+          "description": "BioSample accession number for the sample (e.g., SAMN or SAMEA identifiers)",
+          "ontology_accession": "NCIT:C175889",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "accession",
+              "params": {
+                "format": "biosample",
+                "error_level": "error",
+                "description": "BioSample accession",
+                "examples": [
+                  "SAMN12345678",
+                  "SAMEA12345678",
+                  "SAMD1234567"
+                ]
+              }
+            }
+          ],
+          "example_value": "SAMN12345678"
+        },
+        {
+          "name": "characteristics[sampling time]",
+          "requirement": "optional",
+          "description": "Time at which the sample was collected (for longitudinal or time-course studies)",
+          "ontology_accession": "EFO:0000689",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "hour",
+                  "day",
+                  "minute",
+                  "week",
+                  "month",
+                  "year"
+                ],
+                "error_level": "warning",
+                "description": "Sampling time with unit",
+                "examples": [
+                  "0 hour",
+                  "24 hour",
+                  "7 day",
+                  "3 month"
+                ]
+              }
+            }
+          ],
+          "example_value": "0 hour"
+        },
+        {
+          "name": "characteristics[treatment]",
+          "requirement": "optional",
+          "description": "Treatment or perturbation applied to the sample (drug, stimulus, environmental stress)",
+          "ontology_accession": "EFO:0000727",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "ncit",
+                  "efo"
+                ],
+                "error_level": "warning",
+                "description": "Treatment should be a valid ontology term. Use 'untreated' for controls.",
+                "examples": [
+                  "untreated",
+                  "LPS stimulation",
+                  "doxorubicin treatment",
+                  "drought stress",
+                  "salt stress"
+                ]
+              }
+            }
+          ],
+          "example_value": "untreated"
+        },
+        {
+          "name": "characteristics[synthetic peptide]",
+          "requirement": "optional",
+          "description": "Whether the sample is a synthetic peptide library or biological material",
+          "ontology_accession": "PRIDE:0000495",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "synthetic",
+                  "not synthetic"
+                ],
+                "error_level": "error",
+                "description": "Synthetic peptide status"
+              }
+            }
+          ],
+          "example_value": "synthetic"
+        },
+        {
+          "name": "characteristics[spiked compound]",
+          "requirement": "optional",
+          "description": "Spiked-in compound details using key-value format (CT=compound type, QY=quantity, PS=peptide sequence, AC=UniProt accession, CN=compound name, CV=vendor)",
+          "ontology_accession": "PRIDE:0000496",
+          "cardinality": "multiple",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^CT=.+(;(QY|PS|AC|CN|CV|SP)=.+)*$",
+                "description": "Key-value format for spiked compound details (CT=type, SP=species, QY=quantity, PS=sequence, AC=accession, CN=name, CV=vendor)",
+                "examples": [
+                  "CT=peptide;PS=PEPTIDESEQ;QY=10 fmol",
+                  "CT=protein;AC=A9WZ33;QY=20 nmol",
+                  "CT=protein;SP=Homo sapiens;QY=1 pmol;AC=P37840",
+                  "CT=mixture;CN=iRT mixture;CV=Biognosys;QY=1 pmol"
+                ]
+              }
+            }
+          ],
+          "example_value": "CT=peptide;PS=PEPTIDESEQ;QY=10 fmol"
+        },
+        {
+          "name": "characteristics[enrichment process]",
+          "requirement": "optional",
+          "description": "Enrichment strategy applied to the sample (e.g., phosphopeptide enrichment, crosslinked peptide enrichment, glycopeptide enrichment)",
+          "ontology_accession": "EFO:0009090",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "sample-metadata",
+          "origin_template": "sample-metadata",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride",
+                  "efo"
+                ],
+                "parent_term": "EFO:0009090",
+                "error_level": "warning",
+                "description": "Enrichment type should be a child term of EFO:0009090 (enrichment process)",
+                "examples": [
+                  "enrichment of cross-linked peptides",
+                  "enrichment of phosphorylated protein",
+                  "enrichment of glycopeptides",
+                  "enrichment of ubiquitinated proteins"
+                ]
+              }
+            }
+          ],
+          "example_value": "enrichment of cross-linked peptides"
+        },
+        {
+          "name": "characteristics[sample stabilization]",
+          "requirement": "required",
+          "description": "Method used to stabilize the tissue sample prior to sectioning. PRIDE:0001076 sample storage condition (mirrors IMS:1002010; 'fresh frozen' is PRIDE:0001077). The IMS ontology declares the remaining values as free text, so they are accepted with a warning. Corresponds to METASPACE Sample_Stabilisation field.",
+          "ontology_accession": "PRIDE:0001076",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "fresh frozen",
+                  "snap frozen",
+                  "FFPE",
+                  "fresh",
+                  "ethanol-fixed",
+                  "RNAlater"
+                ],
+                "error_level": "warning",
+                "description": "Tissue sample stabilization method"
+              }
+            }
+          ],
+          "example_value": "fresh frozen"
+        },
+        {
+          "name": "comment[matrix]",
+          "requirement": "required",
+          "description": "MALDI matrix compound applied to the tissue section prior to acquisition (PSI-MS MS:1000834 matrix solution). Use the ChEBI compound name where possible (e.g. '2,5-dihydroxybenzoic acid' rather than 'DHB'); common abbreviations are accepted but raise a warning. Use 'not applicable' for DESI, SIMS and matrix-free laser desorption experiments. Corresponds to METASPACE MALDI_Matrix field.",
+          "ontology_accession": "MS:1000834",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "chebi"
+                ],
+                "error_level": "warning",
+                "description": "MALDI matrix compound should be a valid ChEBI term when possible",
+                "examples": [
+                  "2,5-dihydroxybenzoic acid",
+                  "alpha-cyano-4-hydroxycinnamic acid",
+                  "trans-sinapic acid",
+                  "9-aminoacridine",
+                  "1,5-diaminonaphthalene",
+                  "norharmane",
+                  "2,5-dihydroxyacetophenone"
+                ]
+              }
+            }
+          ],
+          "example_value": "2,5-dihydroxybenzoic acid"
+        },
+        {
+          "name": "comment[imaging ion source]",
+          "requirement": "required",
+          "description": "Ionization method used for MSI acquisition. Use PSI-MS ionization type terms (MS:1000008 hierarchy) validated against the ms ontology. Common values: 'matrix-assisted laser desorption ionization' (MS:1000075), 'desorption electrospray ionization' (MS:1002011), 'secondary ionization' (MS:1000402), 'atmospheric pressure matrix-assisted laser desorption ionization' (MS:1000239), 'laser desorption ionization' (MS:1000393). The IMS parent concept is IMS:1000012 (imaging ion source); the ionization type terms themselves are owned by PSI-MS. Techniques without a PSI-MS term yet (e.g. MALDI-2 / laser post-ionization, IR-MALDESI, LAESI, nano-DESI) can be written as free text, which raises a warning rather than an error; request a term from HUPO-PSI/psi-ms-CV and switch to it once released.",
+          "ontology_accession": "MS:1000008",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "ms"
+                ],
+                "parent_term": "MS:1000008",
+                "error_level": "warning",
+                "description": "Should be a PSI-MS ionization type term (MS:1000008 hierarchy); techniques without a term pass as free text with a warning.",
+                "examples": [
+                  "matrix-assisted laser desorption ionization",
+                  "desorption electrospray ionization",
+                  "secondary ionization",
+                  "atmospheric pressure matrix-assisted laser desorption ionization",
+                  "laser desorption ionization"
+                ]
+              }
+            }
+          ],
+          "example_value": "matrix-assisted laser desorption ionization"
+        },
+        {
+          "name": "comment[instrument]",
+          "requirement": "required",
+          "description": "Mass spectrometer instrument used for MSI acquisition. Use PSI-MS instrument model terms validated against the ms ontology.",
+          "ontology_accession": "MS:1000031",
+          "cardinality": "multiple",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "ms",
+                  "pride"
+                ],
+                "error_level": "warning",
+                "description": "The instrument should be a valid MS or PRIDE ontology term",
+                "examples": [
+                  "timsTOF",
+                  "rapifleX",
+                  "solariX",
+                  "Q Exactive",
+                  "SYNAPT G2-Si"
+                ]
+              }
+            }
+          ],
+          "example_value": "timsTOF"
+        },
+        {
+          "name": "comment[scan polarity]",
+          "requirement": "required",
+          "description": "Scan polarity (positive scan MS:1000130, negative scan MS:1000129, or polarity switching PRIDE:0001049). Same column as ms-metabolomics. Polarity switching is reserved for true in-method switching producing a single file; otherwise use two rows per sample (one per polarity).",
+          "ontology_accession": "MS:1000465",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "single_cardinality_validator"
+            },
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "positive scan",
+                  "negative scan",
+                  "polarity switching"
+                ],
+                "error_level": "error",
+                "description": "Scan polarity must be one of positive scan, negative scan, polarity switching"
+              }
+            }
+          ],
+          "example_value": "positive scan"
+        },
+        {
+          "name": "comment[pixel size x]",
+          "requirement": "required",
+          "description": "Spatial resolution (raster step size) in the X direction. PRIDE:0001050 pixel size (x), mirroring IMS:1000046. Format '{integer or decimal} \u00b5m'.",
+          "ontology_accession": "PRIDE:0001050",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "\u00b5m",
+                  "\u03bcm",
+                  "um"
+                ],
+                "error_level": "error",
+                "description": "Pixel size x with unit (\u00b5m)",
+                "examples": [
+                  "140 \u00b5m",
+                  "10 \u00b5m",
+                  "50 \u00b5m",
+                  "25 \u00b5m",
+                  "5.0 \u00b5m"
+                ]
+              }
+            }
+          ],
+          "example_value": "140 \u00b5m"
+        },
+        {
+          "name": "comment[pixel size y]",
+          "requirement": "required",
+          "description": "Spatial resolution (raster step size) in the Y direction. PRIDE:0001051 pixel size y, mirroring IMS:1000047. Format '{integer or decimal} \u00b5m'.",
+          "ontology_accession": "PRIDE:0001051",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "\u00b5m",
+                  "\u03bcm",
+                  "um"
+                ],
+                "error_level": "error",
+                "description": "Pixel size y with unit (\u00b5m)",
+                "examples": [
+                  "140 \u00b5m",
+                  "10 \u00b5m",
+                  "50 \u00b5m",
+                  "25 \u00b5m",
+                  "5.0 \u00b5m"
+                ]
+              }
+            }
+          ],
+          "example_value": "140 \u00b5m"
+        },
+        {
+          "name": "comment[ms min mz]",
+          "requirement": "required",
+          "description": "MS method-defined minimum m/z of the acquired range (PRIDE:0000476). Same column and format as ms-proteomics and ms-metabolomics. Use 'not available' only when the range cannot be extracted from the data file (e.g. continuous imzML where the m/z axis is stored in the binary ibd file only).",
+          "ontology_accession": "PRIDE:0000476",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "mz_value",
+              "params": {
+                "description": "m/z value with unit",
+                "examples": [
+                  "100m/z",
+                  "200m/z",
+                  "800.0m/z"
+                ]
+              }
+            }
+          ],
+          "example_value": "100m/z"
+        },
+        {
+          "name": "comment[ms max mz]",
+          "requirement": "required",
+          "description": "MS method-defined maximum m/z of the acquired range (PRIDE:0000477). Same column and format as ms-proteomics and ms-metabolomics. Use 'not available' only when the range cannot be extracted from the data file (e.g. continuous imzML where the m/z axis is stored in the binary ibd file only).",
+          "ontology_accession": "PRIDE:0000477",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "mz_value",
+              "params": {
+                "description": "m/z value with unit",
+                "examples": [
+                  "1849.5m/z",
+                  "2000m/z",
+                  "3000m/z"
+                ]
+              }
+            }
+          ],
+          "example_value": "1849.5m/z"
+        },
+        {
+          "name": "comment[ms min im]",
+          "requirement": "optional",
+          "description": "MS method-defined minimum ion mobility setting used to acquire the data (1/K0 or Vs/cm2). Same column as ms-proteomics. Use 'not applicable' when ion mobility separation was not used.",
+          "ontology_accession": "PRIDE:0000841",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^[\\d.]+$",
+                "description": "Numeric ion mobility value",
+                "examples": [
+                  0.6,
+                  0.7
+                ]
+              }
+            }
+          ],
+          "example_value": "0.6"
+        },
+        {
+          "name": "comment[ms max im]",
+          "requirement": "optional",
+          "description": "MS method-defined maximum ion mobility setting used to acquire the data (1/K0 or Vs/cm2). Same column as ms-proteomics. Use 'not applicable' when ion mobility separation was not used.",
+          "ontology_accession": "PRIDE:0000842",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^[\\d.]+$",
+                "description": "Numeric ion mobility value",
+                "examples": [
+                  1.3,
+                  1.6
+                ]
+              }
+            }
+          ],
+          "example_value": "1.3"
+        },
+        {
+          "name": "comment[ion mobility separation]",
+          "requirement": "optional",
+          "description": "Type of ion mobility separation used during acquisition (PSI-MS MS:1003219 ion mobility separation), or 'none'. Complements comment[ms min im] / comment[ms max im], which hold the range. Use 'not available' if unrecorded.",
+          "ontology_accession": "MS:1003219",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "none",
+                  "trapped ion mobility",
+                  "travelling wave ion mobility",
+                  "drift tube ion mobility",
+                  "FAIMS"
+                ],
+                "error_level": "warning",
+                "description": "Ion mobility separation type"
+              }
+            }
+          ],
+          "example_value": "none"
+        },
+        {
+          "name": "comment[scan pattern]",
+          "requirement": "required",
+          "description": "Spatial scan pattern used during MSI acquisition. PRIDE:0001055 scan pattern hierarchy (PRIDE:0001056 meandering, PRIDE:0001057 random access, PRIDE:0001058 flyback), mirroring IMS:1000041; 'one way' IMS:1000411 is obsolete, use 'flyback'. Use 'not applicable' for acquisitions without a raster scan.",
+          "ontology_accession": "PRIDE:0001055",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride"
+                ],
+                "parent_term": "PRIDE:0001055",
+                "error_level": "error",
+                "description": "Must be a PRIDE scan pattern term (PRIDE:0001055 hierarchy)",
+                "examples": [
+                  "meandering",
+                  "random access",
+                  "flyback"
+                ]
+              }
+            }
+          ],
+          "example_value": "meandering"
+        },
+        {
+          "name": "comment[ibd binary type]",
+          "requirement": "required",
+          "description": "imzML binary data layout; PRIDE:0001052 ibd binary type (mirrors IMS:1000003), declared in the imzML fileContent. 'continuous' (PRIDE:0001053) stores one shared m/z array for all pixels; 'processed' (PRIDE:0001054) stores an m/z array per pixel, typically after peak picking. Use 'not applicable' if the data is not in imzML format.",
+          "ontology_accession": "PRIDE:0001052",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride"
+                ],
+                "parent_term": "PRIDE:0001052",
+                "error_level": "error",
+                "description": "Must be a PRIDE ibd binary type term (PRIDE:0001053 continuous or PRIDE:0001054 processed)",
+                "examples": [
+                  "continuous",
+                  "processed"
+                ]
+              }
+            }
+          ],
+          "example_value": "continuous"
+        },
+        {
+          "name": "comment[spectrum representation]",
+          "requirement": "optional",
+          "description": "Whether spectra are stored as profile or centroided (peak-picked) data; PSI-MS spectrum representation (MS:1000525), declared in the imzML fileContent. Independent of comment[ibd binary type].",
+          "ontology_accession": "MS:1000525",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "profile spectrum",
+                  "centroid spectrum"
+                ],
+                "error_level": "error",
+                "description": "Spectrum representation (MS:1000128 profile spectrum or MS:1000127 centroid spectrum)"
+              }
+            }
+          ],
+          "example_value": "profile spectrum"
+        },
+        {
+          "name": "comment[analyzer]",
+          "requirement": "required",
+          "description": "Mass analyzer type used in the instrument. Use PSI-MS mass analyzer terms (MS:1000443 hierarchy) validated against the ms ontology. Common values: 'time-of-flight' (MS:1000084), 'orbitrap' (MS:1000484), 'fourier transform ion cyclotron resonance' (MS:1000079), 'ion trap' (MS:1000264), 'quadrupole' (MS:1000081). Corresponds to METASPACE Analyzer field.",
+          "ontology_accession": "MS:1000443",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "ms"
+                ],
+                "parent_term": "MS:1000443",
+                "error_level": "warning",
+                "description": "Must be a valid PSI-MS mass analyzer term (MS:1000443 hierarchy).",
+                "examples": [
+                  "time-of-flight",
+                  "orbitrap",
+                  "fourier transform ion cyclotron resonance",
+                  "ion trap",
+                  "quadrupole",
+                  "quadrupole time-of-flight"
+                ]
+              }
+            }
+          ],
+          "example_value": "time-of-flight"
+        },
+        {
+          "name": "characteristics[condition]",
+          "requirement": "recommended",
+          "description": "Experimental condition or treatment group (e.g. wildtype, diseased, treated); PRIDE:0001085 sample condition (mirrors IMS:1006007). Free text; use 'not applicable' for non-applicable contexts.",
+          "ontology_accession": "PRIDE:0001085",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [],
+          "example_value": ""
+        },
+        {
+          "name": "characteristics[analyte class]",
+          "requirement": "recommended",
+          "description": "Class of analytes the imaging experiment targeted through its matrix, sample preparation and acquisition method. Values are ChEBI class labels: protein (CHEBI:36080), peptide (CHEBI:16670), lipid (CHEBI:18059), metabolite (CHEBI:25212), glycan (CHEBI:167559), drug (CHEBI:23888), xenobiotic (CHEBI:35703). Use 'untargeted' for discovery acquisitions not aimed at a specific class. Same column name as ms-metabolomics, with MSI-appropriate values.",
+          "ontology_accession": "",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "protein",
+                  "peptide",
+                  "lipid",
+                  "metabolite",
+                  "glycan",
+                  "drug",
+                  "xenobiotic",
+                  "untargeted"
+                ],
+                "error_level": "warning",
+                "description": "Analyte class targeted by the MSI experiment (ChEBI class labels, or 'untargeted')"
+              }
+            }
+          ],
+          "example_value": "protein"
+        },
+        {
+          "name": "characteristics[tissue modification]",
+          "requirement": "recommended",
+          "description": "Chemical or enzymatic modification applied to the tissue section prior to MSI acquisition (PRIDE:0001078 on-sample chemistry, mirroring IMS:1002500, e.g. enzymatic digestion or derivatisation). Use 'none' if no on-sample chemistry was performed (IMS:1002501). Corresponds to METASPACE Tissue_Modification field.",
+          "ontology_accession": "PRIDE:0001078",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "on-tissue digestion",
+                  "chemical derivatization",
+                  "none"
+                ],
+                "error_level": "warning",
+                "description": "On-sample chemistry applied prior to imaging (PRIDE:0001078); record washing in comment[washing method]"
+              }
+            }
+          ],
+          "example_value": "on-tissue digestion"
+        },
+        {
+          "name": "comment[linescan sequence]",
+          "requirement": "recommended",
+          "description": "Direction of line scan during acquisition. PRIDE:0001059 linescan sequence hierarchy (mirrors IMS:1000040): PRIDE:0001060 top down, PRIDE:0001061 bottom up, PRIDE:0001062 left right, PRIDE:0001063 right left. Determines pixel ordering when reconstructing the image from raw spectra. Evidenced in imzML scanSettings. Use 'not applicable' for acquisitions without a raster scan; use 'not available' if the raster setting was not recorded in the export.",
+          "ontology_accession": "PRIDE:0001059",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride"
+                ],
+                "parent_term": "PRIDE:0001059",
+                "error_level": "warning",
+                "description": "Must be a PRIDE linescan sequence term (PRIDE:0001059 hierarchy). 'top down' and 'bottom up' for horizontal scans; 'left right' and 'right left' for vertical scans.",
+                "examples": [
+                  "top down",
+                  "bottom up",
+                  "left right",
+                  "right left"
+                ]
+              }
+            }
+          ],
+          "example_value": "top down"
+        },
+        {
+          "name": "comment[line scan orientation]",
+          "requirement": "recommended",
+          "description": "Orientation of each line scan during acquisition. PRIDE:0001064 hierarchy (labelled 'scan type' in PRIDE and IMS, mirroring IMS:1000048): PRIDE:0001065 horizontal line scan or PRIDE:0001066 vertical line scan. Written to imzML scanSettings. Use 'not applicable' for acquisitions without a raster scan; use 'not available' if the raster setting was not recorded in the export.",
+          "ontology_accession": "PRIDE:0001064",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride"
+                ],
+                "parent_term": "PRIDE:0001064",
+                "error_level": "warning",
+                "description": "Must be a PRIDE scan type term (PRIDE:0001065 horizontal line scan or PRIDE:0001066 vertical line scan)",
+                "examples": [
+                  "horizontal line scan",
+                  "vertical line scan"
+                ]
+              }
+            }
+          ],
+          "example_value": "horizontal line scan"
+        },
+        {
+          "name": "comment[line scan direction]",
+          "requirement": "optional",
+          "description": "Direction in which each line was scanned, as written to imzML scanSettings. PRIDE:0001067 line scan direction hierarchy (mirrors IMS:1000049): PRIDE:0001068 linescan right left, PRIDE:0001069 linescan left right, PRIDE:0001070 linescan bottom up, PRIDE:0001071 linescan top down. With a meandering scan pattern this is the direction of the first line. Use 'not applicable' for acquisitions without a raster scan; use 'not available' if the raster setting was not recorded in the export.",
+          "ontology_accession": "PRIDE:0001067",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride"
+                ],
+                "parent_term": "PRIDE:0001067",
+                "error_level": "warning",
+                "description": "Must be a PRIDE line scan direction term (PRIDE:0001067 hierarchy)",
+                "examples": [
+                  "linescan right left",
+                  "linescan left right",
+                  "linescan bottom up",
+                  "linescan top down"
+                ]
+              }
+            }
+          ],
+          "example_value": "linescan right left"
+        },
+        {
+          "name": "comment[matrix application method]",
+          "requirement": "recommended",
+          "description": "Method used to apply the MALDI matrix to the tissue section, as a PSI-MS term from the matrix application type hierarchy (MS:1000833). Automated and manual sprayers (pneumatic, robotic, airbrush) are 'sprayed MALDI matrix preparation' (MS:1000838); inkjet and acoustic droplet deposition are 'printed MALDI matrix preparation' (MS:1000837); sublimation is 'sublimation MALDI matrix preparation' (MS:1003827, PSI-MS 4.2.21). Name the device, if relevant, in a free-text comment. Use 'not applicable' for DESI and SIMS experiments and 'not available' if the method was not recorded.",
+          "ontology_accession": "MS:1000833",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "ms"
+                ],
+                "parent_term": "MS:1000833",
+                "error_level": "warning",
+                "description": "Must be a PSI-MS matrix application type term (MS:1000833 hierarchy)",
+                "examples": [
+                  "sprayed MALDI matrix preparation",
+                  "printed MALDI matrix preparation",
+                  "dried droplet MALDI matrix preparation",
+                  "sublimation MALDI matrix preparation"
+                ]
+              }
+            }
+          ],
+          "example_value": "sprayed MALDI matrix preparation"
+        },
+        {
+          "name": "comment[target material]",
+          "requirement": "recommended",
+          "description": "Substrate on which the tissue section is mounted for MSI acquisition (PRIDE:0001079 target material, mirroring IMS:1000202, a free-text attribute). Conductive substrates are typical for vacuum MALDI; standard histology glass (e.g. Superfrost Plus) is routine for DESI and other atmospheric-pressure acquisitions. Use 'not available' if unrecorded.",
+          "ontology_accession": "PRIDE:0001079",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "ITO glass",
+                  "indium tin oxide glass",
+                  "PVDF membrane",
+                  "stainless steel",
+                  "gold-coated steel",
+                  "conductive glass slide",
+                  "Superfrost Plus glass slide",
+                  "glass slide"
+                ],
+                "error_level": "warning",
+                "description": "Target substrate material (PRIDE:0001079)"
+              }
+            }
+          ],
+          "example_value": "ITO glass"
+        },
+        {
+          "name": "comment[section thickness]",
+          "requirement": "recommended",
+          "description": "Thickness of the tissue section in micrometers (PRIDE:0001080 section thickness, mirroring IMS:1002107). Format '{integer or decimal} \u00b5m'. Use 'not applicable' for non-tissue substrates (e.g. PVDF membrane, cell culture). Use 'not available' if unrecorded.",
+          "ontology_accession": "PRIDE:0001080",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "\u00b5m",
+                  "\u03bcm",
+                  "um"
+                ],
+                "error_level": "warning",
+                "description": "Section thickness with unit (\u00b5m)",
+                "examples": [
+                  "10 \u00b5m",
+                  "12 \u00b5m",
+                  "20 \u00b5m",
+                  "5 \u00b5m"
+                ]
+              }
+            }
+          ],
+          "example_value": "10 \u00b5m"
+        },
+        {
+          "name": "comment[laser shots per spectrum]",
+          "requirement": "recommended",
+          "description": "Number of laser shots accumulated per pixel spectrum. PRIDE:0001072 (mirrors IMS:1006001). Primary reproducibility parameter for MALDI; changing it affects ion yield and SNR. Use 'not applicable' for DESI or SIMS experiments. Use 'not available' if unrecorded.",
+          "ontology_accession": "PRIDE:0001072",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^\\d+$",
+                "description": "Integer number of laser shots per spectrum",
+                "examples": [
+                  200,
+                  500,
+                  1000
+                ]
+              }
+            }
+          ],
+          "example_value": "200"
+        },
+        {
+          "name": "comment[laser repetition rate]",
+          "requirement": "optional",
+          "description": "Laser pulse repetition rate (PRIDE:0001073 repetition rate, mirroring IMS:1006000, a laser attribute under MS:1000841). Acquisition parameter taken from the instrument method or vendor export when available. Use 'not applicable' for DESI or SIMS experiments.",
+          "ontology_accession": "PRIDE:0001073",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "Hz",
+                  "kHz"
+                ],
+                "error_level": "warning",
+                "description": "Laser repetition rate with unit",
+                "examples": [
+                  "10000 Hz",
+                  "10 kHz",
+                  "2000 Hz"
+                ]
+              }
+            }
+          ],
+          "example_value": "10000 Hz"
+        },
+        {
+          "name": "comment[laser focus diameter]",
+          "requirement": "optional",
+          "description": "Diameter of the laser spot on the sample (PSI-MS MS:1000844 focus diameter x; give one value for a circular spot). Together with pixel size this shows whether pixels are oversampled. Acquisition parameter taken from the instrument method or vendor export when available. Use 'not applicable' for DESI or SIMS experiments.",
+          "ontology_accession": "MS:1000844",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "\u00b5m",
+                  "\u03bcm",
+                  "um"
+                ],
+                "error_level": "warning",
+                "description": "Laser focus diameter with unit (\u00b5m)",
+                "examples": [
+                  "20 \u00b5m",
+                  "10 \u00b5m",
+                  "50 \u00b5m"
+                ]
+              }
+            }
+          ],
+          "example_value": "20 \u00b5m"
+        },
+        {
+          "name": "comment[tissue section]",
+          "requirement": "recommended",
+          "description": "Tissue section identifier (slide ID, section number, or file path reference). Allows linking an assay row to a specific physical section.",
+          "ontology_accession": "",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^.+$",
+                "description": "Tissue section identifier (free text)",
+                "examples": [
+                  "section_001",
+                  "slide_A_section_3",
+                  "HB1234_S01"
+                ]
+              }
+            }
+          ],
+          "example_value": "section_001"
+        },
+        {
+          "name": "comment[optical image file]",
+          "requirement": "optional",
+          "description": "File name of the optical image (e.g. H&E or brightfield scan) co-registered with the MSI acquisition (PRIDE:0001074 optical image location, mirroring IMS:1006008). Use 'not available' if no optical image was recorded or deposited.",
+          "ontology_accession": "PRIDE:0001074",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^.+$",
+                "description": "Optical image file name",
+                "examples": [
+                  "section_001_HE.tif",
+                  "slide_A_brightfield.png"
+                ]
+              }
+            }
+          ],
+          "example_value": "section_001_HE.tif"
+        },
+        {
+          "name": "characteristics[sample growth conditions]",
+          "requirement": "optional",
+          "description": "Growth or treatment conditions for cell cultures or model organisms. Free text. Corresponds to METASPACE Sample_Growth_Conditions field.",
+          "ontology_accession": "EFO:0000001",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [],
+          "example_value": ""
+        },
+        {
+          "name": "comment[acquisition date]",
+          "requirement": "optional",
+          "description": "Date of MS data acquisition (ISO 8601 format recommended). Useful for tracking instrument drift and batch effects. Same column as ms-proteomics and ms-metabolomics.",
+          "ontology_accession": "",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^.+$",
+                "description": "Acquisition date/time",
+                "examples": [
+                  "2025-07-01",
+                  "2025-07-01T09:30:00"
+                ]
+              }
+            }
+          ],
+          "example_value": "2025-07-01"
+        },
+        {
+          "name": "comment[mounting method]",
+          "requirement": "optional",
+          "description": "Method used to mount the tissue section on the target substrate. PRIDE:0001081 mounting method hierarchy (PRIDE:0001082 thaw mounting, PRIDE:0001083 tape mounting), mirroring IMS:1002200. Use 'not applicable' if not relevant.",
+          "ontology_accession": "PRIDE:0001081",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride"
+                ],
+                "parent_term": "PRIDE:0001081",
+                "error_level": "warning",
+                "description": "Must be a PRIDE mounting method term (PRIDE:0001081 hierarchy)",
+                "examples": [
+                  "thaw mounting",
+                  "tape mounting"
+                ]
+              }
+            }
+          ],
+          "example_value": "thaw mounting"
+        },
+        {
+          "name": "comment[washing method]",
+          "requirement": "optional",
+          "description": "Wash protocol applied to the tissue section prior to MSI acquisition. PRIDE:0001084 sample washing method (mirrors IMS:1002402; e.g. Carnoy's wash, chloroform wash, ethanol wash). Affects which lipid/metabolite classes are detected. Use 'none' if no washing was performed (IMS:1002401); use 'not applicable' for non-tissue substrates where washing is not a meaningful step.",
+          "ontology_accession": "PRIDE:0001084",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "Carnoy's wash",
+                  "chloroform wash",
+                  "ethanol wash",
+                  "graded ethanol series",
+                  "ammonium formate wash",
+                  "none"
+                ],
+                "error_level": "warning",
+                "description": "Tissue wash protocol (PRIDE:0001084 sample washing method)"
+              }
+            }
+          ],
+          "example_value": "Carnoy's wash"
+        },
+        {
+          "name": "comment[solvent]",
+          "requirement": "optional",
+          "description": "Solvent system used for DESI spray or matrix preparation. PRIDE:0001075 solvent (a DESI parameter, mirroring IMS:1001211). Use 'not applicable' for MALDI/SIMS experiments. Corresponds to METASPACE Solvent field.",
+          "ontology_accession": "PRIDE:0001075",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [],
+          "example_value": ""
+        },
+        {
+          "name": "comment[spray voltage]",
+          "requirement": "optional",
+          "description": "Voltage applied to the DESI spray emitter (PRIDE:0001087 spray voltage, a DESI parameter mirroring IMS:1001212). Acquisition parameter taken from the instrument method when available. Use 'not applicable' for MALDI and SIMS experiments.",
+          "ontology_accession": "PRIDE:0001087",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "kV",
+                  "V"
+                ],
+                "error_level": "warning",
+                "description": "Spray voltage with unit",
+                "examples": [
+                  "4.5 kV",
+                  "5 kV",
+                  "4500 V"
+                ]
+              }
+            }
+          ],
+          "example_value": "4.5 kV"
+        },
+        {
+          "name": "comment[solvent flow rate]",
+          "requirement": "optional",
+          "description": "Flow rate of the DESI spray solvent (PRIDE:0001088 solvent flowrate, a DESI parameter mirroring IMS:1001213). Acquisition parameter taken from the instrument method when available. Use 'not applicable' for MALDI and SIMS experiments.",
+          "ontology_accession": "PRIDE:0001088",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "\u00b5L/min",
+                  "\u03bcL/min",
+                  "uL/min"
+                ],
+                "error_level": "warning",
+                "description": "Solvent flow rate with unit (\u00b5L/min)",
+                "examples": [
+                  "2 \u00b5L/min",
+                  "1.5 \u00b5L/min",
+                  "3 uL/min"
+                ]
+              }
+            }
+          ],
+          "example_value": "2 \u00b5L/min"
+        },
+        {
+          "name": "comment[primary ion species]",
+          "requirement": "optional",
+          "description": "Primary ion species of the SIMS ion gun (PRIDE:0001090 primary ion gun species, mirroring IMS:1001201), e.g. Bi3+, C60+, Ar2500+, Ga+. Use 'not applicable' for MALDI and DESI experiments.",
+          "ontology_accession": "PRIDE:0001090",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^.+$",
+                "description": "Primary ion species (free text)",
+                "examples": [
+                  "Bi3+",
+                  "C60+",
+                  "Ar2500+",
+                  "Ga+"
+                ]
+              }
+            }
+          ],
+          "example_value": "Bi3+"
+        },
+        {
+          "name": "comment[beam energy]",
+          "requirement": "optional",
+          "description": "Kinetic energy of the SIMS primary ion beam (PRIDE:0001091 beam energy, a SIMS parameter mirroring IMS:1001202). Use 'not applicable' for MALDI and DESI experiments.",
+          "ontology_accession": "PRIDE:0001091",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "keV",
+                  "eV"
+                ],
+                "error_level": "warning",
+                "description": "Beam energy with unit",
+                "examples": [
+                  "30 keV",
+                  "25 keV",
+                  "10 keV"
+                ]
+              }
+            }
+          ],
+          "example_value": "30 keV"
+        },
+        {
+          "name": "comment[beam current]",
+          "requirement": "optional",
+          "description": "Current of the SIMS primary ion beam at the sample (PRIDE:0001092 beam current, a SIMS parameter mirroring IMS:1001203). Use 'not applicable' for MALDI and DESI experiments.",
+          "ontology_accession": "PRIDE:0001092",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "pA",
+                  "nA"
+                ],
+                "error_level": "warning",
+                "description": "Beam current with unit",
+                "examples": [
+                  "0.3 pA",
+                  "20 pA",
+                  "1 nA"
+                ]
+              }
+            }
+          ],
+          "example_value": "0.3 pA"
+        },
+        {
+          "name": "comment[primary ion dose density]",
+          "requirement": "optional",
+          "description": "Primary ion dose delivered per unit area in SIMS (PRIDE:0001093 primary ion dose density, a SIMS parameter mirroring IMS:1001207), the quantity that distinguishes static from dynamic SIMS. Use 'not applicable' for MALDI and DESI experiments.",
+          "ontology_accession": "PRIDE:0001093",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^\\d+(\\.\\d+)?([eE][+-]?\\d+)?\\s*ions/cm(2|\\^2|\u00b2)$",
+                "description": "Primary ion dose density with unit (ions per square centimetre), in decimal or exponent notation",
+                "examples": [
+                  "1e12 ions/cm2",
+                  "5e11 ions/cm2",
+                  "1e13 ions/cm2"
+                ]
+              }
+            }
+          ],
+          "example_value": "1e12 ions/cm2"
+        },
+        {
+          "name": "comment[resolving power]",
+          "requirement": "optional",
+          "description": "Mass resolving power (MS:1000800) at a reference m/z. Format '{value} at {mz} m/z'. Use 'not available' if unrecorded. Corresponds to METASPACE Detector_Resolving_Power field.",
+          "ontology_accession": "MS:1000800",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^\\d+(\\.\\d+)? at \\d+(\\.\\d+)? m/z$",
+                "description": "Resolving power at reference m/z",
+                "examples": [
+                  "140000 at 200 m/z",
+                  "50000 at 400 m/z",
+                  "30000 at 1000 m/z"
+                ]
+              }
+            }
+          ],
+          "example_value": "140000 at 200 m/z"
+        },
+        {
+          "name": "comment[mass calibration]",
+          "requirement": "optional",
+          "description": "What the m/z axis of this data file was referenced against, whether applied during acquisition or by later recalibration: 'internal calibration' (reference ions in the spectra themselves, e.g. lock mass, matrix cluster ions, endogenous lipids), 'external calibration' (a separately acquired calibrant such as a red phosphorus or peptide spot, with no internal correction), or 'none' (no calibration step beyond the instrument's standing calibration). Report the last calibration the file carries. Processing-stage column. Use 'not available' if unrecorded.",
+          "ontology_accession": "",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "internal calibration",
+                  "external calibration",
+                  "none"
+                ],
+                "error_level": "warning",
+                "description": "Mass calibration reference of this data file"
+              }
+            }
+          ],
+          "example_value": "internal calibration"
+        },
+        {
+          "name": "comment[spectral alignment]",
+          "requirement": "optional",
+          "description": "Whether spectra in this data file were aligned across pixels, which changes how m/z precision should be read. Processing-stage column. Use 'not available' if unrecorded.",
+          "ontology_accession": "",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "aligned",
+                  "not aligned"
+                ],
+                "error_level": "warning",
+                "description": "Spectral alignment status of this data file"
+              }
+            }
+          ],
+          "example_value": "aligned"
+        },
+        {
+          "name": "comment[normalization method]",
+          "requirement": "optional",
+          "description": "Spectral intensity normalization method applied during data processing (PSI-MS MS:1001484 intensity normalization). Use 'none' if no normalization was applied.",
+          "ontology_accession": "MS:1001484",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "TIC",
+                  "RMS",
+                  "median",
+                  "none"
+                ],
+                "error_level": "warning",
+                "description": "Spectral normalization method"
+              }
+            }
+          ],
+          "example_value": "TIC"
+        }
+      ],
+      "own_columns": [
+        {
+          "name": "technology type",
+          "requirement": "required",
+          "description": "Type of MSI technology. Overrides the base proteomics vocabulary with mass spectrometry imaging terms. The generic value is the existing PRIDE term 'Mass spectrometry imaging' (PRIDE:0000631, equivalent to MS:1002521); the 'mass spectrometry imaging' (MSI) wording avoids the IMS abbreviation, which also denotes ion mobility spectrometry. Modality-specific children: 'MALDI mass spectrometry imaging' (PRIDE:0001046), 'DESI mass spectrometry imaging' (PRIDE:0001047) and 'SIMS mass spectrometry imaging' (PRIDE:0001048).",
+          "ontology_accession": "PRIDE:0000663",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "base",
+          "validators": [
+            {
+              "type": "single_cardinality_validator"
+            },
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "Mass spectrometry imaging",
+                  "MALDI mass spectrometry imaging",
+                  "DESI mass spectrometry imaging",
+                  "SIMS mass spectrometry imaging"
+                ],
+                "error_level": "error",
+                "description": "MSI technology type (PRIDE:0000631 and its children PRIDE:0001046 to PRIDE:0001048). Use 'Mass spectrometry imaging' when the specific modality is not known or not listed."
+              }
+            }
+          ],
+          "example_value": "Mass spectrometry imaging"
+        },
+        {
+          "name": "characteristics[sample stabilization]",
+          "requirement": "required",
+          "description": "Method used to stabilize the tissue sample prior to sectioning. PRIDE:0001076 sample storage condition (mirrors IMS:1002010; 'fresh frozen' is PRIDE:0001077). The IMS ontology declares the remaining values as free text, so they are accepted with a warning. Corresponds to METASPACE Sample_Stabilisation field.",
+          "ontology_accession": "PRIDE:0001076",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "fresh frozen",
+                  "snap frozen",
+                  "FFPE",
+                  "fresh",
+                  "ethanol-fixed",
+                  "RNAlater"
+                ],
+                "error_level": "warning",
+                "description": "Tissue sample stabilization method"
+              }
+            }
+          ],
+          "example_value": "fresh frozen"
+        },
+        {
+          "name": "comment[matrix]",
+          "requirement": "required",
+          "description": "MALDI matrix compound applied to the tissue section prior to acquisition (PSI-MS MS:1000834 matrix solution). Use the ChEBI compound name where possible (e.g. '2,5-dihydroxybenzoic acid' rather than 'DHB'); common abbreviations are accepted but raise a warning. Use 'not applicable' for DESI, SIMS and matrix-free laser desorption experiments. Corresponds to METASPACE MALDI_Matrix field.",
+          "ontology_accession": "MS:1000834",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "chebi"
+                ],
+                "error_level": "warning",
+                "description": "MALDI matrix compound should be a valid ChEBI term when possible",
+                "examples": [
+                  "2,5-dihydroxybenzoic acid",
+                  "alpha-cyano-4-hydroxycinnamic acid",
+                  "trans-sinapic acid",
+                  "9-aminoacridine",
+                  "1,5-diaminonaphthalene",
+                  "norharmane",
+                  "2,5-dihydroxyacetophenone"
+                ]
+              }
+            }
+          ],
+          "example_value": "2,5-dihydroxybenzoic acid"
+        },
+        {
+          "name": "comment[imaging ion source]",
+          "requirement": "required",
+          "description": "Ionization method used for MSI acquisition. Use PSI-MS ionization type terms (MS:1000008 hierarchy) validated against the ms ontology. Common values: 'matrix-assisted laser desorption ionization' (MS:1000075), 'desorption electrospray ionization' (MS:1002011), 'secondary ionization' (MS:1000402), 'atmospheric pressure matrix-assisted laser desorption ionization' (MS:1000239), 'laser desorption ionization' (MS:1000393). The IMS parent concept is IMS:1000012 (imaging ion source); the ionization type terms themselves are owned by PSI-MS. Techniques without a PSI-MS term yet (e.g. MALDI-2 / laser post-ionization, IR-MALDESI, LAESI, nano-DESI) can be written as free text, which raises a warning rather than an error; request a term from HUPO-PSI/psi-ms-CV and switch to it once released.",
+          "ontology_accession": "MS:1000008",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "ms"
+                ],
+                "parent_term": "MS:1000008",
+                "error_level": "warning",
+                "description": "Should be a PSI-MS ionization type term (MS:1000008 hierarchy); techniques without a term pass as free text with a warning.",
+                "examples": [
+                  "matrix-assisted laser desorption ionization",
+                  "desorption electrospray ionization",
+                  "secondary ionization",
+                  "atmospheric pressure matrix-assisted laser desorption ionization",
+                  "laser desorption ionization"
+                ]
+              }
+            }
+          ],
+          "example_value": "matrix-assisted laser desorption ionization"
+        },
+        {
+          "name": "comment[instrument]",
+          "requirement": "required",
+          "description": "Mass spectrometer instrument used for MSI acquisition. Use PSI-MS instrument model terms validated against the ms ontology.",
+          "ontology_accession": "MS:1000031",
+          "cardinality": "multiple",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "ms",
+                  "pride"
+                ],
+                "error_level": "warning",
+                "description": "The instrument should be a valid MS or PRIDE ontology term",
+                "examples": [
+                  "timsTOF",
+                  "rapifleX",
+                  "solariX",
+                  "Q Exactive",
+                  "SYNAPT G2-Si"
+                ]
+              }
+            }
+          ],
+          "example_value": "timsTOF"
+        },
+        {
+          "name": "comment[scan polarity]",
+          "requirement": "required",
+          "description": "Scan polarity (positive scan MS:1000130, negative scan MS:1000129, or polarity switching PRIDE:0001049). Same column as ms-metabolomics. Polarity switching is reserved for true in-method switching producing a single file; otherwise use two rows per sample (one per polarity).",
+          "ontology_accession": "MS:1000465",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "single_cardinality_validator"
+            },
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "positive scan",
+                  "negative scan",
+                  "polarity switching"
+                ],
+                "error_level": "error",
+                "description": "Scan polarity must be one of positive scan, negative scan, polarity switching"
+              }
+            }
+          ],
+          "example_value": "positive scan"
+        },
+        {
+          "name": "comment[pixel size x]",
+          "requirement": "required",
+          "description": "Spatial resolution (raster step size) in the X direction. PRIDE:0001050 pixel size (x), mirroring IMS:1000046. Format '{integer or decimal} \u00b5m'.",
+          "ontology_accession": "PRIDE:0001050",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "\u00b5m",
+                  "\u03bcm",
+                  "um"
+                ],
+                "error_level": "error",
+                "description": "Pixel size x with unit (\u00b5m)",
+                "examples": [
+                  "140 \u00b5m",
+                  "10 \u00b5m",
+                  "50 \u00b5m",
+                  "25 \u00b5m",
+                  "5.0 \u00b5m"
+                ]
+              }
+            }
+          ],
+          "example_value": "140 \u00b5m"
+        },
+        {
+          "name": "comment[pixel size y]",
+          "requirement": "required",
+          "description": "Spatial resolution (raster step size) in the Y direction. PRIDE:0001051 pixel size y, mirroring IMS:1000047. Format '{integer or decimal} \u00b5m'.",
+          "ontology_accession": "PRIDE:0001051",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "\u00b5m",
+                  "\u03bcm",
+                  "um"
+                ],
+                "error_level": "error",
+                "description": "Pixel size y with unit (\u00b5m)",
+                "examples": [
+                  "140 \u00b5m",
+                  "10 \u00b5m",
+                  "50 \u00b5m",
+                  "25 \u00b5m",
+                  "5.0 \u00b5m"
+                ]
+              }
+            }
+          ],
+          "example_value": "140 \u00b5m"
+        },
+        {
+          "name": "comment[ms min mz]",
+          "requirement": "required",
+          "description": "MS method-defined minimum m/z of the acquired range (PRIDE:0000476). Same column and format as ms-proteomics and ms-metabolomics. Use 'not available' only when the range cannot be extracted from the data file (e.g. continuous imzML where the m/z axis is stored in the binary ibd file only).",
+          "ontology_accession": "PRIDE:0000476",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "mz_value",
+              "params": {
+                "description": "m/z value with unit",
+                "examples": [
+                  "100m/z",
+                  "200m/z",
+                  "800.0m/z"
+                ]
+              }
+            }
+          ],
+          "example_value": "100m/z"
+        },
+        {
+          "name": "comment[ms max mz]",
+          "requirement": "required",
+          "description": "MS method-defined maximum m/z of the acquired range (PRIDE:0000477). Same column and format as ms-proteomics and ms-metabolomics. Use 'not available' only when the range cannot be extracted from the data file (e.g. continuous imzML where the m/z axis is stored in the binary ibd file only).",
+          "ontology_accession": "PRIDE:0000477",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "mz_value",
+              "params": {
+                "description": "m/z value with unit",
+                "examples": [
+                  "1849.5m/z",
+                  "2000m/z",
+                  "3000m/z"
+                ]
+              }
+            }
+          ],
+          "example_value": "1849.5m/z"
+        },
+        {
+          "name": "comment[ms min im]",
+          "requirement": "optional",
+          "description": "MS method-defined minimum ion mobility setting used to acquire the data (1/K0 or Vs/cm2). Same column as ms-proteomics. Use 'not applicable' when ion mobility separation was not used.",
+          "ontology_accession": "PRIDE:0000841",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^[\\d.]+$",
+                "description": "Numeric ion mobility value",
+                "examples": [
+                  0.6,
+                  0.7
+                ]
+              }
+            }
+          ],
+          "example_value": "0.6"
+        },
+        {
+          "name": "comment[ms max im]",
+          "requirement": "optional",
+          "description": "MS method-defined maximum ion mobility setting used to acquire the data (1/K0 or Vs/cm2). Same column as ms-proteomics. Use 'not applicable' when ion mobility separation was not used.",
+          "ontology_accession": "PRIDE:0000842",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^[\\d.]+$",
+                "description": "Numeric ion mobility value",
+                "examples": [
+                  1.3,
+                  1.6
+                ]
+              }
+            }
+          ],
+          "example_value": "1.3"
+        },
+        {
+          "name": "comment[ion mobility separation]",
+          "requirement": "optional",
+          "description": "Type of ion mobility separation used during acquisition (PSI-MS MS:1003219 ion mobility separation), or 'none'. Complements comment[ms min im] / comment[ms max im], which hold the range. Use 'not available' if unrecorded.",
+          "ontology_accession": "MS:1003219",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "none",
+                  "trapped ion mobility",
+                  "travelling wave ion mobility",
+                  "drift tube ion mobility",
+                  "FAIMS"
+                ],
+                "error_level": "warning",
+                "description": "Ion mobility separation type"
+              }
+            }
+          ],
+          "example_value": "none"
+        },
+        {
+          "name": "comment[scan pattern]",
+          "requirement": "required",
+          "description": "Spatial scan pattern used during MSI acquisition. PRIDE:0001055 scan pattern hierarchy (PRIDE:0001056 meandering, PRIDE:0001057 random access, PRIDE:0001058 flyback), mirroring IMS:1000041; 'one way' IMS:1000411 is obsolete, use 'flyback'. Use 'not applicable' for acquisitions without a raster scan.",
+          "ontology_accession": "PRIDE:0001055",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride"
+                ],
+                "parent_term": "PRIDE:0001055",
+                "error_level": "error",
+                "description": "Must be a PRIDE scan pattern term (PRIDE:0001055 hierarchy)",
+                "examples": [
+                  "meandering",
+                  "random access",
+                  "flyback"
+                ]
+              }
+            }
+          ],
+          "example_value": "meandering"
+        },
+        {
+          "name": "comment[ibd binary type]",
+          "requirement": "required",
+          "description": "imzML binary data layout; PRIDE:0001052 ibd binary type (mirrors IMS:1000003), declared in the imzML fileContent. 'continuous' (PRIDE:0001053) stores one shared m/z array for all pixels; 'processed' (PRIDE:0001054) stores an m/z array per pixel, typically after peak picking. Use 'not applicable' if the data is not in imzML format.",
+          "ontology_accession": "PRIDE:0001052",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride"
+                ],
+                "parent_term": "PRIDE:0001052",
+                "error_level": "error",
+                "description": "Must be a PRIDE ibd binary type term (PRIDE:0001053 continuous or PRIDE:0001054 processed)",
+                "examples": [
+                  "continuous",
+                  "processed"
+                ]
+              }
+            }
+          ],
+          "example_value": "continuous"
+        },
+        {
+          "name": "comment[spectrum representation]",
+          "requirement": "optional",
+          "description": "Whether spectra are stored as profile or centroided (peak-picked) data; PSI-MS spectrum representation (MS:1000525), declared in the imzML fileContent. Independent of comment[ibd binary type].",
+          "ontology_accession": "MS:1000525",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "profile spectrum",
+                  "centroid spectrum"
+                ],
+                "error_level": "error",
+                "description": "Spectrum representation (MS:1000128 profile spectrum or MS:1000127 centroid spectrum)"
+              }
+            }
+          ],
+          "example_value": "profile spectrum"
+        },
+        {
+          "name": "comment[analyzer]",
+          "requirement": "required",
+          "description": "Mass analyzer type used in the instrument. Use PSI-MS mass analyzer terms (MS:1000443 hierarchy) validated against the ms ontology. Common values: 'time-of-flight' (MS:1000084), 'orbitrap' (MS:1000484), 'fourier transform ion cyclotron resonance' (MS:1000079), 'ion trap' (MS:1000264), 'quadrupole' (MS:1000081). Corresponds to METASPACE Analyzer field.",
+          "ontology_accession": "MS:1000443",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "ms"
+                ],
+                "parent_term": "MS:1000443",
+                "error_level": "warning",
+                "description": "Must be a valid PSI-MS mass analyzer term (MS:1000443 hierarchy).",
+                "examples": [
+                  "time-of-flight",
+                  "orbitrap",
+                  "fourier transform ion cyclotron resonance",
+                  "ion trap",
+                  "quadrupole",
+                  "quadrupole time-of-flight"
+                ]
+              }
+            }
+          ],
+          "example_value": "time-of-flight"
+        },
+        {
+          "name": "characteristics[condition]",
+          "requirement": "recommended",
+          "description": "Experimental condition or treatment group (e.g. wildtype, diseased, treated); PRIDE:0001085 sample condition (mirrors IMS:1006007). Free text; use 'not applicable' for non-applicable contexts.",
+          "ontology_accession": "PRIDE:0001085",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [],
+          "example_value": ""
+        },
+        {
+          "name": "characteristics[analyte class]",
+          "requirement": "recommended",
+          "description": "Class of analytes the imaging experiment targeted through its matrix, sample preparation and acquisition method. Values are ChEBI class labels: protein (CHEBI:36080), peptide (CHEBI:16670), lipid (CHEBI:18059), metabolite (CHEBI:25212), glycan (CHEBI:167559), drug (CHEBI:23888), xenobiotic (CHEBI:35703). Use 'untargeted' for discovery acquisitions not aimed at a specific class. Same column name as ms-metabolomics, with MSI-appropriate values.",
+          "ontology_accession": "",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "protein",
+                  "peptide",
+                  "lipid",
+                  "metabolite",
+                  "glycan",
+                  "drug",
+                  "xenobiotic",
+                  "untargeted"
+                ],
+                "error_level": "warning",
+                "description": "Analyte class targeted by the MSI experiment (ChEBI class labels, or 'untargeted')"
+              }
+            }
+          ],
+          "example_value": "protein"
+        },
+        {
+          "name": "characteristics[tissue modification]",
+          "requirement": "recommended",
+          "description": "Chemical or enzymatic modification applied to the tissue section prior to MSI acquisition (PRIDE:0001078 on-sample chemistry, mirroring IMS:1002500, e.g. enzymatic digestion or derivatisation). Use 'none' if no on-sample chemistry was performed (IMS:1002501). Corresponds to METASPACE Tissue_Modification field.",
+          "ontology_accession": "PRIDE:0001078",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": false,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "on-tissue digestion",
+                  "chemical derivatization",
+                  "none"
+                ],
+                "error_level": "warning",
+                "description": "On-sample chemistry applied prior to imaging (PRIDE:0001078); record washing in comment[washing method]"
+              }
+            }
+          ],
+          "example_value": "on-tissue digestion"
+        },
+        {
+          "name": "comment[linescan sequence]",
+          "requirement": "recommended",
+          "description": "Direction of line scan during acquisition. PRIDE:0001059 linescan sequence hierarchy (mirrors IMS:1000040): PRIDE:0001060 top down, PRIDE:0001061 bottom up, PRIDE:0001062 left right, PRIDE:0001063 right left. Determines pixel ordering when reconstructing the image from raw spectra. Evidenced in imzML scanSettings. Use 'not applicable' for acquisitions without a raster scan; use 'not available' if the raster setting was not recorded in the export.",
+          "ontology_accession": "PRIDE:0001059",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride"
+                ],
+                "parent_term": "PRIDE:0001059",
+                "error_level": "warning",
+                "description": "Must be a PRIDE linescan sequence term (PRIDE:0001059 hierarchy). 'top down' and 'bottom up' for horizontal scans; 'left right' and 'right left' for vertical scans.",
+                "examples": [
+                  "top down",
+                  "bottom up",
+                  "left right",
+                  "right left"
+                ]
+              }
+            }
+          ],
+          "example_value": "top down"
+        },
+        {
+          "name": "comment[line scan orientation]",
+          "requirement": "recommended",
+          "description": "Orientation of each line scan during acquisition. PRIDE:0001064 hierarchy (labelled 'scan type' in PRIDE and IMS, mirroring IMS:1000048): PRIDE:0001065 horizontal line scan or PRIDE:0001066 vertical line scan. Written to imzML scanSettings. Use 'not applicable' for acquisitions without a raster scan; use 'not available' if the raster setting was not recorded in the export.",
+          "ontology_accession": "PRIDE:0001064",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride"
+                ],
+                "parent_term": "PRIDE:0001064",
+                "error_level": "warning",
+                "description": "Must be a PRIDE scan type term (PRIDE:0001065 horizontal line scan or PRIDE:0001066 vertical line scan)",
+                "examples": [
+                  "horizontal line scan",
+                  "vertical line scan"
+                ]
+              }
+            }
+          ],
+          "example_value": "horizontal line scan"
+        },
+        {
+          "name": "comment[line scan direction]",
+          "requirement": "optional",
+          "description": "Direction in which each line was scanned, as written to imzML scanSettings. PRIDE:0001067 line scan direction hierarchy (mirrors IMS:1000049): PRIDE:0001068 linescan right left, PRIDE:0001069 linescan left right, PRIDE:0001070 linescan bottom up, PRIDE:0001071 linescan top down. With a meandering scan pattern this is the direction of the first line. Use 'not applicable' for acquisitions without a raster scan; use 'not available' if the raster setting was not recorded in the export.",
+          "ontology_accession": "PRIDE:0001067",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride"
+                ],
+                "parent_term": "PRIDE:0001067",
+                "error_level": "warning",
+                "description": "Must be a PRIDE line scan direction term (PRIDE:0001067 hierarchy)",
+                "examples": [
+                  "linescan right left",
+                  "linescan left right",
+                  "linescan bottom up",
+                  "linescan top down"
+                ]
+              }
+            }
+          ],
+          "example_value": "linescan right left"
+        },
+        {
+          "name": "comment[matrix application method]",
+          "requirement": "recommended",
+          "description": "Method used to apply the MALDI matrix to the tissue section, as a PSI-MS term from the matrix application type hierarchy (MS:1000833). Automated and manual sprayers (pneumatic, robotic, airbrush) are 'sprayed MALDI matrix preparation' (MS:1000838); inkjet and acoustic droplet deposition are 'printed MALDI matrix preparation' (MS:1000837); sublimation is 'sublimation MALDI matrix preparation' (MS:1003827, PSI-MS 4.2.21). Name the device, if relevant, in a free-text comment. Use 'not applicable' for DESI and SIMS experiments and 'not available' if the method was not recorded.",
+          "ontology_accession": "MS:1000833",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "ms"
+                ],
+                "parent_term": "MS:1000833",
+                "error_level": "warning",
+                "description": "Must be a PSI-MS matrix application type term (MS:1000833 hierarchy)",
+                "examples": [
+                  "sprayed MALDI matrix preparation",
+                  "printed MALDI matrix preparation",
+                  "dried droplet MALDI matrix preparation",
+                  "sublimation MALDI matrix preparation"
+                ]
+              }
+            }
+          ],
+          "example_value": "sprayed MALDI matrix preparation"
+        },
+        {
+          "name": "comment[target material]",
+          "requirement": "recommended",
+          "description": "Substrate on which the tissue section is mounted for MSI acquisition (PRIDE:0001079 target material, mirroring IMS:1000202, a free-text attribute). Conductive substrates are typical for vacuum MALDI; standard histology glass (e.g. Superfrost Plus) is routine for DESI and other atmospheric-pressure acquisitions. Use 'not available' if unrecorded.",
+          "ontology_accession": "PRIDE:0001079",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "ITO glass",
+                  "indium tin oxide glass",
+                  "PVDF membrane",
+                  "stainless steel",
+                  "gold-coated steel",
+                  "conductive glass slide",
+                  "Superfrost Plus glass slide",
+                  "glass slide"
+                ],
+                "error_level": "warning",
+                "description": "Target substrate material (PRIDE:0001079)"
+              }
+            }
+          ],
+          "example_value": "ITO glass"
+        },
+        {
+          "name": "comment[section thickness]",
+          "requirement": "recommended",
+          "description": "Thickness of the tissue section in micrometers (PRIDE:0001080 section thickness, mirroring IMS:1002107). Format '{integer or decimal} \u00b5m'. Use 'not applicable' for non-tissue substrates (e.g. PVDF membrane, cell culture). Use 'not available' if unrecorded.",
+          "ontology_accession": "PRIDE:0001080",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "\u00b5m",
+                  "\u03bcm",
+                  "um"
+                ],
+                "error_level": "warning",
+                "description": "Section thickness with unit (\u00b5m)",
+                "examples": [
+                  "10 \u00b5m",
+                  "12 \u00b5m",
+                  "20 \u00b5m",
+                  "5 \u00b5m"
+                ]
+              }
+            }
+          ],
+          "example_value": "10 \u00b5m"
+        },
+        {
+          "name": "comment[laser shots per spectrum]",
+          "requirement": "recommended",
+          "description": "Number of laser shots accumulated per pixel spectrum. PRIDE:0001072 (mirrors IMS:1006001). Primary reproducibility parameter for MALDI; changing it affects ion yield and SNR. Use 'not applicable' for DESI or SIMS experiments. Use 'not available' if unrecorded.",
+          "ontology_accession": "PRIDE:0001072",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^\\d+$",
+                "description": "Integer number of laser shots per spectrum",
+                "examples": [
+                  200,
+                  500,
+                  1000
+                ]
+              }
+            }
+          ],
+          "example_value": "200"
+        },
+        {
+          "name": "comment[laser repetition rate]",
+          "requirement": "optional",
+          "description": "Laser pulse repetition rate (PRIDE:0001073 repetition rate, mirroring IMS:1006000, a laser attribute under MS:1000841). Acquisition parameter taken from the instrument method or vendor export when available. Use 'not applicable' for DESI or SIMS experiments.",
+          "ontology_accession": "PRIDE:0001073",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "Hz",
+                  "kHz"
+                ],
+                "error_level": "warning",
+                "description": "Laser repetition rate with unit",
+                "examples": [
+                  "10000 Hz",
+                  "10 kHz",
+                  "2000 Hz"
+                ]
+              }
+            }
+          ],
+          "example_value": "10000 Hz"
+        },
+        {
+          "name": "comment[laser focus diameter]",
+          "requirement": "optional",
+          "description": "Diameter of the laser spot on the sample (PSI-MS MS:1000844 focus diameter x; give one value for a circular spot). Together with pixel size this shows whether pixels are oversampled. Acquisition parameter taken from the instrument method or vendor export when available. Use 'not applicable' for DESI or SIMS experiments.",
+          "ontology_accession": "MS:1000844",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "\u00b5m",
+                  "\u03bcm",
+                  "um"
+                ],
+                "error_level": "warning",
+                "description": "Laser focus diameter with unit (\u00b5m)",
+                "examples": [
+                  "20 \u00b5m",
+                  "10 \u00b5m",
+                  "50 \u00b5m"
+                ]
+              }
+            }
+          ],
+          "example_value": "20 \u00b5m"
+        },
+        {
+          "name": "comment[tissue section]",
+          "requirement": "recommended",
+          "description": "Tissue section identifier (slide ID, section number, or file path reference). Allows linking an assay row to a specific physical section.",
+          "ontology_accession": "",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^.+$",
+                "description": "Tissue section identifier (free text)",
+                "examples": [
+                  "section_001",
+                  "slide_A_section_3",
+                  "HB1234_S01"
+                ]
+              }
+            }
+          ],
+          "example_value": "section_001"
+        },
+        {
+          "name": "comment[optical image file]",
+          "requirement": "optional",
+          "description": "File name of the optical image (e.g. H&E or brightfield scan) co-registered with the MSI acquisition (PRIDE:0001074 optical image location, mirroring IMS:1006008). Use 'not available' if no optical image was recorded or deposited.",
+          "ontology_accession": "PRIDE:0001074",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^.+$",
+                "description": "Optical image file name",
+                "examples": [
+                  "section_001_HE.tif",
+                  "slide_A_brightfield.png"
+                ]
+              }
+            }
+          ],
+          "example_value": "section_001_HE.tif"
+        },
+        {
+          "name": "characteristics[sample growth conditions]",
+          "requirement": "optional",
+          "description": "Growth or treatment conditions for cell cultures or model organisms. Free text. Corresponds to METASPACE Sample_Growth_Conditions field.",
+          "ontology_accession": "EFO:0000001",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [],
+          "example_value": ""
+        },
+        {
+          "name": "comment[acquisition date]",
+          "requirement": "optional",
+          "description": "Date of MS data acquisition (ISO 8601 format recommended). Useful for tracking instrument drift and batch effects. Same column as ms-proteomics and ms-metabolomics.",
+          "ontology_accession": "",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^.+$",
+                "description": "Acquisition date/time",
+                "examples": [
+                  "2025-07-01",
+                  "2025-07-01T09:30:00"
+                ]
+              }
+            }
+          ],
+          "example_value": "2025-07-01"
+        },
+        {
+          "name": "comment[mounting method]",
+          "requirement": "optional",
+          "description": "Method used to mount the tissue section on the target substrate. PRIDE:0001081 mounting method hierarchy (PRIDE:0001082 thaw mounting, PRIDE:0001083 tape mounting), mirroring IMS:1002200. Use 'not applicable' if not relevant.",
+          "ontology_accession": "PRIDE:0001081",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "ontology",
+              "params": {
+                "ontologies": [
+                  "pride"
+                ],
+                "parent_term": "PRIDE:0001081",
+                "error_level": "warning",
+                "description": "Must be a PRIDE mounting method term (PRIDE:0001081 hierarchy)",
+                "examples": [
+                  "thaw mounting",
+                  "tape mounting"
+                ]
+              }
+            }
+          ],
+          "example_value": "thaw mounting"
+        },
+        {
+          "name": "comment[washing method]",
+          "requirement": "optional",
+          "description": "Wash protocol applied to the tissue section prior to MSI acquisition. PRIDE:0001084 sample washing method (mirrors IMS:1002402; e.g. Carnoy's wash, chloroform wash, ethanol wash). Affects which lipid/metabolite classes are detected. Use 'none' if no washing was performed (IMS:1002401); use 'not applicable' for non-tissue substrates where washing is not a meaningful step.",
+          "ontology_accession": "PRIDE:0001084",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "Carnoy's wash",
+                  "chloroform wash",
+                  "ethanol wash",
+                  "graded ethanol series",
+                  "ammonium formate wash",
+                  "none"
+                ],
+                "error_level": "warning",
+                "description": "Tissue wash protocol (PRIDE:0001084 sample washing method)"
+              }
+            }
+          ],
+          "example_value": "Carnoy's wash"
+        },
+        {
+          "name": "comment[solvent]",
+          "requirement": "optional",
+          "description": "Solvent system used for DESI spray or matrix preparation. PRIDE:0001075 solvent (a DESI parameter, mirroring IMS:1001211). Use 'not applicable' for MALDI/SIMS experiments. Corresponds to METASPACE Solvent field.",
+          "ontology_accession": "PRIDE:0001075",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [],
+          "example_value": ""
+        },
+        {
+          "name": "comment[spray voltage]",
+          "requirement": "optional",
+          "description": "Voltage applied to the DESI spray emitter (PRIDE:0001087 spray voltage, a DESI parameter mirroring IMS:1001212). Acquisition parameter taken from the instrument method when available. Use 'not applicable' for MALDI and SIMS experiments.",
+          "ontology_accession": "PRIDE:0001087",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "kV",
+                  "V"
+                ],
+                "error_level": "warning",
+                "description": "Spray voltage with unit",
+                "examples": [
+                  "4.5 kV",
+                  "5 kV",
+                  "4500 V"
+                ]
+              }
+            }
+          ],
+          "example_value": "4.5 kV"
+        },
+        {
+          "name": "comment[solvent flow rate]",
+          "requirement": "optional",
+          "description": "Flow rate of the DESI spray solvent (PRIDE:0001088 solvent flowrate, a DESI parameter mirroring IMS:1001213). Acquisition parameter taken from the instrument method when available. Use 'not applicable' for MALDI and SIMS experiments.",
+          "ontology_accession": "PRIDE:0001088",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "\u00b5L/min",
+                  "\u03bcL/min",
+                  "uL/min"
+                ],
+                "error_level": "warning",
+                "description": "Solvent flow rate with unit (\u00b5L/min)",
+                "examples": [
+                  "2 \u00b5L/min",
+                  "1.5 \u00b5L/min",
+                  "3 uL/min"
+                ]
+              }
+            }
+          ],
+          "example_value": "2 \u00b5L/min"
+        },
+        {
+          "name": "comment[primary ion species]",
+          "requirement": "optional",
+          "description": "Primary ion species of the SIMS ion gun (PRIDE:0001090 primary ion gun species, mirroring IMS:1001201), e.g. Bi3+, C60+, Ar2500+, Ga+. Use 'not applicable' for MALDI and DESI experiments.",
+          "ontology_accession": "PRIDE:0001090",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^.+$",
+                "description": "Primary ion species (free text)",
+                "examples": [
+                  "Bi3+",
+                  "C60+",
+                  "Ar2500+",
+                  "Ga+"
+                ]
+              }
+            }
+          ],
+          "example_value": "Bi3+"
+        },
+        {
+          "name": "comment[beam energy]",
+          "requirement": "optional",
+          "description": "Kinetic energy of the SIMS primary ion beam (PRIDE:0001091 beam energy, a SIMS parameter mirroring IMS:1001202). Use 'not applicable' for MALDI and DESI experiments.",
+          "ontology_accession": "PRIDE:0001091",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "keV",
+                  "eV"
+                ],
+                "error_level": "warning",
+                "description": "Beam energy with unit",
+                "examples": [
+                  "30 keV",
+                  "25 keV",
+                  "10 keV"
+                ]
+              }
+            }
+          ],
+          "example_value": "30 keV"
+        },
+        {
+          "name": "comment[beam current]",
+          "requirement": "optional",
+          "description": "Current of the SIMS primary ion beam at the sample (PRIDE:0001092 beam current, a SIMS parameter mirroring IMS:1001203). Use 'not applicable' for MALDI and DESI experiments.",
+          "ontology_accession": "PRIDE:0001092",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "number_with_unit",
+              "params": {
+                "units": [
+                  "pA",
+                  "nA"
+                ],
+                "error_level": "warning",
+                "description": "Beam current with unit",
+                "examples": [
+                  "0.3 pA",
+                  "20 pA",
+                  "1 nA"
+                ]
+              }
+            }
+          ],
+          "example_value": "0.3 pA"
+        },
+        {
+          "name": "comment[primary ion dose density]",
+          "requirement": "optional",
+          "description": "Primary ion dose delivered per unit area in SIMS (PRIDE:0001093 primary ion dose density, a SIMS parameter mirroring IMS:1001207), the quantity that distinguishes static from dynamic SIMS. Use 'not applicable' for MALDI and DESI experiments.",
+          "ontology_accession": "PRIDE:0001093",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^\\d+(\\.\\d+)?([eE][+-]?\\d+)?\\s*ions/cm(2|\\^2|\u00b2)$",
+                "description": "Primary ion dose density with unit (ions per square centimetre), in decimal or exponent notation",
+                "examples": [
+                  "1e12 ions/cm2",
+                  "5e11 ions/cm2",
+                  "1e13 ions/cm2"
+                ]
+              }
+            }
+          ],
+          "example_value": "1e12 ions/cm2"
+        },
+        {
+          "name": "comment[resolving power]",
+          "requirement": "optional",
+          "description": "Mass resolving power (MS:1000800) at a reference m/z. Format '{value} at {mz} m/z'. Use 'not available' if unrecorded. Corresponds to METASPACE Detector_Resolving_Power field.",
+          "ontology_accession": "MS:1000800",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "pattern",
+              "params": {
+                "pattern": "^\\d+(\\.\\d+)? at \\d+(\\.\\d+)? m/z$",
+                "description": "Resolving power at reference m/z",
+                "examples": [
+                  "140000 at 200 m/z",
+                  "50000 at 400 m/z",
+                  "30000 at 1000 m/z"
+                ]
+              }
+            }
+          ],
+          "example_value": "140000 at 200 m/z"
+        },
+        {
+          "name": "comment[mass calibration]",
+          "requirement": "optional",
+          "description": "What the m/z axis of this data file was referenced against, whether applied during acquisition or by later recalibration: 'internal calibration' (reference ions in the spectra themselves, e.g. lock mass, matrix cluster ions, endogenous lipids), 'external calibration' (a separately acquired calibrant such as a red phosphorus or peptide spot, with no internal correction), or 'none' (no calibration step beyond the instrument's standing calibration). Report the last calibration the file carries. Processing-stage column. Use 'not available' if unrecorded.",
+          "ontology_accession": "",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "internal calibration",
+                  "external calibration",
+                  "none"
+                ],
+                "error_level": "warning",
+                "description": "Mass calibration reference of this data file"
+              }
+            }
+          ],
+          "example_value": "internal calibration"
+        },
+        {
+          "name": "comment[spectral alignment]",
+          "requirement": "optional",
+          "description": "Whether spectra in this data file were aligned across pixels, which changes how m/z precision should be read. Processing-stage column. Use 'not available' if unrecorded.",
+          "ontology_accession": "",
+          "cardinality": "single",
+          "allow_not_applicable": false,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "aligned",
+                  "not aligned"
+                ],
+                "error_level": "warning",
+                "description": "Spectral alignment status of this data file"
+              }
+            }
+          ],
+          "example_value": "aligned"
+        },
+        {
+          "name": "comment[normalization method]",
+          "requirement": "optional",
+          "description": "Spectral intensity normalization method applied during data processing (PSI-MS MS:1001484 intensity normalization). Use 'none' if no normalization was applied.",
+          "ontology_accession": "MS:1001484",
+          "cardinality": "single",
+          "allow_not_applicable": true,
+          "allow_not_available": true,
+          "source_template": "ms-imaging",
+          "origin_template": "ms-imaging",
+          "validators": [
+            {
+              "type": "values",
+              "params": {
+                "values": [
+                  "TIC",
+                  "RMS",
+                  "median",
+                  "none"
+                ],
+                "error_level": "warning",
+                "description": "Spectral normalization method"
+              }
+            }
+          ],
+          "example_value": "TIC"
+        }
+      ]
+    },
     "ms-metabolomics": {
       "description": "Base SDRF template for mass spectrometry-based metabolomics. This is the parent template for LC-MS and GC-MS metabolomics experiments.",
       "version": "1.0.0",
@@ -46582,15 +49804,6 @@
   "combination_rules": {
     "mutually_exclusive": [
       [
-        "affinity-proteomics",
-        "ms-proteomics"
-      ],
-      [
-        "affinity-proteomics",
-        "ms-metabolomics",
-        "ms-proteomics"
-      ],
-      [
         "human-gut",
         "soil",
         "water"
@@ -46598,15 +49811,29 @@
       [
         "human",
         "invertebrates",
+        "metaproteomics",
         "plants",
         "vertebrates"
       ],
       [
+        "affinity-proteomics",
+        "ms-metabolomics",
+        "ms-proteomics"
+      ],
+      [
         "human",
         "invertebrates",
-        "metaproteomics",
         "plants",
         "vertebrates"
+      ],
+      [
+        "affinity-proteomics",
+        "ms-imaging",
+        "ms-proteomics"
+      ],
+      [
+        "affinity-proteomics",
+        "ms-proteomics"
       ]
     ],
     "requires": {

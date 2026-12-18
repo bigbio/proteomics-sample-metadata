@@ -129,7 +129,7 @@
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Status</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Final</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Draft</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Version</p></td>
@@ -155,7 +155,10 @@
 <h2 id="abstract"><a class="anchor" href="#abstract"></a><a class="link" href="#abstract">2. Abstract</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The Human Proteome Organisation (HUPO) Proteomics Standards Initiative (PSI) defines community standards for data representation in proteomics to facilitate data comparison, exchange, and verification. This document presents a specification for the Sample and Data Relationship Format (SDRF-Proteomics).</p>
+<p>The Human Proteome Organisation (HUPO) Proteomics Standards Initiative (PSI) defines community standards for data representation in proteomics to facilitate data comparison, exchange, and verification. This document specifies version 2.0.0 of the Sample and Data Relationship Format for Proteomics (SDRF-Proteomics), a tab-delimited format that links each data file of an experiment to the sample it was acquired from, and records the sample characteristics, the protocol and the study variables needed to understand and reanalyse the data.</p>
+</div>
+<div class="paragraph">
+<p>Version 2.0.0 replaces the column tables of v1.0.0 with versioned, machine-readable templates in YAML. A file combines one technology template (mass spectrometry proteomics, affinity proteomics, mass spectrometry metabolomics or mass spectrometry imaging) with sample templates (organism, cell lines, clinical metadata) and experiment templates (for example DIA, single-cell, immunopeptidomics, cross-linking and metaproteomics), and declares the specification version and templates it follows, so that validators apply the right rules. This document defines the format rules, the reserved words, the formats of cell values and the columns common to all experiments; the templates define the columns of each experiment type and their requirement levels.</p>
 </div>
 <div class="paragraph">
 <p>Further detailed information, including any updates to this document, implementations, and examples is available at <a href="https://github.com/bigbio/proteomics-sample-metadata">SDRF GitHub Repository</a>. The official PSI web page for the document is: <a href="https://www.psidev.info/sdrf-sample-data-relationship-format">HUPO-PSI SDRF</a>.</p>
@@ -198,7 +201,7 @@
 <div class="sect2">
 <h3 id="scope"><a class="anchor" href="#scope"></a><a class="link" href="#scope">3.1. Scope</a></h3>
 <div class="paragraph">
-<p>SDRF-Proteomics was designed for mass spectrometry proteomics: to make public proteomics datasets reusable and to support their reanalysis. Version 2.0.0 keeps that focus. It also has templates for two related technologies, because studies increasingly measure the same samples with more than one technology, and the sample-to-data-file model of SDRF does not depend on the technology:</p>
+<p>SDRF-Proteomics was designed for mass spectrometry proteomics: to make public proteomics datasets reusable and to support their reanalysis. Version 2.0.0 keeps that focus. It also has templates for three related technologies, because studies increasingly measure the same samples with more than one technology, and the sample-to-data-file model of SDRF does not depend on the technology:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -208,10 +211,13 @@
 <li>
 <p><strong>Mass spectrometry metabolomics</strong>: LC-MS and GC-MS metabolomics, both targeted (for example selected or parallel reaction monitoring, selected ion monitoring) and untargeted (full scan, data-dependent or data-independent acquisition). The approach is recorded in <code>comment[acquisition method]</code>; there is no separate column for targeted or untargeted analysis (<a href="#limitations">Chapter 18</a>).</p>
 </li>
+<li>
+<p><strong>Mass spectrometry imaging</strong>: MALDI, DESI and SIMS imaging, with the spatial acquisition parameters of the imaging experiment (the <code>ms-imaging</code> template).</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
-<p>Describing the samples of a multi-omics study in one format lets the proteomics, affinity and metabolomics data files of the same samples be linked through the same sample metadata. The rules of this specification apply to all three technologies; each technology has its own template with the columns its data files need (<a href="#templates">Chapter 14</a>).</p>
+<p>Describing the samples of a multi-omics study in one format lets the proteomics, affinity, metabolomics and imaging data files of the same samples be linked through the same sample metadata. The rules of this specification apply to all of these technologies; each technology has its own template with the columns its data files need (<a href="#templates">Chapter 14</a>).</p>
 </div>
 </div>
 </div>
@@ -494,7 +500,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Technologies</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Mass spectrometry proteomics</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Mass spectrometry proteomics, affinity proteomics (not mass spectrometry) and mass spectrometry metabolomics, each with its own technology template (<a href="#scope">Section 3.1</a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mass spectrometry proteomics, affinity proteomics (not mass spectrometry), mass spectrometry metabolomics and mass spectrometry imaging, each with its own technology template (<a href="#scope">Section 3.1</a>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Experiment types</p></td>
@@ -2354,7 +2360,7 @@ sample_1	...	v2.0.0	ms-proteomics v2.0.0	human v1.1.0	crosslinking v1.0.0</code>
 <div class="sect2">
 <h3 id="available-templates"><a class="anchor" href="#available-templates"></a><a class="link" href="#available-templates">14.4. Available Templates</a></h3>
 <div class="paragraph">
-<p>The tables below are generated from <a href="https://github.com/bigbio/sdrf-templates/tree/9d8cee5e43bdffdf0d2f58ed338da254649d62bc">sdrf-templates commit 9d8cee5</a>. Each template links to its column definitions in <a href="templates.html#template-definitions">S1, Template Definitions</a> and to its YAML file. A released template version is never changed; a version with a pre-release suffix (for example <code>1.0.0-dev</code>) is a <strong>Draft</strong> and may still change.</p>
+<p>The tables below are generated from <a href="https://github.com/bigbio/sdrf-templates/tree/574c9fc456cc7afbf394846ca7830f98dab77d1c">sdrf-templates commit 574c9fc</a>. Each template links to its column definitions in <a href="templates.html#template-definitions">S1, Template Definitions</a> and to its YAML file. A released template version is never changed; a version with a pre-release suffix (for example <code>1.0.0-dev</code>) is a <strong>Draft</strong> and may still change.</p>
 </div>
 <div class="sect3">
 <h4 id="_technology_templates"><a class="anchor" href="#_technology_templates"></a><a class="link" href="#_technology_templates">14.4.1. Technology templates</a></h4>
@@ -2401,6 +2407,14 @@ sample_1	...	v2.0.0	ms-proteomics v2.0.0	human v1.1.0	crosslinking v1.0.0</code>
 <td class="tableblock halign-left valign-top"><p class="tableblock">sample-metadata</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ms-proteomics, affinity-proteomics</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Base SDRF template for mass spectrometry-based metabolomics.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="templates.html#template-ms-imaging">ms-imaging</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/bigbio/sdrf-templates/blob/main/ms-imaging/1.0.0/ms-imaging.yaml">1.0.0</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Released</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sample-metadata</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ms-proteomics, affinity-proteomics</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SDRF template for mass spectrometry imaging (MSI) experiments including MALDI, DESI, and SIMS imaging.</p></td>
 </tr>
 </tbody>
 </table>
@@ -3117,10 +3131,10 @@ Use the <a href="https://sdrf.quantms.org/sdrf-explorer.html">SDRF Explorer</a> 
 <p>Nithu Sara John, EMBL-EBI (<a href="https://github.com/nithujohn">GitHub nithujohn</a>)</p>
 </li>
 <li>
-<p>Toan Phung, University of Dundee (<a href="https://github.com/noatgnu">GitHub noatgnu</a>)</p>
+<p>Thanadol Sutantiwanichkul, KTH Royal Institute of Technology (<a href="https://github.com/thanadol-git">GitHub thanadol-git</a>)</p>
 </li>
 <li>
-<p>Jonas Scheid, Tübingen University, Quantitative Biology Center (QBiC) (<a href="https://github.com/jonasscheid">GitHub jonasscheid</a>)</p>
+<p>Toan Phung, University of Dundee (<a href="https://github.com/noatgnu">GitHub noatgnu</a>)</p>
 </li>
 <li>
 <p>Chengxin Dai, Chongqing University of Posts and Telecommunications, Chongqing, China (<a href="https://github.com/daichengxin">GitHub daichengxin</a>)</p>
@@ -3129,16 +3143,10 @@ Use the <a href="https://sdrf.quantms.org/sdrf-explorer.html">SDRF Explorer</a> 
 <p>Lev Levitsky, INEPCP FRCCP RAS, Moscow, Russia (<a href="https://github.com/levitsky">GitHub levitsky</a>)</p>
 </li>
 <li>
-<p>Alejandro Brenes, Centre for Inflammation Research, University of Edinburgh, UK (<a href="https://github.com/alebremu">GitHub alebremu</a>)</p>
-</li>
-<li>
 <p>Asier Larrea, EMBL-EBI (<a href="https://github.com/asierlarrea">GitHub asierlarrea</a>)</p>
 </li>
 <li>
 <p>Deepti Jaiswal Kundu, EMBL-EBI (<a href="https://github.com/deeptijk">GitHub deeptijk</a>)</p>
-</li>
-<li>
-<p>Timo Sachsenberg, Tübingen University, Germany (<a href="https://github.com/timosachsenberg">GitHub timosachsenberg</a>)</p>
 </li>
 <li>
 <p>Henry Webel, Novo Nordisk Foundation Center for Protein Research, University of Copenhagen, Denmark (<a href="https://github.com/enryH">GitHub enryH</a>)</p>
@@ -3187,6 +3195,12 @@ Use the <a href="https://sdrf.quantms.org/sdrf-explorer.html">SDRF Explorer</a> 
 </li>
 <li>
 <p>Eric W. Deutsch, Institute for Systems Biology, USA</p>
+</li>
+<li>
+<p>Jonas Scheid, Tübingen University, Quantitative Biology Center (QBiC) (<a href="https://github.com/jonasscheid">GitHub jonasscheid</a>)</p>
+</li>
+<li>
+<p>Timo Sachsenberg, Tübingen University, Germany (<a href="https://github.com/timosachsenberg">GitHub timosachsenberg</a>)</p>
 </li>
 </ul>
 </div>
@@ -3257,6 +3271,9 @@ Use the <a href="https://sdrf.quantms.org/sdrf-explorer.html">SDRF Explorer</a> 
 </li>
 <li>
 <p>Mathias Mattano, University of Southern Denmark</p>
+</li>
+<li>
+<p>Lisa Boatner, Chan Zuckerberg Initiative</p>
 </li>
 </ul>
 </div>
@@ -3434,6 +3451,9 @@ Use the <a href="https://sdrf.quantms.org/sdrf-explorer.html">SDRF Explorer</a> 
 <li>
 <p>Asier Larrea, EMBL-EBI (<a href="https://github.com/asierlarrea">GitHub asierlarrea</a>)</p>
 </li>
+<li>
+<p>Alejandro Brenes, Centre for Inflammation Research, University of Edinburgh, UK (<a href="https://github.com/alebremu">GitHub alebremu</a>)</p>
+</li>
 </ul>
 </div>
 </div>
@@ -3584,7 +3604,7 @@ Use the <a href="https://sdrf.quantms.org/sdrf-explorer.html">SDRF Explorer</a> 
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-17 11:46:32 UTC
+Last updated 2026-12-18 07:11:01 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
