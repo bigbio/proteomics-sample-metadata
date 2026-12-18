@@ -26,6 +26,22 @@ endif::[]
 :source-highlighter: highlight.js
 :sectnums:
 
+ifdef::backend-pdf[]
+:psi-category: Informational
+:psi-doc-title: SDRF Templates Guide: Supplementary document S1 to SDRF-Proteomics v{revnumber}
+include::psi-front-page.adoc[]
+
+[.underline]#Status of This Document#
+
+This document provides information to the proteomics community about the templates of SDRF-Proteomics and how to choose, combine and extend them. It is supplementary document S1 to the PSI Recommendation link:{doc-spec}[SDRF-Proteomics v{revnumber}]. It does not define any standards or technical recommendations: it explains and illustrates the specification, and where it differs from the specification, the specification prevails. Distribution is unlimited.
+
+[.underline]#Abstract#
+
+Templates define which columns an SDRF-Proteomics file needs for a given technology, organism and type of experiment. This guide explains how templates are layered and inherited, how they are versioned, which templates can be combined and which are mutually exclusive, and how to choose them for an experiment. It describes the conventions for column names and values, the value types and validators used in the YAML templates, the schema of a template file, and the steps to create a new template.
+
+toc::[]
+endif::[]
+
 A comprehensive guide for template selection, combination rules, key column guidance, format conventions, and YAML schema definitions. It complements the per-template YAML definitions and auto-generated documentation.
 
 NOTE: **Source of truth**: The YAML file for each template (in the https://github.com/bigbio/sdrf-templates[sdrf-templates] repository) is the authoritative definition of its columns, validators, and metadata. To add, remove, or modify a column, edit the corresponding YAML file. All other documentation — including this guide — is derived from or supplements those YAMLs.
@@ -34,10 +50,12 @@ IMPORTANT: **YAML templates do not define every possible column.** Templates def
 
 **Template files location:** https://github.com/bigbio/sdrf-templates[sdrf-templates/]
 
+ifndef::backend-pdf[]
 [NOTE]
 ====
 This is supplementary document S1 to the link:{doc-spec}[SDRF-Proteomics specification]. It is informative: it explains and illustrates the specification and adds no requirements. Where it differs from the specification, the specification prevails.
 ====
+endif::[]
 
 == Template Architecture
 
@@ -4355,6 +4373,297 @@ SDRF template for GC-MS-based metabolomics experiments. Extends ms-metabolomics 
 | Free-text description of the GC oven temperature program
 | pattern: Free-text oven program description; reserved words: not available, not applicable
 | 60C 1 min, ramp 10C/min to 300C, hold 5 min, 70C 2 min, ramp 5C/min to 320C, hold 10 min
+
+|===
+
+[[template-ms-imaging]]
+=== ms-imaging
+
+**Version:** 1.0.0 (Released) | **Layer:** technology | **Extends:** sample-metadata | **Usable alone:** Yes
+
+**Definition:** https://github.com/bigbio/sdrf-templates/blob/main/ms-imaging/1.0.0/ms-imaging.yaml[ms-imaging/1.0.0/ms-imaging.yaml] | **All versions:** 1.0.0
+
+SDRF template for mass spectrometry imaging (MSI) experiments including MALDI, DESI, and SIMS imaging. Extends sample-metadata with MSI-specific spatial acquisition parameters derived from the IMS ontology.
+
+[cols="4,3,6,4,4", options="header"]
+|===
+| Column Name | Req. | Description | Validators | Examples
+
+| `technology type`
+| required
+| Type of MSI technology. Overrides the base proteomics vocabulary with mass spectrometry imaging terms. The generic value is the existing PRIDE term 'Mass spectrometry imaging' (PRIDE:0000631, equivalent to MS:1002521); the 'mass spectrometry imaging' (MSI) wording avoids the IMS abbreviation, which also denotes ion mobility spectrometry. Modality-specific children: 'MALDI mass spectrometry imaging' (PRIDE:0001046), 'DESI mass spectrometry imaging' (PRIDE:0001047) and 'SIMS mass spectrometry imaging' (PRIDE:0001048). _(Overrides the parent column: ontology_accession, description, requirement, allow_not_applicable, allow_not_available, validators.)_
+| single value only; values: Mass spectrometry imaging, MALDI mass spectrometry imaging, DESI mass spectrometry imaging, SIMS mass spectrometry imaging
+|
+
+| `characteristics[sample stabilization]`
+| required
+| Method used to stabilize the tissue sample prior to sectioning. PRIDE:0001076 sample storage condition (mirrors IMS:1002010; 'fresh frozen' is PRIDE:0001077). The IMS ontology declares the remaining values as free text, so they are accepted with a warning. Corresponds to METASPACE Sample_Stabilisation field.
+| values: fresh frozen, snap frozen, FFPE, fresh, ...; reserved words: not applicable
+|
+
+| `comment[matrix]`
+| required
+| MALDI matrix compound applied to the tissue section prior to acquisition (PSI-MS MS:1000834 matrix solution). Use the ChEBI compound name where possible (e.g. '2,5-dihydroxybenzoic acid' rather than 'DHB'); common abbreviations are accepted but raise a warning. Use 'not applicable' for DESI, SIMS and matrix-free laser desorption experiments. Corresponds to METASPACE MALDI_Matrix field.
+| ontology: chebi; reserved words: not applicable
+| 2,5-dihydroxybenzoic acid, alpha-cyano-4-hydroxycinnamic acid, trans-sinapic acid, 9-aminoacridine, ...
+
+| `comment[imaging ion source]`
+| required
+| Ionization method used for MSI acquisition. Use PSI-MS ionization type terms (MS:1000008 hierarchy) validated against the ms ontology. Common values: 'matrix-assisted laser desorption ionization' (MS:1000075), 'desorption electrospray ionization' (MS:1002011), 'secondary ionization' (MS:1000402), 'atmospheric pressure matrix-assisted laser desorption ionization' (MS:1000239), 'laser desorption ionization' (MS:1000393). The IMS parent concept is IMS:1000012 (imaging ion source); the ionization type terms themselves are owned by PSI-MS. Techniques without a PSI-MS term yet (e.g. MALDI-2 / laser post-ionization, IR-MALDESI, LAESI, nano-DESI) can be written as free text, which raises a warning rather than an error; request a term from HUPO-PSI/psi-ms-CV and switch to it once released.
+| ontology: ms
+| matrix-assisted laser desorption ionization, desorption electrospray ionization, secondary ionization, atmospheric pressure matrix-assisted laser desorption ionization, ...
+
+| `comment[instrument]`
+| required
+| Mass spectrometer instrument used for MSI acquisition. Use PSI-MS instrument model terms validated against the ms ontology.
+| ontology: ms, pride
+| timsTOF, rapifleX, solariX, Q Exactive, ...
+
+| `comment[scan polarity]`
+| required
+| Scan polarity (positive scan MS:1000130, negative scan MS:1000129, or polarity switching PRIDE:0001049). Same column as ms-metabolomics. Polarity switching is reserved for true in-method switching producing a single file; otherwise use two rows per sample (one per polarity).
+| single value only; values: positive scan, negative scan, polarity switching
+|
+
+| `comment[pixel size x]`
+| required
+| Spatial resolution (raster step size) in the X direction. PRIDE:0001050 pixel size (x), mirroring IMS:1000046. Format '{integer or decimal} µm'.
+| number with unit (µm, μm, um)
+| 140 µm, 10 µm, 50 µm, 25 µm, ...
+
+| `comment[pixel size y]`
+| required
+| Spatial resolution (raster step size) in the Y direction. PRIDE:0001051 pixel size y, mirroring IMS:1000047. Format '{integer or decimal} µm'.
+| number with unit (µm, μm, um)
+| 140 µm, 10 µm, 50 µm, 25 µm, ...
+
+| `comment[ms min mz]`
+| required
+| MS method-defined minimum m/z of the acquired range (PRIDE:0000476). Same column and format as ms-proteomics and ms-metabolomics. Use 'not available' only when the range cannot be extracted from the data file (e.g. continuous imzML where the m/z axis is stored in the binary ibd file only).
+| m/z value; reserved words: not available
+| 100m/z, 200m/z, 800.0m/z
+
+| `comment[ms max mz]`
+| required
+| MS method-defined maximum m/z of the acquired range (PRIDE:0000477). Same column and format as ms-proteomics and ms-metabolomics. Use 'not available' only when the range cannot be extracted from the data file (e.g. continuous imzML where the m/z axis is stored in the binary ibd file only).
+| m/z value; reserved words: not available
+| 1849.5m/z, 2000m/z, 3000m/z
+
+| `comment[ms min im]`
+| optional
+| MS method-defined minimum ion mobility setting used to acquire the data (1/K0 or Vs/cm2). Same column as ms-proteomics. Use 'not applicable' when ion mobility separation was not used.
+| pattern: Numeric ion mobility value; reserved words: not available, not applicable
+| 0.6, 0.7
+
+| `comment[ms max im]`
+| optional
+| MS method-defined maximum ion mobility setting used to acquire the data (1/K0 or Vs/cm2). Same column as ms-proteomics. Use 'not applicable' when ion mobility separation was not used.
+| pattern: Numeric ion mobility value; reserved words: not available, not applicable
+| 1.3, 1.6
+
+| `comment[ion mobility separation]`
+| optional
+| Type of ion mobility separation used during acquisition (PSI-MS MS:1003219 ion mobility separation), or 'none'. Complements comment[ms min im] / comment[ms max im], which hold the range. Use 'not available' if unrecorded.
+| values: none, trapped ion mobility, travelling wave ion mobility, drift tube ion mobility, FAIMS; reserved words: not available
+|
+
+| `comment[scan pattern]`
+| required
+| Spatial scan pattern used during MSI acquisition. PRIDE:0001055 scan pattern hierarchy (PRIDE:0001056 meandering, PRIDE:0001057 random access, PRIDE:0001058 flyback), mirroring IMS:1000041; 'one way' IMS:1000411 is obsolete, use 'flyback'. Use 'not applicable' for acquisitions without a raster scan.
+| ontology: pride; reserved words: not applicable
+| meandering, random access, flyback
+
+| `comment[ibd binary type]`
+| required
+| imzML binary data layout; PRIDE:0001052 ibd binary type (mirrors IMS:1000003), declared in the imzML fileContent. 'continuous' (PRIDE:0001053) stores one shared m/z array for all pixels; 'processed' (PRIDE:0001054) stores an m/z array per pixel, typically after peak picking. Use 'not applicable' if the data is not in imzML format.
+| ontology: pride; reserved words: not applicable
+| continuous, processed
+
+| `comment[spectrum representation]`
+| optional
+| Whether spectra are stored as profile or centroided (peak-picked) data; PSI-MS spectrum representation (MS:1000525), declared in the imzML fileContent. Independent of comment[ibd binary type].
+| values: profile spectrum, centroid spectrum; reserved words: not available
+|
+
+| `comment[analyzer]`
+| required
+| Mass analyzer type used in the instrument. Use PSI-MS mass analyzer terms (MS:1000443 hierarchy) validated against the ms ontology. Common values: 'time-of-flight' (MS:1000084), 'orbitrap' (MS:1000484), 'fourier transform ion cyclotron resonance' (MS:1000079), 'ion trap' (MS:1000264), 'quadrupole' (MS:1000081). Corresponds to METASPACE Analyzer field.
+| ontology: ms
+| time-of-flight, orbitrap, fourier transform ion cyclotron resonance, ion trap, ...
+
+| `characteristics[condition]`
+| recommended
+| Experimental condition or treatment group (e.g. wildtype, diseased, treated); PRIDE:0001085 sample condition (mirrors IMS:1006007). Free text; use 'not applicable' for non-applicable contexts.
+| reserved words: not applicable
+|
+
+| `characteristics[analyte class]`
+| recommended
+| Class of analytes the imaging experiment targeted through its matrix, sample preparation and acquisition method. Values are ChEBI class labels: protein (CHEBI:36080), peptide (CHEBI:16670), lipid (CHEBI:18059), metabolite (CHEBI:25212), glycan (CHEBI:167559), drug (CHEBI:23888), xenobiotic (CHEBI:35703). Use 'untargeted' for discovery acquisitions not aimed at a specific class. Same column name as ms-metabolomics, with MSI-appropriate values.
+| values: protein, peptide, lipid, metabolite, ...; reserved words: not available
+|
+
+| `characteristics[tissue modification]`
+| recommended
+| Chemical or enzymatic modification applied to the tissue section prior to MSI acquisition (PRIDE:0001078 on-sample chemistry, mirroring IMS:1002500, e.g. enzymatic digestion or derivatisation). Use 'none' if no on-sample chemistry was performed (IMS:1002501). Corresponds to METASPACE Tissue_Modification field.
+| values: on-tissue digestion, chemical derivatization, none; reserved words: not applicable
+|
+
+| `comment[linescan sequence]`
+| recommended
+| Direction of line scan during acquisition. PRIDE:0001059 linescan sequence hierarchy (mirrors IMS:1000040): PRIDE:0001060 top down, PRIDE:0001061 bottom up, PRIDE:0001062 left right, PRIDE:0001063 right left. Determines pixel ordering when reconstructing the image from raw spectra. Evidenced in imzML scanSettings. Use 'not applicable' for acquisitions without a raster scan; use 'not available' if the raster setting was not recorded in the export.
+| ontology: pride; reserved words: not available, not applicable
+| top down, bottom up, left right, right left
+
+| `comment[line scan orientation]`
+| recommended
+| Orientation of each line scan during acquisition. PRIDE:0001064 hierarchy (labelled 'scan type' in PRIDE and IMS, mirroring IMS:1000048): PRIDE:0001065 horizontal line scan or PRIDE:0001066 vertical line scan. Written to imzML scanSettings. Use 'not applicable' for acquisitions without a raster scan; use 'not available' if the raster setting was not recorded in the export.
+| ontology: pride; reserved words: not available, not applicable
+| horizontal line scan, vertical line scan
+
+| `comment[line scan direction]`
+| optional
+| Direction in which each line was scanned, as written to imzML scanSettings. PRIDE:0001067 line scan direction hierarchy (mirrors IMS:1000049): PRIDE:0001068 linescan right left, PRIDE:0001069 linescan left right, PRIDE:0001070 linescan bottom up, PRIDE:0001071 linescan top down. With a meandering scan pattern this is the direction of the first line. Use 'not applicable' for acquisitions without a raster scan; use 'not available' if the raster setting was not recorded in the export.
+| ontology: pride; reserved words: not available, not applicable
+| linescan right left, linescan left right, linescan bottom up, linescan top down
+
+| `comment[matrix application method]`
+| recommended
+| Method used to apply the MALDI matrix to the tissue section, as a PSI-MS term from the matrix application type hierarchy (MS:1000833). Automated and manual sprayers (pneumatic, robotic, airbrush) are 'sprayed MALDI matrix preparation' (MS:1000838); inkjet and acoustic droplet deposition are 'printed MALDI matrix preparation' (MS:1000837); sublimation is 'sublimation MALDI matrix preparation' (MS:1003827, PSI-MS 4.2.21). Name the device, if relevant, in a free-text comment. Use 'not applicable' for DESI and SIMS experiments and 'not available' if the method was not recorded.
+| ontology: ms; reserved words: not available, not applicable
+| sprayed MALDI matrix preparation, printed MALDI matrix preparation, dried droplet MALDI matrix preparation, sublimation MALDI matrix preparation
+
+| `comment[target material]`
+| recommended
+| Substrate on which the tissue section is mounted for MSI acquisition (PRIDE:0001079 target material, mirroring IMS:1000202, a free-text attribute). Conductive substrates are typical for vacuum MALDI; standard histology glass (e.g. Superfrost Plus) is routine for DESI and other atmospheric-pressure acquisitions. Use 'not available' if unrecorded.
+| values: ITO glass, indium tin oxide glass, PVDF membrane, stainless steel, ...; reserved words: not available
+|
+
+| `comment[section thickness]`
+| recommended
+| Thickness of the tissue section in micrometers (PRIDE:0001080 section thickness, mirroring IMS:1002107). Format '{integer or decimal} µm'. Use 'not applicable' for non-tissue substrates (e.g. PVDF membrane, cell culture). Use 'not available' if unrecorded.
+| number with unit (µm, μm, um); reserved words: not available, not applicable
+| 10 µm, 12 µm, 20 µm, 5 µm
+
+| `comment[laser shots per spectrum]`
+| recommended
+| Number of laser shots accumulated per pixel spectrum. PRIDE:0001072 (mirrors IMS:1006001). Primary reproducibility parameter for MALDI; changing it affects ion yield and SNR. Use 'not applicable' for DESI or SIMS experiments. Use 'not available' if unrecorded.
+| pattern: Integer number of laser shots per spectrum; reserved words: not available, not applicable
+| 200, 500, 1000
+
+| `comment[laser repetition rate]`
+| optional
+| Laser pulse repetition rate (PRIDE:0001073 repetition rate, mirroring IMS:1006000, a laser attribute under MS:1000841). Acquisition parameter taken from the instrument method or vendor export when available. Use 'not applicable' for DESI or SIMS experiments.
+| number with unit (Hz, kHz); reserved words: not available, not applicable
+| 10000 Hz, 10 kHz, 2000 Hz
+
+| `comment[laser focus diameter]`
+| optional
+| Diameter of the laser spot on the sample (PSI-MS MS:1000844 focus diameter x; give one value for a circular spot). Together with pixel size this shows whether pixels are oversampled. Acquisition parameter taken from the instrument method or vendor export when available. Use 'not applicable' for DESI or SIMS experiments.
+| number with unit (µm, μm, um); reserved words: not available, not applicable
+| 20 µm, 10 µm, 50 µm
+
+| `comment[tissue section]`
+| recommended
+| Tissue section identifier (slide ID, section number, or file path reference). Allows linking an assay row to a specific physical section.
+| pattern: Tissue section identifier (free text); reserved words: not available
+| section_001, slide_A_section_3, HB1234_S01
+
+| `comment[optical image file]`
+| optional
+| File name of the optical image (e.g. H&E or brightfield scan) co-registered with the MSI acquisition (PRIDE:0001074 optical image location, mirroring IMS:1006008). Use 'not available' if no optical image was recorded or deposited.
+| pattern: Optical image file name; reserved words: not available
+| section_001_HE.tif, slide_A_brightfield.png
+
+| `characteristics[sample growth conditions]`
+| optional
+| Growth or treatment conditions for cell cultures or model organisms. Free text. Corresponds to METASPACE Sample_Growth_Conditions field.
+| reserved words: not available, not applicable
+|
+
+| `comment[acquisition date]`
+| optional
+| Date of MS data acquisition (ISO 8601 format recommended). Useful for tracking instrument drift and batch effects. Same column as ms-proteomics and ms-metabolomics.
+| pattern: Acquisition date/time; reserved words: not available, not applicable
+| 2025-07-01, 2025-07-01T09:30:00
+
+| `comment[mounting method]`
+| optional
+| Method used to mount the tissue section on the target substrate. PRIDE:0001081 mounting method hierarchy (PRIDE:0001082 thaw mounting, PRIDE:0001083 tape mounting), mirroring IMS:1002200. Use 'not applicable' if not relevant.
+| ontology: pride; reserved words: not available, not applicable
+| thaw mounting, tape mounting
+
+| `comment[washing method]`
+| optional
+| Wash protocol applied to the tissue section prior to MSI acquisition. PRIDE:0001084 sample washing method (mirrors IMS:1002402; e.g. Carnoy's wash, chloroform wash, ethanol wash). Affects which lipid/metabolite classes are detected. Use 'none' if no washing was performed (IMS:1002401); use 'not applicable' for non-tissue substrates where washing is not a meaningful step.
+| values: Carnoy's wash, chloroform wash, ethanol wash, graded ethanol series, ...; reserved words: not available, not applicable
+|
+
+| `comment[solvent]`
+| optional
+| Solvent system used for DESI spray or matrix preparation. PRIDE:0001075 solvent (a DESI parameter, mirroring IMS:1001211). Use 'not applicable' for MALDI/SIMS experiments. Corresponds to METASPACE Solvent field.
+| reserved words: not available, not applicable
+|
+
+| `comment[spray voltage]`
+| optional
+| Voltage applied to the DESI spray emitter (PRIDE:0001087 spray voltage, a DESI parameter mirroring IMS:1001212). Acquisition parameter taken from the instrument method when available. Use 'not applicable' for MALDI and SIMS experiments.
+| number with unit (kV, V); reserved words: not available, not applicable
+| 4.5 kV, 5 kV, 4500 V
+
+| `comment[solvent flow rate]`
+| optional
+| Flow rate of the DESI spray solvent (PRIDE:0001088 solvent flowrate, a DESI parameter mirroring IMS:1001213). Acquisition parameter taken from the instrument method when available. Use 'not applicable' for MALDI and SIMS experiments.
+| number with unit (µL/min, μL/min, uL/min); reserved words: not available, not applicable
+| 2 µL/min, 1.5 µL/min, 3 uL/min
+
+| `comment[primary ion species]`
+| optional
+| Primary ion species of the SIMS ion gun (PRIDE:0001090 primary ion gun species, mirroring IMS:1001201), e.g. Bi3+, C60+, Ar2500+, Ga+. Use 'not applicable' for MALDI and DESI experiments.
+| pattern: Primary ion species (free text); reserved words: not available, not applicable
+| Bi3+, C60+, Ar2500+, Ga+
+
+| `comment[beam energy]`
+| optional
+| Kinetic energy of the SIMS primary ion beam (PRIDE:0001091 beam energy, a SIMS parameter mirroring IMS:1001202). Use 'not applicable' for MALDI and DESI experiments.
+| number with unit (keV, eV); reserved words: not available, not applicable
+| 30 keV, 25 keV, 10 keV
+
+| `comment[beam current]`
+| optional
+| Current of the SIMS primary ion beam at the sample (PRIDE:0001092 beam current, a SIMS parameter mirroring IMS:1001203). Use 'not applicable' for MALDI and DESI experiments.
+| number with unit (pA, nA); reserved words: not available, not applicable
+| 0.3 pA, 20 pA, 1 nA
+
+| `comment[primary ion dose density]`
+| optional
+| Primary ion dose delivered per unit area in SIMS (PRIDE:0001093 primary ion dose density, a SIMS parameter mirroring IMS:1001207), the quantity that distinguishes static from dynamic SIMS. Use 'not applicable' for MALDI and DESI experiments.
+| pattern: Primary ion dose density with unit (ions per square centimetre), in decimal or exponent notation; reserved words: not available, not applicable
+| 1e12 ions/cm2, 5e11 ions/cm2, 1e13 ions/cm2
+
+| `comment[resolving power]`
+| optional
+| Mass resolving power (MS:1000800) at a reference m/z. Format '{value} at {mz} m/z'. Use 'not available' if unrecorded. Corresponds to METASPACE Detector_Resolving_Power field.
+| pattern: Resolving power at reference m/z; reserved words: not available
+| 140000 at 200 m/z, 50000 at 400 m/z, 30000 at 1000 m/z
+
+| `comment[mass calibration]`
+| optional
+| What the m/z axis of this data file was referenced against, whether applied during acquisition or by later recalibration: 'internal calibration' (reference ions in the spectra themselves, e.g. lock mass, matrix cluster ions, endogenous lipids), 'external calibration' (a separately acquired calibrant such as a red phosphorus or peptide spot, with no internal correction), or 'none' (no calibration step beyond the instrument's standing calibration). Report the last calibration the file carries. Processing-stage column. Use 'not available' if unrecorded.
+| values: internal calibration, external calibration, none; reserved words: not available
+|
+
+| `comment[spectral alignment]`
+| optional
+| Whether spectra in this data file were aligned across pixels, which changes how m/z precision should be read. Processing-stage column. Use 'not available' if unrecorded.
+| values: aligned, not aligned; reserved words: not available
+|
+
+| `comment[normalization method]`
+| optional
+| Spectral intensity normalization method applied during data processing (PSI-MS MS:1001484 intensity normalization). Use 'none' if no normalization was applied.
+| values: TIC, RMS, median, none; reserved words: not available, not applicable
+|
 
 |===
 

@@ -300,6 +300,24 @@ def _unique(authors: list[dict[str, str]]) -> list[dict[str, str]]:
     return result
 
 
+def generate_front_page_authors(authors_file: Path) -> str:
+    """Render the author list of the PDF first page (HUPO-PSI document template): the core authors,
+    one per line with their affiliation, in the order of authors.yaml."""
+    data = yaml.safe_load(authors_file.read_text()) or {}
+    lines = [
+        "// AUTO-GENERATED from authors.yaml by scripts/generate_templates_appendix.py. Do not edit.",
+        "// Included by psi-front-page.adoc: the authors on the first page of the PDF documents.",
+        "",
+        "[.text-left]",
+    ]
+    authors = _unique(data.get("core") or [])
+    for i, author in enumerate(authors):
+        name = author["name"].strip()
+        line = f"{name}, {author['affiliation'].strip()}" if author.get("affiliation") else name
+        lines.append(line + (" +" if i < len(authors) - 1 else ""))
+    return "\n".join(lines) + "\n"
+
+
 def generate_authors(authors_file: Path, templates_dir: Path) -> str:
     """Render the Authors and contributors section from authors.yaml."""
     data = yaml.safe_load(authors_file.read_text()) or {}
@@ -527,6 +545,7 @@ def main() -> None:
     replace_block(args.readme, CATALOGUE_START, CATALOGUE_END, generate_catalogue(args.templates_dir))
     authors_file = args.authors or args.readme.parent / "authors.yaml"
     replace_block(args.readme, AUTHORS_START, AUTHORS_END, generate_authors(authors_file, args.templates_dir))
+    (args.readme.parent / "psi-authors.adoc").write_text(generate_front_page_authors(authors_file))
     print(f"Wrote template definitions to {definitions_file} and the catalogue and authors to {args.readme}")
 
 
