@@ -111,7 +111,16 @@ Use the scientific name, conventionally in lowercase. The validator maps it to t
 
 **Ontology:** https://www.ebi.ac.uk/ols4/ontologies/uberon[UBERON] or https://www.ebi.ac.uk/ols4/ontologies/bto[BTO].
 
-Use the UBERON or BTO label. For cell line samples, use `not applicable` or specify the tissue of origin (e.g., `uterine cervix` for HeLa; `cervix` is a synonym, and validators compare labels).
+Use the UBERON or BTO label (plants may also use the Plant Ontology, PO).
+
+`characteristics[organism part]` is never `not available`. Find the value in the publication, the repository record or the supplementary material; an SDRF where it cannot be found is incomplete and needs curation, not a reserved word.
+
+* **Cell lines:** use the tissue of origin given by Cellosaurus (e.g., `uterine cervix` for HeLa; `cervix` is a synonym, and validators compare labels).
+* **Primary cells:** use the tissue the cells were isolated from (e.g., `blood` for PBMCs).
+* **Whole multicellular organisms** (e.g., C. elegans, Drosophila, zebrafish larvae): use `multicellular organism` (UBERON:0000468, synonym "whole organism").
+* **Whole plants** (e.g., seedlings): use `whole plant` (PO:0000003).
+* **`not applicable`** only where no anatomical part exists: unicellular or microbial organisms, metagenomes and synthetic material.
+* `cell culture`, `cell`, `cell line` and `primary cell` are not organism parts. The kind of material goes in `characteristics[material type]`.
 
 `characteristics[organism part]` should be the main normalized anatomical term in the metadata.
 Use the clearest ontology-backed anatomy term available for cross-study integration and grouping.
@@ -350,11 +359,13 @@ Material type describes the nature of the biological material being analyzed.
 |Sorted T cells |cell |blood |not applicable
 |Mouse whole brain |tissue |brain |not applicable
 |E. coli culture |whole organism |not applicable |not applicable
+|C. elegans, whole worms |whole organism |multicellular organism |not applicable
+|Arabidopsis seedlings |whole organism |whole plant |not applicable
 |Plasma sample |organism part |blood |not applicable
 |Synthetic peptides |synthetic |not applicable |not applicable
 |===
 
-NOTE: For cell line samples, use `cell line` as the material type. The specific cell line name goes in `characteristics[cell line]`. The tissue of origin can be specified in `characteristics[organism part]`.
+NOTE: For cell line samples, use `cell line` as the material type. The specific cell line name goes in `characteristics[cell line]`. The tissue of origin from Cellosaurus goes in `characteristics[organism part]`; `cell culture` and `not available` are not valid there.
 
 [[additional-sample-columns]]
 === Additional Sample-Related Columns
