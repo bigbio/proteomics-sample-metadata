@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `comment[collision energy]` accepts a ramp, where the energy changes continuously between two limits, as an interval: `20 eV-59 eV` (#887). Single values and stepped energies (`25 NCE;27 NCE;30 NCE`) stay as they are. The rule is in the new template versions `ms-proteomics` 2.1.0, `ms-metabolomics` 1.1.0 and `crosslinking` 1.1.0 (bigbio/sdrf-templates).
+
 ### Documentation
 
 - `comment[modification parameters]`: `TA` holds residues only and a position goes in `PP`; `TA=N-term`/`TA=C-term` (the Unimod site of a terminal modification) is the same as leaving `TA` out; a position written in `TA` (`TA=Protein N-term`) is not valid. The section gives examples for protein N-terminal acetylation, lysine acetylation, TMT, pyro-glu and protein C-terminal amidation.
