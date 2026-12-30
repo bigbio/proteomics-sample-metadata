@@ -300,7 +300,7 @@ Examples:
 Format: `{value} {unit}` (space-separated)
 
 * Mass tolerance: `10 ppm`, `0.02 Da`
-* Collision energy: `30 NCE`, `27 eV`
+* Collision energy: `30 NCE`, `27 eV` (stepped energies and ramps: <<_range_and_compound_formats>>)
 * Tissue mass: `50 mg`, `1 g`
 * Cell diameter: `15 um`
 * Temperature: `25 °C`, `-80 °C`
@@ -427,6 +427,7 @@ Some columns accept range expressions or compound values. These are **not a gene
 * **Age ranges**: `40Y-50Y` — defined by the age pattern validator in the human/vertebrate templates
 * **m/z ranges**: `400 m/z-1200 m/z` — defined by a pattern validator in the ms-proteomics template
 * **Stepped collision energy**: `25 NCE;27 NCE;30 NCE` — semicolon-separated repeated `number_with_unit` values, defined by a pattern validator. This is one of the few columns where the specification allows several parts in one cell (specification, link:{doc-spec}#column-cardinality[Column Cardinality]); independent values use repeated columns
+* **Collision energy ramp**: `20 eV-59 eV` — the lowest and the highest energy applied when the energy changes continuously, lower limit first and the same unit on both sides. The value does not say what the energy follows (ion mobility, m/z or time). A ramp and stepped energies are not combined in one cell. Defined by the same pattern validator; the pattern does not check that the units match or that the lower limit comes first
 
 To determine if a column supports ranges or compound values, consult its YAML template definition and check the declared `pattern` validator's regex.
 
